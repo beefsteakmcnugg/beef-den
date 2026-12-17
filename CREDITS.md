@@ -11,7 +11,7 @@ Nightstand, bookshelf, boombox, cassette player, throw pillows, alarm clock, ott
 
 Also from Poly Haven (CC0), packed into `props2.glb`: ceiling fan, desk lamp, desk chair, gamepad, dartboard, potted plant, milk crate, spray paint cans, binder, picture frame, camcorder, ukulele, stationery, wall clock and cardboard box. The books, records, skateboard, rug and string lights are built in code.
 
-Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket, wastebasket, mini fridge and stickers, cork board, bean bag and glow-in-the-dark ceiling stars are built in code. Every game title, candy brand and logo in the room is made up.
+Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: gaming console (the one the discs go into), megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket, wastebasket, mini fridge and stickers, cork board, bean bag, glow-in-the-dark ceiling stars, arcade cabinet, door, dresser, program posters, DVD player, cables, power strip, outlets and wallpaper are built in code. Every game title, candy brand and logo in the room is made up.
 
 ## Spillway (web version)
 
