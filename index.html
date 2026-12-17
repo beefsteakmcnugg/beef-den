@@ -791,7 +791,11 @@ const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
  const cb0=new THREE.Vector3(.2,.04,-.36).applyMatrix4(g.matrixWorld);cable([cb0,[RW-.02,.012,cb0.z+.06],[RW-.018,.012,1.17],[RW-.016,.2,1.25],[RW-.016,.262,1.25]]);plug([RW-.018,.27,1.25],-Math.PI/2)}
 // TV stand: a DVD player blinking 12:00 and game cases from three different consoles
 const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#4ff0ff';x.font='26px VT323';x.textAlign='center';x.fillText('12:00',w/2,25)});let vfdMesh;
-{const zc=(BZ+.02+standFront)/2,zf=standFront-.03;
+// the right-hand door of the stand hangs open so its game cases show; click it to shut it
+{const piv=new THREE.Group();piv.position.set(.79,0,-1.59);scene.add(piv);stand.updateMatrixWorld(true);
+ ['door_002_mesh','door_hinge_003_mesh','door_hinge_004_mesh','handle_002_mesh'].forEach(n=>{const o=stand.getObjectByName(n);if(o)piv.attach(o)});
+ let open=true;piv.rotation.y=1.3;clickable(piv,'TV stand door — open / shut',async()=>{open=!open;const a0=piv.rotation.y,a1=open?1.3:0;tone(open?260:170,0,.08,'triangle',.04);await tween(380,t=>piv.rotation.y=a0+(a1-a0)*t)})}
+{const zc=(BZ+.02+standFront)/2,zf=standFront-.052;
  const dvd=ctex(256,48,(x,w,h)=>{x.fillStyle='#2a2a2e';x.fillRect(0,0,w,h);x.fillStyle='#111';x.fillRect(14,14,120,10);x.fillStyle='#bfc3c8';x.font='10px Rubik';x.fillText('DVD · VCD · CD',150,22);x.fillStyle='#3a3a40';for(let i=0;i<5;i++)x.fillRect(150+i*18,30,12,8)});
  const dm=mat('dvdb',{color:0x2a2a2e,roughness:.35,metalness:.4});
  add(box(.43,.07,.27),[dm,dm,dm,dm,std({map:dvd,roughness:.35,metalness:.3}),dm],[-.1,.265+.035,zc],[0,0,0]);
