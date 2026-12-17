@@ -21,4 +21,4 @@ Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duc
   - Wildflower Bouquet: Jacob Marrel, *Still Life with Flowers* (1668)
   - Plum Blossom: Utagawa Hiroshige, *Plum Garden, Kameido*
   - Fern Hollow: Ernst Haeckel, *Filicinae*, from *Kunstformen der Natur*
-- The Windows versions are on the [releases page](https://github.com/beefsteakmcnugg/disc-room/releases/latest). Brinneoke's download includes its own license and font notices.
+- The Windows versions are on the [releases page](https://github.com/beefsteakmcnugg/beef-den/releases/latest). Brinneoke's download includes its own license and font notices.

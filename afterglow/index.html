@@ -68,6 +68,13 @@ body.brb #brb{display:block}
 #welcome .opts button,#welcome .opts label{display:block;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font-size:15px;font-weight:600;cursor:pointer}
 #welcome .opts button:hover,#welcome .opts label:hover{border-color:var(--a)}
 #welcome small{display:block;color:var(--muted);font-weight:400;font-size:12.5px;margin-top:2px}
+#embed{position:fixed;right:16px;bottom:52px;z-index:13;border-radius:12px;overflow:hidden;display:none;box-shadow:0 10px 30px rgba(0,0,0,.5);background:#000}
+#embed.on{display:block}#embed.yt{width:min(320px,44vw);aspect-ratio:16/9}#embed.sp{width:min(300px,60vw);height:152px}
+#embed>div,#embed iframe{width:100%!important;height:100%!important;border:0}
+body.clean #embed{opacity:0;pointer-events:none}
+.linkrow{display:flex;gap:6px;margin-top:8px}.linkrow input{flex:1;min-width:0;background:#0b1020;border:1px solid var(--line);border-radius:8px;padding:9px 10px;outline:none;color:var(--ink)}
+.linkrow button{background:var(--a);color:#06121a;border:0;border-radius:8px;padding:9px 14px;font-weight:700}
+#welcome .linkcard{display:block;background:var(--btn);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:15px;font-weight:600}
 #toast{position:fixed;left:50%;top:16px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-size:13px;opacity:0;transition:opacity .3s;z-index:40;pointer-events:none}
 #toast.on{opacity:1}
 @media (max-width:640px){#hint{display:none}#np{max-width:calc(100vw - 32px)}}
@@ -88,13 +95,14 @@ body.brb #brb{display:block}
  <div class="sw" id="pals"></div>
  <div id="mat"><h3>Matter: paint with</h3><div class="grid" id="mats"></div><button class="wide" id="bClear" type="button">Clear the box</button></div>
  <h3>Sound</h3>
+ <form class="linkrow" id="pLink" style="margin:0 0 8px"><input name="u" placeholder="YouTube or Spotify link" autocomplete="off"><button type="submit">Play</button></form>
  <div class="grid" id="srcs">
   <button type="button" data-s="demo">Demo beat</button>
   <button type="button" data-s="tab">Share a tab's audio</button>
   <button type="button" data-s="mic">Microphone</button>
   <label class="wide" style="margin:0;cursor:pointer;text-align:left">Play a file<input id="iFile" type="file" accept="audio/*" hidden></label>
  </div>
- <p class="note" id="srcNote">Share a tab's audio works in Chrome and Edge on a computer: pick the Spotify or YouTube tab and tick "Share tab audio".</p>
+ <p class="note" id="srcNote">Browsers don't let pages hear inside a YouTube or Spotify player, so with a link the visuals ride a beat: press T (or Tap) on the beat to match it. For visuals that hear the real sound, use Share a tab's audio in Chrome or Edge on a computer. Spotify plays 30-second previews unless you're logged in to Spotify in this browser.</p>
  <h3>Lyrics</h3>
  <form class="row" id="fSearch"><input id="iSearch" placeholder="Artist and song" autocomplete="off"><button type="submit">Find</button></form>
  <div id="res"></div>
@@ -103,20 +111,22 @@ body.brb #brb{display:block}
  <h3>Stream</h3>
  <button class="wide" id="bBrb" type="button">Be right back card (B)</button>
  <button class="wide" id="bClean" type="button">Hide everything (H)</button>
- <p class="note">The full Windows version follows whatever is playing on your PC by itself and plugs into Streamlabs: <a href="https://github.com/beefsteakmcnugg/disc-room/releases/latest/download/Afterglow.zip">get Afterglow for Windows</a>. Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>.</p>
+ <p class="note">The full Windows version follows whatever is playing on your PC by itself and plugs into Streamlabs: <a href="https://github.com/beefsteakmcnugg/beef-den/releases/latest/download/Afterglow.zip">get Afterglow for Windows</a>. Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>.</p>
 </aside>
 
-<div id="np" class="ui"><img id="npArt" alt="" src=""><div style="min-width:0"><b id="npT"></b><small id="npA"></small></div><div class="ctl"><button id="npPlay" type="button">Play</button></div></div>
+<div id="np" class="ui"><img id="npArt" alt="" src=""><div style="min-width:0"><b id="npT"></b><small id="npA"></small></div><div class="ctl"><button id="npPlay" type="button">Play</button><button id="npTap" type="button" hidden title="Tap on the beat (T)">Tap</button></div></div>
+<div id="embed"></div>
 <div id="lyr"><div class="cur" id="lCur"></div><div class="nxt" id="lNext"></div></div>
 <div id="brb"><i></i><h1 id="brbText" contenteditable="true" spellcheck="false">Be right back</h1></div>
-<div id="hint" class="ui">1&ndash;8 scenes &middot; P palette &middot; Space pause &middot; Y lyrics &middot; B be right back &middot; H hide &middot; F full screen</div>
+<div id="hint" class="ui">1&ndash;8 scenes &middot; P palette &middot; T tap beat &middot; Space pause &middot; Y lyrics &middot; B be right back &middot; H hide &middot; F full screen</div>
 
 <div id="welcome">
  <div class="card">
   <h1>Afterglow</h1>
   <p>Visuals that move with your music. Pick where the sound comes from. You can change it any time under Controls.</p>
   <div class="opts">
-   <button type="button" data-s="tab">Share a tab's audio<small>Spotify or YouTube in another tab (Chrome or Edge on a computer).</small></button>
+   <form class="linkcard" id="wLink">Play a YouTube or Spotify link<small>Lyrics stay in time with the song. The visuals follow a beat you can tap to match.</small><div class="linkrow"><input name="u" placeholder="Paste a link" autocomplete="off" inputmode="url"><button type="submit">Play</button></div></form>
+   <button type="button" data-s="tab">Share a tab's audio<small>Visuals react to the real sound. Chrome or Edge on a computer: pick the music tab and turn on "Also share tab audio".</small></button>
    <label>Play a song file<small>From this device. Lyrics show up by themselves.</small><input id="wFile" type="file" accept="audio/*" hidden></label>
    <button type="button" data-s="mic">Use the microphone<small>Picks up music playing in the room.</small></button>
    <button type="button" data-s="demo">Just watch<small>A built-in beat, no sound needed.</small></button>
@@ -142,12 +152,29 @@ function setPal(i){pal=(i+PALS.length)%PALS.length;store.setItem('ag-pal',pal);c
 PALS.forEach(([n,A,B],i)=>{const b=document.createElement('button');b.type='button';b.title=n;b.style.background=`linear-gradient(135deg,rgb(${A}),rgb(${B}))`;b.onclick=()=>{setPal(i);toast(n)};$('#pals').appendChild(b)});
 
 /* ---------- audio ---------- */
-let AC,an,freq,wave,srcNode,stream,mode='demo',fileSrc=null;
+let AC,an,freq,wave,srcNode,stream,mode='demo',fileSrc=null,embedSrc=null,bpm=120,beat0=0,taps=[];
+function clearEmbed(){if(embedSrc){embedSrc.destroy();embedSrc=null}$('#embed').innerHTML='';$('#embed').className=''}
+async function playLink(url){
+ const yt=L.ytId(url),sp=L.spotifyUri(url);if(!yt&&!sp)throw new Error("That doesn't look like a YouTube or Spotify link");
+ stopSrc();if(fileSrc)fileSrc.pause();clearEmbed();const host=document.createElement('div');$('#embed').appendChild(host);$('#embed').className='on '+(yt?'yt':'sp');
+ if(yt){const src=embedSrc=await L.YouTubeSource.create(host,yt);src.onError=()=>toast("That video won't play outside YouTube. Try another link, or share the tab instead.",4200);
+  const info=await L.ytInfo(yt).catch(()=>null);let {artist,track}=L.splitArtist(L.cleanTitle(info?.title||''));if(!artist&&info?.author)artist=info.author.replace(/\s*-\s*Topic$|VEVO$/i,'');
+  setSong({trackName:track||info?.title||'YouTube video',artistName:artist||''},src,false);
+  L.find(artist,track,src.duration).then(r=>{if(r&&embedSrc===src)setSong(r,src,true)}).catch(()=>{})}
+ else{const src=embedSrc=await L.SpotifySource.create(host,sp,{height:152});const info=await L.spotifyInfo(sp).catch(()=>null);
+  setSong({trackName:info?.title||'Spotify',artistName:''},src,false);let looked=false,warned=false;
+  src.onUpdate=async s=>{if(embedSrc!==src||!s.duration)return;if(s.duration<=31){if(!warned){warned=true;body.classList.remove('lyrics');toast('Spotify is playing a 30-second preview. Log in to Spotify in this browser for full songs and lyrics.',5000)}return}
+   if(looked||info?.type!=='track'||!info.title)return;looked=true;try{const r=await L.findByTitle(info.title,s.duration);if(r&&Math.abs(r.duration-s.duration)<4&&embedSrc===src)setSong(r,src,true)}catch{}}}
+ mode='beat';
+}
+function tap(){const now=T;taps=taps.filter(x=>now-x<3);taps.push(now);if(taps.length>=2){const iv=(taps[taps.length-1]-taps[0])/(taps.length-1);if(iv>.25&&iv<1.5)bpm=Math.round(60/iv)}beat0=now;toast(bpm+' BPM',900)}
 function ensureAC(){if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)();an=AC.createAnalyser();an.fftSize=2048;an.smoothingTimeConstant=.78;freq=new Uint8Array(an.frequencyBinCount);wave=new Uint8Array(an.fftSize)}if(AC.state==='suspended')AC.resume()}
 function stopSrc(){if(srcNode){try{srcNode.disconnect()}catch{}srcNode=null}if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
 async function useSource(s,file){
  try{
-  if(s==='demo'){stopSrc();mode='demo'}
+  if(s!=='link')clearEmbed();
+  if(s==='link'){await playLink(file)}
+  else if(s==='demo'){stopSrc();mode='demo'}
   else if(s==='mic'){ensureAC();const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});stopSrc();stream=st;srcNode=AC.createMediaStreamSource(st);srcNode.connect(an);mode='mic'}
   else if(s==='tab'){ensureAC();if(!navigator.mediaDevices.getDisplayMedia)throw new Error('This browser cannot share tab audio. Try Chrome or Edge on a computer.');
    const st=await navigator.mediaDevices.getDisplayMedia({video:true,audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,suppressLocalAudioPlayback:false},systemAudio:'include',selfBrowserSurface:'exclude'});
@@ -160,21 +187,24 @@ async function useSource(s,file){
    setSong({trackName:track,artistName:artist},fileSrc,false);
    L.find(artist,track,fileSrc.duration).then(r=>{if(r)setSong(r,fileSrc,true)}).catch(()=>{})}
   if(s!=='file'){if(an){try{an.disconnect()}catch{}}if(fileSrc)fileSrc.pause()}
+  $('#npTap').hidden=mode!=='beat';
   $('#welcome').style.display='none';
   document.querySelectorAll('#srcs [data-s]').forEach(b=>b.classList.toggle('on',b.dataset.s===mode));
-  toast({demo:'Demo beat',mic:'Listening to the microphone',tab:'Listening to the shared tab',file:'Playing your file'}[mode]);
- }catch(e){toast(e.name==='NotAllowedError'?'Permission was not given':(e.message||'That did not work'),3200)}
+  toast({demo:'Demo beat',mic:'Listening to the microphone',tab:'Listening to the shared tab',file:'Playing your file',beat:'Playing. Tap T on the beat to sync the visuals'}[mode],2600);
+ }catch(e){const msg=e.name==='NotAllowedError'?(s==='tab'?'Sharing was cancelled or blocked. It needs Chrome or Edge on a computer: pick the music tab and turn on "Also share tab audio". Or paste a YouTube or Spotify link instead.':'The microphone was blocked. Allow it from the icon in the address bar.'):(e.message||'That did not work');toast(msg,6000)}
 }
 document.querySelectorAll('[data-s]').forEach(b=>b.addEventListener('click',()=>useSource(b.dataset.s)));
 $('#iFile').onchange=e=>e.target.files[0]&&useSource('file',e.target.files[0]);
+for(const id of ['#wLink','#pLink'])$(id).addEventListener('submit',e=>{e.preventDefault();const u=e.target.u.value.trim();if(u)useSource('link',u)});
+$('#npTap').onclick=tap;
 $('#wFile').onchange=e=>e.target.files[0]&&useSource('file',e.target.files[0]);
 
 /* levels with automatic gain */
 const A={bass:0,mids:0,treble:0,level:0,beat:0,spec:new Float32Array(64),wav:new Float32Array(256),t:0};
 let peak=[.2,.2,.2],bassAvg=.2,lastBeat=0;
 function readAudio(t,dt){
- if(mode==='demo'||!an){
-  const bt=t*2.1,ph=bt%1,kick=Math.exp(-ph*7),snare=Math.exp(-((bt+.5)%1)*9)*.6;
+ if(mode==='demo'||mode==='beat'||!an){
+  const live=mode!=='beat'||(embedSrc&&embedSrc.playing),g=live?1:.22,bt=(t-beat0)*bpm/60+100,ph=bt%1,kick=Math.exp(-ph*7)*g,snare=Math.exp(-((bt+.5)%1)*9)*.6*g;
   A.bass=kick*.95+.05;A.mids=.35+.25*Math.sin(t*.7)+snare*.5;A.treble=.3+.2*Math.sin(t*1.3)+.2*Math.random()*snare;
   for(let i=0;i<64;i++){const f=i/63;A.spec[i]=Math.max(0,(1-f)*kick*.9+f*.25+.35*Math.sin(t*1.5+i*.35)*.5+.15*Math.random()*(1-f))}
   for(let i=0;i<256;i++)A.wav[i]=(Math.sin(i*.12+t*6)*.5+Math.sin(i*.31-t*3)*.3)*(.3+A.bass*.7);
@@ -285,7 +315,7 @@ function matter(t){
  mframe++;
  if(ptr.down){const steps=8;for(let s=0;s<=steps;s++){const fx=(ptr.px+(ptr.x-ptr.px)*s/steps)/W*MW,py=(ptr.py+(ptr.y-ptr.py)*s/steps)/H*MH;
   for(let k=0;k<6;k++)put(fx+(Math.random()-.5)*5,py+(Math.random()-.5)*5,ptr.btn===2?0:paint,Math.random())}}
- if(A.beat>.95||(mode==='demo'&&Math.random()<.02)){const m=[1,2,3,1,2][Math.floor(Math.random()*5)],x0=Math.random()*MW,k=Math.random();for(let k2=0;k2<18+A.bass*30;k2++)put(x0+(Math.random()-.5)*10,2+Math.random()*4,m,k)}
+ if(A.beat>.95||((mode==='demo'||mode==='beat')&&Math.random()<.02)){const m=[1,2,3,1,2][Math.floor(Math.random()*5)],x0=Math.random()*MW,k=Math.random();for(let k2=0;k2<18+A.bass*30;k2++)put(x0+(Math.random()-.5)*10,2+Math.random()*4,m,k)}
  const dir=mframe%2?1:-1,g=grid,w=MW,swap=(a,b)=>{const v=g[a];g[a]=g[b];g[b]=v;const k=tint[a];tint[a]=tint[b];tint[b]=k};
  for(let y=MH-2;y>=0;y--){for(let xi=0;xi<w;xi++){const x=dir>0?xi:w-1-xi,i=y*w+x,v=g[i];if(!v||v===8||v===7)continue;
   if(v===6){if(y>0){const u=i-w;if(g[u]===0){swap(i,u);continue}const s=u+(Math.random()<.5?-1:1);if(g[s]===0){swap(i,s);continue}}if(Math.random()<.004)g[i]=0;continue}
@@ -355,6 +385,7 @@ let paused=false;
 addEventListener('keydown',e=>{if(e.target.closest('input,[contenteditable]'))return;const k=e.key.toLowerCase();
  if(k>='1'&&k<='8'){setScene(+k-1);toast(SCENES[+k-1])}
  else if(k==='p')setPal(pal+1),toast(PALS[pal][0]);
+ else if(k==='t')tap();
  else if(k===' '){e.preventDefault();paused=!paused;toast(paused?'Paused':'Playing')}
  else if(k==='b')$('#bBrb').click();else if(k==='h')$('#bClean').click();else if(k==='y')$('#bLyr').click();
  else if(k==='f'){$('#bFull').click()}

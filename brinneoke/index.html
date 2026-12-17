@@ -111,12 +111,15 @@ body.live #ctrl{display:flex}
 #info{font-size:12px;color:var(--muted);white-space:nowrap}
 #yt{position:fixed;right:16px;bottom:84px;width:356px;height:200px;border-radius:12px;overflow:hidden;box-shadow:0 12px 40px rgba(0,0,0,.5);display:none;z-index:15;background:#000}
 #yt.on{display:block}
+#yt.sp{width:300px;height:152px;background:transparent}
+#yt>*{width:100%;height:100%;border:0}
 #yt.big{inset:0;width:auto;height:auto;border-radius:0;opacity:.35;z-index:1;pointer-events:none}
 #blocked{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92vw);z-index:45;display:none}#blocked.on{display:block}#blocked p{margin:6px 0 12px;color:var(--muted);font-size:14px}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:800;font-size:14px;opacity:0;transition:opacity .3s;z-index:50;pointer-events:none}
 #toast.on{opacity:1}
 @media (max-width:700px){
  #yt{right:10px;top:62px;bottom:auto;width:200px;height:200px}
+ #yt.sp{width:min(300px,calc(100vw - 20px));height:152px;top:auto;bottom:84px}
  #info{display:none}
  .tools button{padding:7px 10px;font-size:12px}
 }
@@ -144,9 +147,9 @@ body.live #ctrl{display:flex}
  <p class="tag">Karaoke for whatever you're playing. The words find themselves.</p>
  <div class="cards">
   <section class="card">
-   <h2>Paste a YouTube link</h2>
-   <p>It plays right here and the lyrics line up on their own.</p>
-   <form class="row" id="fYT"><input id="iYT" inputmode="url" placeholder="https://youtube.com/watch?v=..." autocomplete="off"><button class="go" type="submit">Sing</button></form>
+   <h2>Paste a YouTube or Spotify link</h2>
+   <p>It plays right here and the lyrics line up on their own. Spotify plays 30-second previews unless you're logged in to Spotify in this browser.</p>
+   <form class="row" id="fYT"><input id="iYT" inputmode="url" placeholder="youtube.com/watch?v=... or open.spotify.com/track/..." autocomplete="off"><button class="go" type="submit">Sing</button></form>
   </section>
   <section class="card">
    <h2>Search a song</h2>
@@ -162,7 +165,7 @@ body.live #ctrl{display:flex}
   <div class="err" id="err" role="status"></div>
  </div>
  <p class="foot">Keys: Space play/pause &middot; &larr; &rarr; skip 10s &middot; C theme &middot; L layout &middot; F full screen &middot; + / &minus; text size &middot; [ / ] lyrics earlier/later &middot; 0 reset &middot; R wrong lyrics<br>
- Want it to follow anything playing on your PC by itself? <a href="https://github.com/beefsteakmcnugg/disc-room/releases/latest/download/Brinneoke.zip">Get the Windows app</a> (Windows 10/11).<br>
+ Want it to follow anything playing on your PC by itself? <a href="https://github.com/beefsteakmcnugg/beef-den/releases/latest/download/Brinneoke.zip">Get the Windows app</a> (Windows 10/11).<br>
  Lyrics from <a href="https://lrclib.net" target="_blank" rel="noopener">LRCLIB</a>, shown for personal use. Garden themes use public-domain paintings.</p>
 </main>
 
@@ -260,22 +263,42 @@ async function begin(record,source,meta){
  $('#titlecard').classList.remove('off');cardUntil=performance.now()+4500;
  $('#info').textContent=!record?'No lyrics found. Press R to search':plainMode?'Lyrics without timing':parsed.wordTimed?'Word timing':'Line timing';
  body.classList.add('live');body.classList.toggle('clockwait',source.kind==='clock');
- $('#yt').classList.toggle('on',source.kind==='youtube');
+ $('#yt').classList.toggle('on',source.kind==='youtube'||source.kind==='spotify');$('#yt').classList.toggle('sp',source.kind==='spotify');
  $('#sheet').classList.remove('on');
  if(!record)toast('No lyrics found for this one. Press R to search',3500);
- history.replaceState(null,'',source.kind==='youtube'&&meta.yt?`?v=${meta.yt}`:location.pathname);
+ history.replaceState(null,'',source.kind==='youtube'&&meta.yt?`?v=${meta.yt}`:source.kind==='spotify'&&meta.sp?`?sp=${meta.sp}`:location.pathname);
 }
 
 /* ---------- ways in ---------- */
-$('#fYT').addEventListener('submit',async e=>{e.preventDefault();err();const id=L.ytId($('#iYT').value.trim());if(!id){err('That does not look like a YouTube link.');return}await startYouTube(id)});
+$('#fYT').addEventListener('submit',async e=>{e.preventDefault();err();const v=$('#iYT').value.trim(),id=L.ytId(v),sp=L.spotifyUri(v);if(id)await startYouTube(id);else if(sp)await startSpotify(sp);else err('That does not look like a YouTube or Spotify link.')});
+// a fresh mount point for the next player (YouTube and Spotify both replace it with their iframe)
+function freshHost(){if(src){src.destroy();src=null}$('#yt').innerHTML='<div id="ytHost"></div>';return $('#ytHost')}
+async function startSpotify(uri){
+ const btn=$('#fYT .go');btn.disabled=true;btn.textContent='Finding...';
+ try{
+  const info=await L.spotifyInfo(uri);if(info.type!=='track'){err('Paste a link to one song (open.spotify.com/track/...), not an album or playlist.');return}
+  const [first0,list]=await Promise.all([L.findByTitle(info.title),L.search(info.title).catch(()=>[])]);
+  $('#yt').classList.add('on','sp');
+  const source=await L.SpotifySource.create(freshHost(),uri,{height:152});
+  const meta=r=>({title:r?r.trackName:info.title,artist:r?r.artistName:'',art:info.thumb,sp:uri.split(':')[2]});
+  const first=first0||list.find(r=>r.syncedLyrics)||null;await begin(first,source,meta(first));
+  let settled=false,warned=false;
+  source.onUpdate=s=>{if(src!==source||!s.duration)return;
+   if(s.duration<=31){if(!warned){warned=true;toast('Spotify is only giving this browser a 30-second preview, so the words will not line up. Log in at open.spotify.com in this browser and reload, or use a YouTube link.',7000)}return}
+   if(settled)return;settled=true;if(first&&Math.abs(first.duration-s.duration)<4)return;const best=[...list].sort((a,b)=>(b.syncedLyrics?1:0)-(a.syncedLyrics?1:0)||Math.abs(a.duration-s.duration)-Math.abs(b.duration-s.duration)).find(r=>Math.abs(r.duration-s.duration)<4);
+   if(best&&best!==first)begin(best,source,meta(best))};
+  toast('Press play on the Spotify player',3000);
+ }catch(x){err(x.message||'Could not load that song.')}
+ finally{btn.disabled=false;btn.textContent='Sing'}
+}
 async function startYouTube(id){
  const btn=$('#fYT .go');btn.disabled=true;btn.textContent='Finding...';
  try{
   const info=await L.ytInfo(id);
   let {artist,track}=L.splitArtist(L.cleanTitle(info.title));
   if(!artist)artist=(info.author||'').replace(/\s*-\s*Topic$/i,'').replace(/VEVO$/i,'').trim();
-  $('#yt').classList.add('on');
-  const [record,source]=await Promise.all([L.find(artist,track).catch(()=>null),L.YouTubeSource.create('ytHost',id)]);
+  $('#yt').classList.remove('sp');$('#yt').classList.add('on');
+  const [record,source]=await Promise.all([L.find(artist,track).catch(()=>null),L.YouTubeSource.create(freshHost(),id)]);
   await begin(record,source,{title:record?record.trackName:track,artist:record?record.artistName:artist,art:'',yt:id});
   const blocked=code=>{if(![100,101,150,153].includes(code))return;$('#yt').classList.remove('on');source.destroy();
    const clock=new L.ClockSource(record?record.duration:0);begin(record,clock,{...song});body.classList.remove('clockwait');$('#blocked').classList.add('on');$('#blockedGo').onclick=()=>{window.open('https://www.youtube.com/watch?v='+id,'_blank','noopener');$('#blocked').classList.remove('on');setTimeout(()=>{clock.seek(0);clock.play()},1200)}};
@@ -387,7 +410,7 @@ function frame(){
 requestAnimationFrame(frame);
 
 /* deep link: ?v=VIDEO_ID opens straight into that video */
-const qv=new URLSearchParams(location.search).get('v');if(qv&&/^[\w-]{11}$/.test(qv)){$('#iYT').value='https://youtu.be/'+qv;startYouTube(qv)}
+const qp=new URLSearchParams(location.search),qv=qp.get('v'),qs=qp.get('sp');if(qv&&/^[\w-]{11}$/.test(qv)){$('#iYT').value='https://youtu.be/'+qv;startYouTube(qv)}else if(qs&&/^[A-Za-z0-9]{22}$/.test(qs)){$('#iYT').value='https://open.spotify.com/track/'+qs;startSpotify('spotify:track:'+qs)}
 </script>
 </body>
 </html>
