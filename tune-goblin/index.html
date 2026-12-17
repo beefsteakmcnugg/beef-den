@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tune Goblin</title>
+<meta name="description" content="Free auto-tune singing studio for Windows: load a beat, sing with live auto-tune, record and export WAVs.">
+<meta name="theme-color" content="#0e0b1a">
+<link rel="icon" type="image/png" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0b1a;--panel:#191530;--line:#2f2852;--ink:#ece8ff;--muted:#a59fc6;--goblin:#6fd23c;--pink:#ff3f8f;--gold:#ffd23f}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;background:radial-gradient(1200px 600px at 80% -10%,rgba(106,60,255,.35),transparent 60%),radial-gradient(900px 500px at -10% 30%,rgba(111,210,60,.14),transparent 60%),var(--bg);min-height:100vh}
+a{color:var(--goblin)}
+.wrap{max-width:1080px;margin:0 auto;padding:20px 20px 60px}
+.back{display:inline-block;color:var(--muted);text-decoration:none;font-weight:600;font-size:14px;padding:6px 12px;border:1px solid var(--line);border-radius:999px}
+.back:hover{color:var(--ink);border-color:var(--goblin)}
+header{display:grid;grid-template-columns:auto 1fr;gap:22px;align-items:center;margin:30px 0 26px}
+header svg{width:118px;height:118px}
+h1{font:400 clamp(40px,7vw,72px)/1 Bungee,sans-serif;margin:0;background:linear-gradient(90deg,var(--goblin),var(--gold) 55%,var(--pink));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{font-size:clamp(17px,2.4vw,21px);color:var(--muted);margin:10px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 30px}
+.btn{display:inline-flex;align-items:center;gap:10px;font:400 20px Bungee,sans-serif;color:#14121a;background:linear-gradient(90deg,var(--goblin),var(--gold));padding:16px 26px;border-radius:14px;text-decoration:none;box-shadow:0 8px 30px rgba(111,210,60,.3);transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn small{font:600 13px Rubik,sans-serif;opacity:.75}
+.meta{color:var(--muted);font-size:14px}
+.shot{width:100%;height:auto;display:block;border-radius:16px;border:1px solid var(--line);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:34px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{margin:0 0 6px;font-size:17px}
+.card p{margin:0;color:var(--muted);font-size:15px}
+h2{font:400 24px Bungee,sans-serif;margin:38px 0 12px}
+ol,ul{padding-left:22px;color:var(--muted)}
+li{margin:4px 0}
+li b{color:var(--ink)}
+.note{background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.35);border-radius:12px;padding:12px 16px;color:var(--ink);font-size:15px}
+footer{margin-top:44px;color:var(--muted);font-size:14px;border-top:1px solid var(--line);padding-top:18px}
+@media (max-width:560px){header{grid-template-columns:1fr}header svg{width:84px;height:84px}.btn{width:100%;justify-content:center}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="../">&larr; Back to the Beef Den</a>
+
+<header>
+<svg viewBox="0 0 120 120" aria-hidden="true">
+ <path d="M30 52 L2 30 L36 66Z M90 52 L118 30 L84 66Z" fill="#6fd23c"/>
+ <ellipse cx="60" cy="62" rx="36" ry="33" fill="#6fd23c"/>
+ <ellipse cx="60" cy="68" rx="11" ry="7" fill="#4a9a22"/>
+ <ellipse cx="46" cy="53" rx="9" ry="7" fill="#ffd23f"/><ellipse cx="74" cy="53" rx="9" ry="7" fill="#ffd23f"/>
+ <circle cx="48" cy="54" r="3.4" fill="#14121a"/><circle cx="77" cy="54" r="3.4" fill="#14121a"/>
+ <path d="M46 80 Q60 96 74 80Z" fill="#14121a"/><rect x="51" y="80" width="5" height="5" fill="#fff"/><rect x="63" y="80" width="5" height="5" fill="#fff"/>
+ <g transform="translate(100 84) rotate(-28)"><rect x="-8" y="-22" width="16" height="22" rx="8" fill="#fff"/><rect x="-3" y="0" width="6" height="24" fill="#2b2b33"/></g>
+</svg>
+<div>
+<h1>Tune Goblin</h1>
+<p class="tag">A free auto-tune singing studio for Windows. Load a beat, sing, and a small green goblin snaps every note into key, live in your headphones.</p>
+</div>
+</header>
+
+<div class="cta">
+<a class="btn" href="TuneGoblin-0.1.0-win64.zip" download>&#11015; Download <small>v0.1.0 &middot; 4.8 MB</small></a>
+<span class="meta">Windows 10 / 11 (64-bit) &middot; no install, unzip and run</span>
+</div>
+
+<img class="shot" src="screenshot.jpg" width="1200" height="1015" alt="Tune Goblin's main screen: beat, key, mic, a live pitch graph of tuned and raw voice, tuning styles, vibe presets and a big record button">
+
+<div class="grid">
+<div class="card"><h3>Live auto-tune</h3><p>Hear yourself tuned as you sing, from a gentle Natural touch up to full Hard Tune robot.</p></div>
+<div class="card"><h3>Finds the key for you</h3><p>Load a beat and it works out the key, or let it pick the key from your voice.</p></div>
+<div class="card"><h3>Studio sound</h3><p>Noise removal, polish, reverb and vibes: Pop, R&amp;B, Hip-hop, Trap, Rock, Acoustic, Lo-fi, Stream.</p></div>
+<div class="card"><h3>Record and keep it</h3><p>Every take saves the full mix, your tuned vocal and your raw vocal as WAV files.</p></div>
+</div>
+
+<h2>Getting started</h2>
+<ol>
+<li><b>Unzip</b> the download and run <b>Tune Goblin.exe</b>.</li>
+<li>Plug in a mic and <b>wired</b> headphones (Bluetooth lags too much for live singing).</li>
+<li>First time: run the <b>latency test</b> by holding your headphones against the mic.</li>
+<li><b>Load a beat</b> (WAV, MP3 or FLAC you own), pick a tuning style, press <b>Record</b> or Space, and sing.</li>
+<li>Your takes land in <b>Documents\Tune Goblin\Takes</b>.</li>
+</ol>
+<p class="note">Windows may say <b>"Windows protected your PC"</b> because the app isn't code-signed yet. Click <b>More info</b>, then <b>Run anyway</b>.</p>
+
+<h2>Free and open source</h2>
+<p>Tune Goblin is free software under the <a href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License v3</a>. Grab the code, build it, change it, share it.</p>
+<ul>
+<li><a href="TuneGoblin-0.1.0-source.zip" download>Source code for v0.1.0</a> (2.5 MB, build steps in its README)</li>
+<li>Built with <a href="https://github.com/juce-framework/JUCE/tree/8.0.9">JUCE 8.0.9</a> (AGPLv3), the Zita-AT1 tuner by Fons Adriaensen (GPL), RNNoise (BSD), the Poppins font (OFL) and Lucide icons (ISC). Licences are in the download.</li>
+</ul>
+
+<footer>Made by Beefsteak Studios. Part of <a href="../">the Beef Den</a>.</footer>
+</div>
+</body>
+</html>
