@@ -37,7 +37,11 @@ async function printables(q, page) {
     headers: {'content-type': 'application/json', 'user-agent': UA},
     body: JSON.stringify({query, variables: {q, l: PAGE, o: page * PAGE}}),
   });
-  if (!r.ok) throw new Error('Printables ' + r.status);
+  if (!r.ok) {
+    const wait = r.headers.get('retry-after');
+    const body = (await r.text().catch(() => '')).replace(/\s+/g, ' ').slice(0, 120);
+    throw new Error('Printables ' + r.status + (wait ? ' retry-after ' + wait : '') + (body ? ': ' + body : ''));
+  }
   const j = await r.json();
   const items = (j.data && j.data.searchPrints2 && j.data.searchPrints2.items) || [];
   return items.map(p => ({
@@ -113,7 +117,8 @@ async function handle(request) {
       // interleave the sites so one doesn't bury the other
       const items = [];
       for (let k = 0; lists.some(l => k < l.length); k++) lists.forEach(l => l[k] && items.push(l[k]));
-      return json({items, errors}, 200, origin, 600);
+      // don't keep answers where a site failed, so the next try asks it again
+      return json({items, errors}, 200, origin, Object.keys(errors).length ? 0 : 600);
     }
     if (url.pathname === '/detail') {
       const src = url.searchParams.get('src'), id = url.searchParams.get('id') || '';
@@ -152,7 +157,7 @@ export default {
       const hit = await cache.match(key);
       if (hit) return hit;
       const res = await handle(request);
-      if (res.ok && ctx) ctx.waitUntil(cache.put(key, res.clone()));
+      if (res.ok && ctx && !/no-store/.test(res.headers.get('cache-control') || '')) ctx.waitUntil(cache.put(key, res.clone()));
       return res;
     }
     return handle(request);

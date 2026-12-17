@@ -46,6 +46,12 @@ function fitSlots(p = prof()) {
   p.loaded = p.loaded.map(id => (id && p.spools.some(s => s.id === id)) ? id : null);
 }
 S.profiles.forEach(p => fitSlots(p));
+// 2026-12-17: Jay's spools are PLA unless he said otherwise; fill in blanks saved before that
+if (!S.mig1) {
+  const starter = new Map(JAY_SPOOLS.map(s => [s.name, s.material]));
+  S.profiles.forEach(p => p.spools.forEach(s => { if (!s.material && starter.has(s.name)) s.material = starter.get(s.name); }));
+  S.mig1 = true; save();
+}
 
 // ---------- color math ----------
 function lab(hex) {
@@ -73,15 +79,31 @@ function planFor(colors, pool) {
   return {rows, score, missing: rows.filter(r => r.q === 'miss')};
 }
 // Best print profile of a model for this pool and printer.
+// Judges the model as designed: its most colorful profile that fits the printer, not a
+// one-color fallback (a black-and-white helmet must need black and white).
+function mergeColors(colors) {
+  const out = [];
+  for (const c of colors) {
+    const same = out.find(o => dE(o.hex, c.hex) < 8);
+    if (same) same.grams += c.grams || 0; else out.push({...c, grams: c.grams || 0});
+  }
+  return out;
+}
 function bestPlan(detail, pool, slots) {
+  const profs = (detail.profiles || []).map(p => ({...p, colors: mergeColors(p.colors || [])})).filter(p => p.colors.length);
+  if (!profs.length) return null;
+  const fitting = profs.filter(p => p.colors.length <= slots);
+  const target = fitting.length ? Math.max(...fitting.map(p => p.colors.length)) : Math.min(...profs.map(p => p.colors.length));
   let best = null;
-  for (const pr of detail.profiles || []) {
-    if (!pr.colors.length) continue;
+  for (const pr of profs.filter(p => p.colors.length === target)) {
     const plan = planFor(pr.colors, pool);
     plan.profile = pr;
     plan.fits = pr.colors.length <= slots;
     const mix = mixCheck(printer(), plan.rows.map(r => r.spool && r.spool.material).filter(Boolean));
-    plan.rank = plan.score + (plan.fits ? 0 : 100) + plan.missing.length * 25 + (mix && mix.level === 'warn' ? 60 : 0);
+    plan.mixBad = !!(mix && mix.level === 'warn');
+    plan.ok = plan.fits && !plan.missing.length && !plan.mixBad;
+    // more matched colors ranks higher, so multicolor matches come first
+    plan.rank = plan.score - 6 * (pr.colors.length - plan.missing.length) + (plan.fits ? 0 : 100) + plan.missing.length * 25 + (plan.mixBad ? 60 : 0);
     if (!best || plan.rank < best.rank) best = plan;
   }
   return best;
@@ -298,18 +320,55 @@ function pickWords(n, rnd = Math.random) {
 }
 
 // Search several words, fetch color details, and rank against a spool pool.
-async function findMatches({words, poolSpools, status, limit = 18}) {
-  const lists = await Promise.all(words.map(w => search(w).catch(e => { if (e.message === 'NOAPI') throw e; return []; })));
-  const seen = new Set(), items = [];
-  for (let k = 0; lists.some(l => k < l.length); k++) for (const l of lists) { const it = l[k]; if (it && !seen.has(keyOf(it))) { seen.add(keyOf(it)); items.push(it); } }
+// queries: [{w, page}]. seen: keys already shown (skipped on "Show more").
+async function findMatches({queries, poolSpools, status, limit = 24, seen = new Set()}) {
+  const lists = await Promise.all(queries.map(q => search(q.w, q.page).catch(e => { if (e.message === 'NOAPI') throw e; return []; })));
+  const items = [], here = new Set();
+  for (let k = 0; lists.some(l => k < l.length); k++) for (const l of lists) {
+    const it = l[k]; if (!it) continue;
+    const key = keyOf(it);
+    if (!here.has(key) && !seen.has(key)) { here.add(key); items.push(it); }
+  }
   const pick = items.filter(it => passes(it) && !S.skipped.includes(keyOf(it))).slice(0, limit);
   status && status(`Checking colors on ${pick.length} models…`);
   const slots = printer().slots;
   const all = await pool(pick, 6, async it => ({it, plan: bestPlan(await detail(it), poolSpools, slots)}));
-  const results = all.filter(r => r.plan && passes(r.it, r.plan));
-  results.sort((a, b) => a.plan.rank - b.plan.rank);
-  const others = all.filter(r => !r.plan).slice(0, 6);
-  return {results, others};
+  all.forEach(r => seen.add(keyOf(r.it)));
+  const withPlan = all.filter(r => r.plan && passes(r.it, r.plan)).sort((a, b) => a.plan.rank - b.plan.rank);
+  return {ok: withPlan.filter(r => r.plan.ok), near: withPlan.filter(r => !r.plan.ok), none: all.filter(r => !r.plan), checked: all.length};
+}
+// A results list: full matches, then close ones and no-color ones folded away, then Show more.
+function resultsHtml(m, opts) {
+  const near = m.near.slice().sort((a, b) => a.plan.rank - b.plan.rank);
+  return `${m.ok.length ? m.ok.map(r => card(r.it, r.plan, opts)).join('') : `<div class="note plain">None of the ${m.checked} models checked so far ${opts.loadedMode ? 'use only your loaded colors' : 'match your spools'}. Tap Show more to check more.</div>`}
+    ${near.length ? `<details style="margin:8px 0"><summary class="sub" style="cursor:pointer;padding:6px 0">Close, but need a color you ${opts.loadedMode ? "haven't loaded" : "don't have"} (${near.length})</summary>${near.map(r => card(r.it, r.plan, opts)).join('')}</details>` : ''}
+    ${m.none.length ? `<details style="margin:8px 0"><summary class="sub" style="cursor:pointer;padding:6px 0">No color info (${m.none.length})</summary><div class="grid2" style="margin-top:8px">${m.none.map(r => mini(r.it)).join('')}</div></details>` : ''}
+    <div class="row" style="margin:14px 0"><button class="pri" data-more style="flex:1">Show more</button></div>
+    <p class="sub">Checked ${m.checked} models · searched ${[...new Set(m.queries.map(q => q.w))].map(esc).join(', ')}</p>`;
+}
+function bindResults(root, m, onMore) {
+  const all = new Map([...m.ok, ...m.near, ...m.none].map(r => [keyOf(r.it), r]));
+  bindCards(root, k => all.get(k));
+  bindMinis(root, k => all.get(k) && all.get(k).it);
+  const b = root.querySelector('[data-more]');
+  if (b) b.onclick = () => { b.disabled = true; b.innerHTML = '<span class="spin"></span> Finding more…'; onMore(); };
+}
+// Next batch: next page of the same words plus one new word.
+function moreQueries(m) {
+  const used = new Set(m.queries.map(q => q.w));
+  const next = m.queries.filter(q => q.last).map(q => ({w: q.w, page: q.page + 1, last: true}));
+  const fresh = pickWords(6).find(w => !used.has(w));
+  if (fresh) next.push({w: fresh, page: 0, last: true});
+  m.queries.forEach(q => q.last = false);
+  return next;
+}
+async function runBatch(m, queries, out, opts, rerender) {
+  try {
+    const r = await findMatches({queries, poolSpools: m.pool(), seen: m.seen, status: t => { const s = out.querySelector('[data-more]'); if (s) s.innerHTML = `<span class="spin"></span> ${esc(t)}`; else out.innerHTML = `<p class="sub"><span class="spin"></span> ${esc(t)}</p>`; }});
+    m.queries.push(...queries);
+    m.ok.push(...r.ok); m.near.push(...r.near); m.none.push(...r.none); m.checked += r.checked;
+    rerender();
+  } catch (e) { out.innerHTML = errHtml(e, queries[0] && queries[0].w); }
 }
 
 // ---------- views ----------
@@ -334,72 +393,95 @@ function viewMatch() {
     <div class="slots" style="--n:${Math.min(pr.slots, 5)};margin-top:10px">${p.loaded.map((id, i) => { const s = spoolById(id); return `<button class="slot" data-slot="${i}" aria-label="Slot ${i + 1}: ${s ? esc(s.name) : 'empty'}">${s ? swatch(s, 'sw') : '<span class="sw empty"></span>'}<b>${s ? esc(s.name) : 'Empty'}</b>Slot ${i + 1}</button>`; }).join('')}</div>
     ${mix ? `<div class="note ${mix.level === 'warn' ? 'warn' : 'info'}">${esc(mix.text)}</div>` : ''}
     ${unknown.length ? `<div class="note plain">Material not set for ${unknown.map(s => esc(s.name)).join(', ')}. <a href="#" id="fixMat">Set it</a> so mixed-material warnings work.</div>` : ''}
-    <div class="row" style="margin:12px 0 4px">
-      <button class="pri" id="goLoaded" style="flex:1">What can I print</button>
-      <button id="goPick" style="flex:1">Pick colors for me</button>
-    </div>
+    ${modeSwitch('matchMode')}
+    <div class="row" style="margin:10px 0 4px"><button class="pri" id="go" style="flex:1">${S.matchMode === 'all' ? 'Find prints from all my spools' : 'Find prints with what\'s loaded'}</button></div>
     <div class="row" style="margin-top:6px"><button class="ghost sub" id="spoolsBtn">Your spools (${p.spools.length}) ›</button></div>
     ${filterBar()}
     <div id="results"></div>`;
   v.querySelectorAll('[data-slot]').forEach(b => b.onclick = () => openSlot(+b.dataset.slot));
   $('#spoolsBtn').onclick = openSpools;
   const fm = $('#fixMat'); if (fm) fm.onclick = e => { e.preventDefault(); openSpools(); };
-  $('#goLoaded').onclick = () => runMatch('loaded');
-  $('#goPick').onclick = () => runMatch('pick');
-  bindFilters(v, () => { viewMatch(); if (lastMatch) runMatch(lastMatch.mode); });
-  if (lastMatch && lastMatch.profile === p.id) showMatch(lastMatch);
+  bindModeSwitch(v, 'matchMode', () => { lastMatch = null; viewMatch(); });
+  $('#go').onclick = () => runMatch();
+  bindFilters(v, () => { viewMatch(); if (lastMatch) runMatch(); });
+  if (lastMatch && lastMatch.profile === p.id && lastMatch.mode === S.matchMode) showMatch();
 }
-async function runMatch(mode) {
-  const p = prof(), out = $('#results');
-  const poolSpools = mode === 'loaded' ? p.loaded.map(spoolById).filter(Boolean) : p.spools;
-  if (!poolSpools.length) { out.innerHTML = '<div class="note info">Load at least one spool first: tap a slot.</div>'; return; }
+// "Loaded colors" vs "All my spools" switch, shared by Match and Search
+const MODES = {matchMode: [['loaded', 'Loaded colors'], ['all', 'All my spools']], searchMode: [['any', 'Any colors'], ['loaded', 'Loaded colors'], ['all', 'All my spools']]};
+const modeSwitch = key => `<div class="row" role="group" aria-label="Match colors to" style="margin-top:12px"><span class="sub">Match to</span>${MODES[key].map(([v, l]) => `<button class="chip ${S[key] === v ? 'on' : ''}" data-mode="${v}" aria-pressed="${S[key] === v}">${l}</button>`).join('')}</div>`;
+function bindModeSwitch(root, key, after) { root.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { S[key] = b.dataset.mode; save(); after(); }); }
+const poolFor = mode => mode === 'loaded' ? prof().loaded.map(spoolById).filter(Boolean) : prof().spools;
+if (!S.matchMode) S.matchMode = 'loaded';
+if (!S.searchMode) S.searchMode = 'loaded';
+
+function runMatch() {
+  const p = prof(), out = $('#results'), mode = S.matchMode;
+  if (!poolFor(mode).length) { out.innerHTML = '<div class="note info">Load at least one spool first: tap a slot.</div>'; return; }
   const h = holiday();
   const words = pickWords(3).concat(h ? [h.words[0]] : []);
+  lastMatch = {mode, profile: p.id, queries: [], seen: new Set(), ok: [], near: [], none: [], checked: 0, pool: () => poolFor(mode)};
   out.innerHTML = `<p class="sub"><span class="spin"></span> Searching for ${words.map(esc).join(', ')}…</p>`;
-  try {
-    const r = await findMatches({words, poolSpools, status: t => out.innerHTML = `<p class="sub"><span class="spin"></span> ${esc(t)}</p>`});
-    lastMatch = {mode, profile: p.id, words, ...r};
-    showMatch(lastMatch);
-  } catch (e) { out.innerHTML = errHtml(e, words[0]); }
+  runBatch(lastMatch, words.map(w => ({w, page: 0, last: true})), out, {}, showMatch);
 }
-function showMatch(m) {
-  const out = $('#results'); if (!out) return;
-  const good = m.results.filter(r => !r.plan.missing.length && r.plan.fits);
-  const rest = m.results.filter(r => !good.includes(r));
-  const head = m.mode === 'loaded' ? 'Prints with your loaded colors' : 'Picked from all your spools';
-  const all = new Map([...m.results, ...m.others].map(r => [keyOf(r.it), r]));
-  out.innerHTML = `<h2>${head}</h2><p class="sub">Searched: ${m.words.map(esc).join(', ')} · <a href="#" id="again">Try other ideas</a></p>
-    ${good.length ? good.map(r => card(r.it, r.plan, {loadedMode: m.mode === 'loaded', canLoad: m.mode === 'pick'})).join('') : '<div class="note plain">No exact matches in this batch. Close ones are below.</div>'}
-    ${rest.length ? `<h2>Needs a color swap or another spool</h2>${rest.slice(0, 8).map(r => card(r.it, r.plan, {loadedMode: m.mode === 'loaded', canLoad: m.mode === 'pick'})).join('')}` : ''}
-    ${m.others.length ? `<h2>More ideas</h2><p class="sub">No color info for these. Pick colors in the slicer.</p><div class="grid2">${m.others.map(r => mini(r.it)).join('')}</div>` : ''}
-    <h2>Search other sites</h2><div class="links">${OTHER_SITES(m.words[0]).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`;
-  $('#again').onclick = e => { e.preventDefault(); runMatch(m.mode); };
-  bindCards(out, k => all.get(k));
-  bindMinis(out, k => all.get(k) && all.get(k).it);
+function showMatch() {
+  const out = $('#results'), m = lastMatch; if (!out || !m) return;
+  const opts = {loadedMode: m.mode === 'loaded', canLoad: m.mode === 'all'};
+  out.innerHTML = `<h2>${m.mode === 'loaded' ? 'Uses only what\'s loaded' : 'You can print these with your spools'} (${m.ok.length})</h2>
+    <p class="sub"><a href="#" id="again">Start over with new ideas</a></p>
+    ${resultsHtml(m, opts)}
+    <h2>Search other sites</h2><div class="links">${OTHER_SITES(m.queries[0] ? m.queries[0].w : 'flexi').map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`;
+  $('#again').onclick = e => { e.preventDefault(); runMatch(); };
+  bindResults(out, m, () => runBatch(m, moreQueries(m), out, opts, showMatch));
 }
 const mini = it => `<button class="mini" data-mini="${esc(keyOf(it))}"><img src="${esc(it.img)}" alt="" loading="lazy" referrerpolicy="no-referrer"><span>${esc(it.title)}</span></button>`;
 function bindMinis(root, get) { root.querySelectorAll('[data-mini]').forEach(b => b.onclick = () => { const it = get(b.dataset.mini); it && openDetail(it); }); }
 
-let lastSearch = {q: '', items: []};
+// Search: with "Any colors" a photo grid; with Loaded or All, only models your colors can print.
+let lastSearch = null;
 function viewSearch() {
   const v = $('#view');
-  v.innerHTML = `<form id="sf" class="row" style="flex-wrap:nowrap"><input id="q" type="search" placeholder="articulated dragon" value="${esc(lastSearch.q)}" style="flex:1" aria-label="Search models"><button class="pri">Search</button></form>
-    ${filterBar()}<div id="sr"></div>`;
+  v.innerHTML = `<form id="sf" class="row" style="flex-wrap:nowrap"><input id="q" type="search" placeholder="articulated dragon" value="${esc(lastSearch ? lastSearch.q : '')}" style="flex:1" aria-label="Search models"><button class="pri">Search</button></form>
+    ${modeSwitch('searchMode')}${filterBar()}<div id="sr"></div>`;
   $('#sf').onsubmit = e => { e.preventDefault(); const q = $('#q').value.trim(); if (!q) { $('#sr').innerHTML = '<p class="sub" style="color:var(--bad)">Type what you want to print.</p>'; return; } runSearch(q); };
-  bindFilters(v, () => { viewSearch(); showSearch(); });
-  showSearch();
+  bindModeSwitch(v, 'searchMode', () => { const q = lastSearch && lastSearch.q; viewSearch(); if (q) runSearch(q); });
+  bindFilters(v, () => { const q = lastSearch && lastSearch.q; viewSearch(); if (q) runSearch(q); });
+  if (lastSearch) showSearch();
 }
 async function runSearch(q) {
-  const out = $('#sr'); out.innerHTML = '<p class="sub"><span class="spin"></span> Searching…</p>';
-  try { lastSearch = {q, items: await search(q)}; showSearch(); }
-  catch (e) { out.innerHTML = errHtml(e, q); }
+  const out = $('#sr'), mode = S.searchMode;
+  out.innerHTML = '<p class="sub"><span class="spin"></span> Searching…</p>';
+  if (mode === 'any') {
+    try { lastSearch = {q, mode, page: 0, items: await search(q)}; showSearch(); }
+    catch (e) { out.innerHTML = errHtml(e, q); }
+    return;
+  }
+  if (!poolFor(mode).length) { out.innerHTML = '<div class="note info">Load at least one spool first, or switch to All my spools.</div>'; return; }
+  lastSearch = {q, mode, queries: [], seen: new Set(), ok: [], near: [], none: [], checked: 0, pool: () => poolFor(mode)};
+  runBatch(lastSearch, [{w: q, page: 0, last: true}, {w: q, page: 1, last: false}], out, {}, showSearch);
 }
 function showSearch() {
-  const out = $('#sr'); if (!out || !lastSearch.q) return;
-  const items = lastSearch.items.filter(it => passes(it));
-  out.innerHTML = `${items.length ? `<div class="grid2">${items.map(mini).join('')}</div>` : '<div class="empty">No models match these filters.</div>'}
-    <h2>Same search on other sites</h2><div class="links">${OTHER_SITES(lastSearch.q).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`;
-  bindMinis(out, k => lastSearch.items.find(it => keyOf(it) === k));
+  const out = $('#sr'), m = lastSearch; if (!out || !m) return;
+  const others = `<h2>Same search on other sites</h2><div class="links">${OTHER_SITES(m.q).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div>`;
+  if (m.mode === 'any') {
+    const items = m.items.filter(it => passes(it));
+    out.innerHTML = `${items.length ? `<div class="grid2">${items.map(mini).join('')}</div>` : '<div class="empty">No models match these filters.</div>'}
+      <div class="row" style="margin:14px 0"><button class="pri" id="more" style="flex:1">Show more</button></div>${others}`;
+    bindMinis(out, k => m.items.find(it => keyOf(it) === k));
+    $('#more').onclick = async e => {
+      e.target.disabled = true; e.target.innerHTML = '<span class="spin"></span> Finding more…';
+      try { const have = new Set(m.items.map(keyOf)); m.page++; (await search(m.q, m.page)).forEach(it => have.has(keyOf(it)) || m.items.push(it)); }
+      catch (err) { toast(err.message === 'NOAPI' ? 'Live search isn\'t connected' : err.message); }
+      showSearch();
+    };
+    return;
+  }
+  const opts = {loadedMode: m.mode === 'loaded', canLoad: m.mode === 'all'};
+  out.innerHTML = `<h2>${m.mode === 'loaded' ? 'Uses only what\'s loaded' : 'You can print these with your spools'} (${m.ok.length})</h2>${resultsHtml(m, opts)}${others}`;
+  bindResults(out, m, () => {
+    const last = Math.max(...m.queries.map(q => q.page));
+    m.queries.forEach(q => q.last = false);
+    runBatch(m, [{w: m.q, page: last + 1, last: true}, {w: m.q, page: last + 2, last: false}], out, opts, showSearch);
+  });
 }
 
 let deck = [], deckBusy = false;
@@ -458,14 +540,13 @@ async function viewDaily() {
   bindFilters(v, () => viewDaily());
   const rnd = seeded(Number(day.replace(/-/g, '')) % 233280);
   const words = (h ? [h.words[Math.floor(rnd() * h.words.length)]] : []).concat(pickWords(2, rnd));
-  try {
-    const r = await findMatches({words, poolSpools: prof().spools, limit: 14});
-    if (S.tab !== 'daily') return;
-    const top = r.results.slice(0, 8);
-    const all = new Map(top.map(x => [keyOf(x.it), x]));
-    $('#dr').innerHTML = top.length ? top.map(x => card(x.it, x.plan, {canLoad: true})).join('') : '<div class="empty">No picks match your filters today.</div>';
-    bindCards($('#dr'), k => all.get(k));
-  } catch (e) { $('#dr').innerHTML = errHtml(e, words[0]); }
+  const m = {queries: [], seen: new Set(), ok: [], near: [], none: [], checked: 0, pool: () => prof().spools};
+  const show = () => {
+    if (S.tab !== 'daily' || !$('#dr')) return;
+    $('#dr').innerHTML = resultsHtml(m, {canLoad: true});
+    bindResults($('#dr'), m, () => runBatch(m, moreQueries(m), $('#dr'), {}, show));
+  };
+  runBatch(m, words.map(w => ({w, page: 0, last: true})), $('#dr'), {}, show);
 }
 
 function viewSaved() {

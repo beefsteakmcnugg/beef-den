@@ -1,30 +1,30 @@
 // Jay's spools (inventory from 2026-12-17). Colors come from the brand's line in the
 // Open Filament Database where one matches; 'approx' marks colors picked by hand.
-// Material '' = not given. Brand '' = not given.
+// Materials are PLA (regular or high-speed) unless Jay said otherwise (2026-12-17). Brand '' = not given.
 // left: grams left on a 1 kg spool (new/full 1000, almost full 800, half 500, unknown null)
 const S = (name, brand, material, hex, left, extra = {}) => ({name, brand, material, hex, left, ...extra});
 
 export const JAY_SPOOLS = [
-  S('Texture grey, high-speed', 'Anycubic', '', '#75787B', 1000),
-  S('Grey, high-speed', '', '', '#75787B', 1000, {approx: true}),
+  S('Texture grey, high-speed', 'Anycubic', 'PLA', '#75787B', 1000),
+  S('Grey, high-speed', '', 'PLA', '#75787B', 1000, {approx: true}),
   S('White', '', 'PLA', '#F4F4F2', 1000, {approx: true}),
-  S('Tropical turquoise', '', '', '#009CBD', 1000),
-  S('Blue', 'Anycubic', '', '#003594', 1000),
+  S('Tropical turquoise', '', 'PLA', '#009CBD', 1000),
+  S('Blue', 'Anycubic', 'PLA', '#003594', 1000),
   S('Clear', 'Insignia', 'PETG', '#DDEEF2', 1000, {approx: true, clear: true}),
   S('Midnight sapphire glitter', 'Insignia', 'PLA', '#1B2A5E', 1000, {approx: true}),
   S('Neon green, high-speed', '', 'PLA', '#39E01F', 1000, {approx: true}),
   S('Matte silk white', 'Anycubic', 'PLA', '#E9E9E7', 800),
-  S('Christmas green silk', '', '', '#008755', 800),
-  S('Purple', 'Anycubic', '', '#6A6DCD', 800),
+  S('Christmas green silk', '', 'PLA', '#008755', 800),
+  S('Purple', 'Anycubic', 'PLA', '#6A6DCD', 800),
   S('Brick marble', 'Anycubic', 'PLA', '#9D4815', 800),
   S('Red silk', '', 'PLA', '#D22630', 800),
-  S('Texture grey', 'Anycubic', '', '#75787B', 500),
-  S('Pink and white silk', 'Anycubic', '', '#FCAFC0', 500),
+  S('Texture grey', 'Anycubic', 'PLA', '#75787B', 500),
+  S('Pink and white silk', 'Anycubic', 'PLA', '#FCAFC0', 500),
   S('Spring leaf', 'Anycubic', 'PLA', '#89A84F', 500),
-  S('Gold', 'Anycubic', '', '#F2A900', 500),
-  S('Orange', 'Anycubic', '', '#FF7F32', 500),
-  S('White, regular', 'Anycubic', '', '#EFF0F1', 500),
-  S('White, Hyper', 'Creality', '', '#FFFFFF', 500),
+  S('Gold', 'Anycubic', 'PLA', '#F2A900', 500),
+  S('Orange', 'Anycubic', 'PLA', '#FF7F32', 500),
+  S('White, regular', 'Anycubic', 'PLA', '#EFF0F1', 500),
+  S('White, Hyper', 'Creality', 'PLA', '#FFFFFF', 500),
   S('Neon green', '', 'TPU 95A', '#39E01F', null, {approx: true}),
 ];
 
