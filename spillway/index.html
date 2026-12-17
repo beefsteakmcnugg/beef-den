@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#101116">
+    <title>Spillway Projection Studio</title>
+    <link rel="icon" type="image/png" href="../icon-192.png">
+    <link rel="stylesheet" href="studio.css">
+    <script type="module">
+      // Spillway's session server runs inside this page (web-server.js), so it works on any device with no install.
+      window.spillwayWeb = true;
+      try { await import('./web-server.js'); await import('./app.js'); }
+      catch (error) {
+        console.error(error);
+        document.querySelector('#app').innerHTML = '<p style="font:16px system-ui;color:#eee;background:#101116;max-width:34em;margin:20vh auto;padding:20px;border-radius:12px;line-height:1.5">Spillway couldn’t start in this browser. Try a current Chrome, Edge, Safari or Firefox. <a style="color:#7cc4ff" href="../">Back to the Beef Den</a></p>';
+      }
+    </script>
+  </head>
+  <body>
+    <div id="app"></div>
+  </body>
+</html>

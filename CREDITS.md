@@ -11,7 +11,13 @@ Nightstand, bookshelf, boombox, cassette player, throw pillows, alarm clock, ott
 
 Also from Poly Haven (CC0), packed into `props2.glb`: ceiling fan, desk lamp, desk chair, gamepad, dartboard, potted plant, milk crate, spray paint cans, binder, picture frame, camcorder, ukulele, stationery, wall clock and cardboard box. The books, records, skateboard, rug and string lights are built in code.
 
-Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, small television, wicker basket and digital wristwatch. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket and wastebasket are built in code. Every game title, candy brand and logo in the room is made up.
+Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket, wastebasket, mini fridge and stickers, cork board, bean bag and glow-in-the-dark ceiling stars are built in code. Every game title, candy brand and logo in the room is made up.
+
+## Spillway (web version)
+
+- Spillway runs entirely in the browser; rooms are kept in the visitor's own browser storage, and nothing is uploaded.
+- Hand and object recognition uses Google's [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe), Apache License 2.0, loaded from jsDelivr. The DeepLab v3 and MagicTouch models are covered by `spillway/vision/NOTICE.md`.
+- Wall-marker detection uses [js-aruco2](https://github.com/damianofalcioni/js-aruco2), MIT License.
 
 ## Brinneoke and Afterglow (web versions)
 
