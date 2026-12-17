@@ -88,8 +88,8 @@ import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 
 const DISCS=[
  {id:'spillway',t:'Spillway',tag:'Projection studio',c:'#2f7fd8',url:'http://127.0.0.1:3000/',note:'Runs on the HP. Open Spillway.cmd first.'},
- {id:'brineoke',t:'Brineoke',tag:'Karaoke',c:'#5fae3a',url:''},
- {id:'afterglow',t:'Afterglow',tag:'',c:'#e0607e',url:''},
+ {id:'brinneoke',t:'Brinneoke',tag:'Karaoke',c:'#5fae3a',url:'./brinneoke/'},
+ {id:'afterglow',t:'Afterglow',tag:'Music visuals',c:'#e0607e',url:'./afterglow/'},
  {id:'slice-ride',t:'Slice Ride',tag:'Pizza and drifting',c:'#d8382b',url:''},
  {id:'slice-trailer',t:'Slice Ride',tag:'Trailer',c:'#f2c21b',url:''},
  {id:'cinder-creek',t:'Cinder Creek',tag:'Survival road trip',c:'#c8662a',url:''},
@@ -599,7 +599,7 @@ async function insert(id){
  setTV('boot');tvLight.color.set(0xffd23f);chime();await wait(1900);if(my!==run)return;
  setTV('static');tvLight.color.set(0xbfe6ff);hiss(.25);await wait(240);if(my!==run)return;
  setTV('title');tvLight.color.set(d.c);tvLight.intensity=2.1;
- if(d.url){startA.href=d.url;startA.hidden=false}
+ if(d.url){startA.href=d.url;const ext=/^https?:/.test(d.url);startA.target=ext?'_blank':'_self';startA.hidden=false}
  busy=false;
 }
 async function doEject(quiet){
