@@ -3,6 +3,7 @@
 //   GET /search?q=dragon&src=all|printables|makerworld&page=0
 //   GET /detail?src=makerworld&id=424787
 //   GET /img?u=<photo address on Printables or MakerWorld>  (so the app can read the photo's colors)
+//   GET /yt?q=artist song  (Brinneoke: YouTube videos that can play in a page; needs the YT_KEY secret)
 // Every answer is plain JSON with an Access-Control-Allow-Origin header for the allowed sites.
 
 const ALLOWED = [
@@ -98,7 +99,22 @@ async function makerworldDetail(id) {
   };
 }
 
-async function handle(request) {
+// YouTube Data API search. Each search costs 100 of the free 10,000 daily units, so answers are cached for a week.
+async function youtube(q, key) {
+  if (!key) throw new Error('YouTube search is not set up yet');
+  const p = new URLSearchParams({part: 'snippet', type: 'video', videoEmbeddable: 'true', maxResults: '10', q, key});
+  const r = await fetch('https://www.googleapis.com/youtube/v3/search?' + p);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) {
+    const reason = j.error && j.error.errors && j.error.errors[0] && j.error.errors[0].reason;
+    throw new Error(reason === 'quotaExceeded' ? 'YouTube search is used up for today. Try again tomorrow.' : 'YouTube error ' + r.status);
+  }
+  const unescape = s => String(s || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+  return (j.items || []).filter(i => i.id && i.id.videoId).map(i => ({id: i.id.videoId, title: unescape(i.snippet.title),
+    channel: unescape(i.snippet.channelTitle), thumb: (i.snippet.thumbnails && (i.snippet.thumbnails.medium || i.snippet.thumbnails.default) || {}).url || ''}));
+}
+
+async function handle(request, env = {}) {
   const origin = request.headers.get('Origin') || '';
   if (request.method === 'OPTIONS') return new Response(null, {status: 204, headers: {...cors(origin), 'Access-Control-Allow-Methods': 'GET'}});
   const url = new URL(request.url);
@@ -119,6 +135,11 @@ async function handle(request) {
       for (let k = 0; lists.some(l => k < l.length); k++) lists.forEach(l => l[k] && items.push(l[k]));
       // don't keep answers where a site failed, so the next try asks it again
       return json({items, errors}, 200, origin, Object.keys(errors).length ? 0 : 600);
+    }
+    if (url.pathname === '/yt') {
+      const q = (url.searchParams.get('q') || '').trim().toLowerCase().replace(/\s+/g, ' ').slice(0, 100);
+      if (!q) return json({error: 'Enter a song'}, 400, origin);
+      return json({items: await youtube(q, env.YT_KEY)}, 200, origin, 604800);
     }
     if (url.pathname === '/detail') {
       const src = url.searchParams.get('src'), id = url.searchParams.get('id') || '';
@@ -156,10 +177,10 @@ export default {
       const key = new Request(k.toString());
       const hit = await cache.match(key);
       if (hit) return hit;
-      const res = await handle(request);
+      const res = await handle(request, env);
       if (res.ok && ctx && !/no-store/.test(res.headers.get('cache-control') || '')) ctx.waitUntil(cache.put(key, res.clone()));
       return res;
     }
-    return handle(request);
+    return handle(request, env);
   },
 };

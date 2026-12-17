@@ -45,6 +45,11 @@ body.live #start{display:none}
 #results{display:grid;gap:6px;margin-top:10px}
 .res{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;background:rgba(0,0,0,.22);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .res:hover{border-color:var(--hi)}
+.res.vid{justify-content:flex-start}.res img{width:64px;height:48px;object-fit:cover;border-radius:8px;flex:none;background:rgba(0,0,0,.3)}.res.sq img{width:48px}
+.res span{min-width:0}.res b,.res small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sptabs{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}.sptabs button.on{background:var(--hi);color:#140b1c;border-color:var(--hi)}
+#spList{display:grid;gap:6px;max-height:420px;overflow:auto}
+.more{margin-top:6px}details.link summary{cursor:pointer;color:var(--muted);font-size:13px;margin-top:12px}details.link form{margin-top:8px}
 .res b{display:block}
 .res small{color:var(--muted)}
 .badge{font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px;background:var(--hi);color:#140b1c;white-space:nowrap}
@@ -147,15 +152,23 @@ body.live #ctrl{display:flex}
  <p class="tag">Karaoke for whatever you're playing. The words find themselves.</p>
  <div class="cards">
   <section class="card">
-   <h2>Paste a YouTube or Spotify link</h2>
-   <p>It plays right here and the lyrics line up on their own. Spotify plays 30-second previews unless you're logged in to Spotify in this browser.</p>
-   <form class="row" id="fYT"><input id="iYT" inputmode="url" placeholder="youtube.com/watch?v=... or open.spotify.com/track/..." autocomplete="off"><button class="go" type="submit">Sing</button></form>
-  </section>
-  <section class="card">
    <h2>Search a song</h2>
-   <p>Then play it from a file, or start it on Spotify or anywhere else and tap play here at the same time.</p>
+   <p>Pick it and it plays right here with the words.</p>
    <form class="row" id="fSearch"><input id="iSearch" placeholder="Artist and song" autocomplete="off"><button class="go" type="submit">Search</button></form>
    <div id="results"></div>
+   <details class="link"><summary>Have a YouTube or Spotify link?</summary>
+    <form class="row" id="fYT"><input id="iYT" inputmode="url" placeholder="youtube.com/watch?v=... or open.spotify.com/track/..." autocomplete="off"><button class="go" type="submit">Sing</button></form>
+   </details>
+  </section>
+  <section class="card" id="spCard">
+   <h2>Your Spotify</h2>
+   <div id="spOut"><p>Sing along to your liked songs and playlists. Needs Spotify Premium, and your Spotify account has to be on Brinneoke's list (ask the site owner).</p>
+    <button class="go" id="spConnect" type="button">Connect Spotify</button></div>
+   <div id="spIn" hidden>
+    <div class="sptabs"><button class="btn on" data-t="liked" type="button">Liked songs</button><button class="btn" data-t="lists" type="button">Playlists</button><button class="btn" data-t="find" type="button">Search Spotify</button><button class="btn" id="spOff" type="button">Disconnect</button></div>
+    <form class="row" id="fSp" hidden><input id="iSp" placeholder="Song or artist on Spotify" autocomplete="off"><button class="go" type="submit">Search</button></form>
+    <div id="spList"></div>
+   </div>
   </section>
   <section class="card">
    <h2>Open a song file</h2>
@@ -205,6 +218,8 @@ body.live #ctrl{display:flex}
 
 <script type="module">
 import * as L from '../lib/lyrics.js';
+import * as SP from '../lib/spotify.js';
+const HELPER=localStorage.getItem('mf_api')||'https://model-finder.beefsteak.workers.dev';
 const $=s=>document.querySelector(s),body=document.body,store=localStorage;
 
 /* ---------- themes ---------- */
@@ -291,7 +306,7 @@ async function startSpotify(uri){
  }catch(x){err(x.message||'Could not load that song.')}
  finally{btn.disabled=false;btn.textContent='Sing'}
 }
-async function startYouTube(id){
+async function startYouTube(id,next=[]){
  const btn=$('#fYT .go');btn.disabled=true;btn.textContent='Finding...';
  try{
   const info=await L.ytInfo(id);
@@ -301,6 +316,7 @@ async function startYouTube(id){
   const [record,source]=await Promise.all([L.find(artist,track).catch(()=>null),L.YouTubeSource.create(freshHost(),id)]);
   await begin(record,source,{title:record?record.trackName:track,artist:record?record.artistName:artist,art:'',yt:id});
   const blocked=code=>{if(![100,101,150,153].includes(code))return;$('#yt').classList.remove('on');source.destroy();
+   if(next.length){toast('That video only plays on YouTube. Trying the next one...',2500);startYouTube(next[0],next.slice(1));return}
    const clock=new L.ClockSource(record?record.duration:0);begin(record,clock,{...song});body.classList.remove('clockwait');$('#blocked').classList.add('on');$('#blockedGo').onclick=()=>{window.open('https://www.youtube.com/watch?v='+id,'_blank','noopener');$('#blocked').classList.remove('on');setTimeout(()=>{clock.seek(0);clock.play()},1200)}};
   source.onError=blocked;if(source.error)blocked(source.error);
   if(!record)$('#art').src=info.thumb;
@@ -308,9 +324,19 @@ async function startYouTube(id){
  finally{btn.disabled=false;btn.textContent='Sing'}
 }
 $('#fSearch').addEventListener('submit',async e=>{e.preventDefault();err();const q=$('#iSearch').value.trim();if(!q)return;const box=$('#results');box.textContent='Searching...';
+ if(!reopen&&await videoSearch(q,box))return;
  try{const list=(await L.search(q)).slice(0,8);box.innerHTML='';if(!list.length){box.textContent='Nothing found. Try the artist and the song name.';return}
   list.forEach(r=>{const b=document.createElement('button');b.type='button';b.className='res';b.innerHTML=`<span><b></b><small></small></span><span class="badge${r.syncedLyrics?'':' plain'}">${r.syncedLyrics?'synced':'words only'}</span>`;b.querySelector('b').textContent=r.trackName;b.querySelector('small').textContent=`${r.artistName} · ${L.fmt(r.duration)}`;b.onclick=()=>choose(r);box.appendChild(b)})}
  catch(x){box.textContent=x.message}});
+async function videoSearch(q,box){
+ try{const r=await fetch(HELPER+'/yt?q='+encodeURIComponent(q));const j=await r.json();if(!r.ok)throw new Error(j.error||'Search failed');
+  box.innerHTML='';if(!j.items.length){box.textContent='Nothing found. Try the artist and the song name.';return true}
+  j.items.forEach(v=>{const b=document.createElement('button');b.type='button';b.className='res vid';b.innerHTML='<img alt="" loading="lazy"><span><b></b><small></small></span>';
+   b.querySelector('img').src=v.thumb;b.querySelector('b').textContent=v.title;b.querySelector('small').textContent=v.channel;
+   b.onclick=()=>{box.innerHTML='';const k=j.items.indexOf(v);startYouTube(v.id,j.items.slice(k+1,k+4).map(x=>x.id))};box.appendChild(b)});
+  return true}
+ catch(x){if(/used up/.test(x.message))toast(x.message,4000);return false}
+}
 let picked=null;
 function choose(r){
  if(body.classList.contains('live')&&src){begin(r,src,{title:r.trackName,artist:r.artistName,yt:song&&song.yt});closeSearch();return}
@@ -324,6 +350,44 @@ $('#iFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;err();cons
  const {artist,track}=L.splitArtist(L.cleanTitle(f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ')));
  const record=await L.find(artist,track,s.duration).catch(()=>null);
  await begin(record,s,{title:record?record.trackName:track,artist:record?record.artistName:artist});s.play()};
+
+/* ---------- Your Spotify ---------- */
+let spTab='liked',spNext=null,spPl=null;
+function spShow(){const on=SP.connected();$('#spOut').hidden=on;$('#spIn').hidden=!on;if(on){SP.warm();spLoad(spTab)}}
+function spRow(art,title,sub,onclick,sq){const b=document.createElement('button');b.type='button';b.className='res vid'+(sq?' sq':'');b.innerHTML='<img alt="" loading="lazy"><span><b></b><small></small></span>';
+ if(art)b.querySelector('img').src=art;b.querySelector('b').textContent=title;b.querySelector('small').textContent=sub;b.onclick=onclick;return b}
+function spErr(x){const box=$('#spList');if(x.message==='NOT_CONNECTED'){spShow();return}box.innerHTML='';const p=document.createElement('p');p.textContent=x.message;box.appendChild(p)}
+function spTracks(items,append){const box=$('#spList');if(!append)box.innerHTML='';box.querySelector('.more')?.remove();
+ items.forEach(t=>box.appendChild(spRow(t.art,t.title,t.artist+' · '+L.fmt(t.duration),()=>startSpotifyTrack(t),true)));
+ if(!items.length&&!append)box.textContent='Nothing here.'}
+function spMore(load){if(spNext==null)return;const b=document.createElement('button');b.type='button';b.className='btn more';b.textContent='Show more';b.onclick=()=>{b.textContent='Loading...';load(spNext)};$('#spList').appendChild(b)}
+async function spLoad(tab,offset=0){
+ spTab=tab;document.querySelectorAll('.sptabs [data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));$('#fSp').hidden=tab!=='find';
+ const box=$('#spList');if(!offset){box.textContent=tab==='find'?'':'Loading...'}
+ try{
+  if(tab==='liked'){const r=await SP.liked(offset);spNext=r.next;spTracks(r.items,offset>0);spMore(o=>spLoad('liked',o))}
+  else if(tab==='lists'){const r=await SP.playlists(offset);spNext=r.next;if(!offset)box.innerHTML='';box.querySelector('.more')?.remove();
+   r.items.forEach(p=>box.appendChild(spRow(p.art,p.name,p.count+' songs',()=>{spPl=p;spPlaylist(0)},true)));spMore(o=>spLoad('lists',o))}
+ }catch(x){spErr(x)}
+}
+async function spPlaylist(offset){const box=$('#spList');if(!offset){box.textContent='Loading...'}
+ try{const r=await SP.playlistTracks(spPl.id,offset);spNext=r.next;spTracks(r.items,offset>0);
+  if(!offset){const back=spRow('','← '+spPl.name,'Back to playlists',()=>spLoad('lists'));back.classList.remove('vid');box.prepend(back)}
+  spMore(o=>spPlaylist(o))}catch(x){spErr(x)}}
+document.querySelectorAll('.sptabs [data-t]').forEach(b=>b.onclick=()=>spLoad(b.dataset.t));
+$('#fSp').addEventListener('submit',async e=>{e.preventDefault();const q=$('#iSp').value.trim();if(!q)return;$('#spList').textContent='Searching...';
+ try{spNext=null;spTracks(await SP.searchTracks(q))}catch(x){spErr(x)}});
+$('#spConnect').onclick=()=>SP.login().catch(x=>err(x.message));
+$('#spOff').onclick=()=>{SP.disconnect();spShow();toast('Spotify disconnected')};
+async function startSpotifyTrack(t){
+ err();toast('Starting '+t.title+'...',2500);
+ try{
+  const [record,source]=await Promise.all([L.find(t.firstArtist,t.title,t.duration).catch(()=>null),SP.SpotifyPlayerSource.create(t)]);
+  $('#yt').classList.remove('on','sp');
+  await begin(record,source,{title:record?record.trackName:t.title,artist:record?record.artistName:t.artist,art:t.art});
+ }catch(x){if(x.message==='NOT_CONNECTED')spShow();else{err(x.message);toast(x.message,5000)}}
+}
+SP.finishLogin().then(done=>{spShow();if(done){toast('Spotify connected');$('#spCard').scrollIntoView({behavior:'smooth'})}}).catch(x=>{spShow();err(x.message)});
 
 /* ---------- R: search again while singing ---------- */
 function openSearch(){body.classList.remove('live');$('#iSearch').value=song?`${song.artist} ${song.title}`.trim():'';$('#fSearch').requestSubmit();reopen=true;toast('Pick the right one',1800)}
