@@ -81,7 +81,7 @@ footer a{color:#b9b2a6}
  <div id="grain"></div><div id="vig"></div>
  <header>
   <h1>The Beef Den<small>Grab a disc from the wallet and put it in.</small></h1>
-  <div class="hb"><button id="reset" type="button">Reset view</button><button id="mute" type="button" aria-pressed="false">Sound on</button></div>
+  <div class="hb"><button id="reset" type="button">Reset view</button><button id="mute" type="button" aria-pressed="false">🔊 Sound on</button></div>
  </header>
  <div id="loading">Setting up the room&hellip;</div>
 </div>
@@ -123,14 +123,14 @@ $('#discs').innerHTML=DISCS.map(d=>`<button class="slot" type="button" data-id="
 /* ---------- sound ---------- */
 let muted=false,ac=null;
 try{muted=localStorage.getItem('discroom-muted')==='1'}catch(e){}
-const setMute=()=>{muteBtn.textContent=muted?'Sound off':'Sound on';muteBtn.setAttribute('aria-pressed',String(muted))};setMute();
+const setMute=()=>{muteBtn.textContent=muted?'🔇 Sound off':'🔊 Sound on';muteBtn.setAttribute('aria-pressed',String(muted))};setMute();
 function audio(){if(muted)return null;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac}catch(e){return null}}
 function hiss(dur){const a=audio();if(!a)return;const b=a.createBuffer(1,a.sampleRate*dur,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;const s=a.createBufferSource();s.buffer=b;const f=a.createBiquadFilter();f.type='bandpass';f.frequency.value=2400;const g=a.createGain();g.gain.setValueAtTime(.12,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+dur);s.connect(f).connect(g).connect(a.destination);s.start()}
 function tone(freq,at,dur,type='sine',vol=.12){const a=audio();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=freq;const t=a.currentTime+at;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.05)}
 const clack=()=>{tone(180,0,.08,'square',.06);tone(90,.09,.12,'square',.05)};
 const chime=()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.11,.9,'triangle',.09));tone(130.8,0,1.4,'sine',.08)};
 const hum=()=>{tone(15700,0,1.2,'sine',.015);tone(60,0,.6,'sawtooth',.03)};
-muteBtn.addEventListener('click',()=>{muted=!muted;setMute();try{localStorage.setItem('discroom-muted',muted?'1':'0')}catch(e){}});
+muteBtn.addEventListener('click',()=>{muted=!muted;setMute();if(muted){beatWas=!!beat;stopBeat()}else if(beatWas)setTimeout(()=>{if(!beat)startBeat(trackI)},0);try{localStorage.setItem('discroom-muted',muted?'1':'0')}catch(e){}});
 
 /* ---------- renderer ---------- */
 let renderer;
@@ -261,14 +261,13 @@ prop('pillows',{pos:[2.05,.53,BZ+.3]});
  add(box(D,T,W),[edge,edge,lam,lam,lam,lam],[xc,HT-T/2,zc]);add(box(.008,HT,W-2*T),lam,[X0+.004,HT/2,zc]);
  add(box(D-.04,.08,W-2*T),edge,[xc-.02,.04,zc]);
  for(const y of [.09,.47,.85,1.23,1.61])add(box(D-.012,T,W-2*T),[edge,edge,lam,lam,lam,lam],[xc-.004,y-T/2,zc])}
-prop('desk',{pos:[-RW+.48,0,.95],ry:Math.PI/2,sx:.7});
-prop('laptop',{pos:[-2.25,.787,.95],ry:Math.PI/2,s:.85});
-prop('alarm',{pos:[-2.5,.787,.3],ry:1.1+Math.PI});
-add(new THREE.CylinderGeometry(.033,.033,.12,24),std({map:canTex,metalness:.6,roughness:.35}),[-2.1,.787+.06,1.45]);
+prop('desk',{pos:[-RW+.48,0,.95],ry:Math.PI/2,sx:.7});const DT=surfaceY(-2.2,.95);
+prop('laptop',{pos:[-2.25,DT,.95],ry:Math.PI/2,s:.85});
+prop('alarm',{pos:[-2.5,DT,.3],ry:1.1+Math.PI});
+add(new THREE.CylinderGeometry(.033,.033,.12,24),std({map:canTex,metalness:.6,roughness:.35}),[-2.1,DT+.06,1.45]);
 
 /* ---------- floor clutter ---------- */
 const boomboxObj=prop('boombox',{pos:[-.98,0,BZ+.78],ry:.45,s:.7});
-prop('ottoman',{pos:[2.05,0,.62],ry:0,s:.85});
 prop('bat',{pos:[.95,0,-.15],rx:Math.PI/2,rz:.9});
 prop('baseball',{pos:[1.08,0,.25]});
 prop('football',{pos:[.72,0,.62],ry:.7});
@@ -306,7 +305,6 @@ const tvLed=add(new THREE.SphereGeometry(.006,10,8),std({color:0x220000,emissive
 // ceiling fan
 const fan=prop('fan',{pos:[.15,H-.52,.1]});
 // desk: lamp, binder, pens, chair
-const DT=surfaceY(-2.2,.95);
 prop('desklamp',{pos:[-2.52,DT,1.42],ry:Math.PI/2});
 prop('binder',{pos:[-2.1,DT,.5],ry:.25});
 // the stationery model is a showcase layout (everything floating in a vertical row): lay it out like a real desk
@@ -527,7 +525,7 @@ function lump(parent,x,z,sx,sy,sz,m,ry=0,y=0){const geo=new THREE.IcosahedronGeo
  geo.computeVertexNormals();const m2=add(geo,m,[x,y+.2*sy,z],[0,ry,0],{parent,cast:false});m2.scale.set(sx,sy,sz);return m2}
 const hoodie=fabric(0x4a4e5a),jeans=fabric(0x2b4a7a),tee=fabric(0x18181c),flannel=fabric(0xffffff,{map:plaidTex}),sockM=fabric(0xe9e4da);
 lump(clutter,-1.98,-1.3,.26,.09,.2,jeans,.4);lump(clutter,-1.82,-1.18,.2,.12,.19,hoodie,1.2);lump(clutter,-2.1,-1.12,.16,.06,.15,tee,.2,.05);lump(clutter,-1.9,-1.42,.17,.07,.14,flannel,2.1,.04);
-lump(clutter,-.62,.55,.05,.022,.11,sockM,.8);lump(clutter,.2,1.25,.05,.022,.11,sockM,2.1);
+
 {const sy=surfaceY(-1.35,.95,1.2);lump(clutter,-1.3,.95,.2,.07,.19,hoodie,.3,sy-.01)}
 // pizza box with what's left
 {const lid=ctex(256,256,(c,w,h)=>{c.fillStyle='#d9c3a0';c.fillRect(0,0,w,h);grain(c,w,h,14);c.strokeStyle='#b8382b';c.lineWidth=6;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#b8382b';c.font='34px Bungee';c.textAlign='center';c.fillText('SLICE',w/2,110);c.fillText('RIDE',w/2,148);c.font='18px "Permanent Marker"';fit(c,'hot n fast pizza',w-48);c.fillText('hot n fast pizza',w/2,186)});
@@ -542,7 +540,7 @@ gameCase(clutter,.05,.007,-.3,1.2,Math.PI/2);gameCase(clutter,-.12,.007,-.18,.3,
 candyBar(clutter,.9,0,1.1,.8,4);candyBar(clutter,-.15,0,.75,2.4,0);chipBag(clutter,1.3,0,.55,1.9);
 // wastebasket with paper balls
 {const g=frameAt(-1.75,0,1.7,0);add(new THREE.CylinderGeometry(.13,.105,.3,28,1,true),std({color:0x2a2a32,roughness:.5,metalness:.4,side:THREE.DoubleSide}),[0,.15,0],[0,0,0],{parent:g,cast:false});add(new THREE.CylinderGeometry(.105,.105,.005,24),std({color:0x2a2a32}),[0,.003,0],[0,0,0],{parent:g,cast:false});
- const paper=std({color:0xf2efe6,roughness:.95});for(let i=0;i<5;i++)lump(g,(rr()-.5)*.12,(rr()-.5)*.12,.035,.035,.035,paper,0,.2+i*.025);lump(clutter,-1.5,1.62,.035,.035,.035,paper);lump(clutter,-1.58,1.4,.03,.03,.03,paper)}
+ const paper=std({color:0xf2efe6,roughness:.95});for(let i=0;i<5;i++)lump(g,(rr()-.5)*.12,(rr()-.5)*.12,.035,.035,.035,paper,0,.2+i*.025)}
 // backpack slumped by the desk
 {const g=frameAt(-1.68,0,.22,.7);g.rotation.x=-.12;const bp=std({color:0x1f2a4a,roughness:.85});add(rbg(.3,.4,.15,.05),bp,[0,.2,0],[0,0,0],{parent:g,cast:false});add(rbg(.22,.16,.05,.02),std({color:0x2a3a6a,roughness:.85}),[0,.13,.085],[0,0,0],{parent:g,cast:false});add(box(.18,.01,.01),mat('zip',{color:0xc0c4cc,metalness:1,roughness:.3}),[0,.215,.108],[0,0,0],{parent:g,cast:false})}
 let gamepadObj=null;
@@ -689,7 +687,7 @@ function outlet(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rota
   for(let d=1;d<=31;d++){const c=(d+3)%7,r=Math.floor((d+3)/7),px=24+c*34,py=210+r*28;x.fillStyle='#333';x.fillText(String(d),px+10,py);if(d<17){x.strokeStyle='#d8382b';x.lineWidth=2;x.beginPath();x.moveTo(px,py-12);x.lineTo(px+20,py+4);x.stroke()}}
   x.strokeStyle='#2e7de0';x.lineWidth=3;x.beginPath();x.arc(24+((20+3)%7)*34+10,210+Math.floor(23/7)*28-5,14,0,7);x.stroke();x.fillStyle='#2e7de0';x.font='12px "Permanent Marker"';x.fillText('new game!!',190,350)});
  add(box(.27,.38,.004),std({map:cal,roughness:.7}),[2.52,1.52,FZ-.003],[0,Math.PI,0],{cast:false});
- outlet(-.85,.3,FZ-.004,Math.PI);outlet(1.38,.3,BZ+.004,0);outlet(-1.0,.3,BZ+.004,0);outlet(-RW+.004,.3,.25,Math.PI/2);
+ outlet(-.85,.3,FZ-.004,Math.PI);outlet(1.38,.3,BZ+.004,0);outlet(-1.0,.3,BZ+.004,0);outlet(-RW+.004,.3,.15,Math.PI/2);outlet(RW-.004,.3,1.25,-Math.PI/2);
  // smoke detector, air vent
  add(new THREE.CylinderGeometry(.065,.07,.03,32),mat('plate',{}),[-.7,H-.015,1.3],[0,0,0],{cast:false});add(new THREE.SphereGeometry(.004,8,6),std({color:0x300,emissive:0xff2020,emissiveIntensity:2}),[-.66,H-.032,1.3],[0,0,0],{cast:false});
  const vent=ctex(128,64,(x,w,h)=>{x.fillStyle='#d9d4c8';x.fillRect(0,0,w,h);x.fillStyle='#4a4640';for(let i=8;i<w-8;i+=8)x.fillRect(i,8,4,h-16)});
@@ -727,8 +725,8 @@ const phoneScreen=ctex(64,80,(x,w,h)=>{x.fillStyle='#9fd0ff';x.fillRect(0,0,w,h)
  add(box(DW,DHt,DD),wm,[DXc,DHt/2,dz]);add(box(DW+.03,.03,DD+.03),wm,[DXc,DHt+.015,dz]);
  const knob=mat('knob',{color:0xc9a24a,metalness:1,roughness:.35});
  [[.12,0],[.36,0],[.6,.07]].forEach(([y,out],k)=>{const dr=add(box(DW-.06,.2,.02),wm,[DXc,y,dz-DD/2-.01-out],[0,0,0]);for(const s of [-1,1])add(new THREE.SphereGeometry(.014,12,10),knob,[DXc+s*.25,y,dz-DD/2-.025-out],[0,0,0],{cast:false});
-  if(out){// the open drawer has a sock hanging out of it
-   add(box(DW-.1,.17,.07),wm,[DXc,y,dz-DD/2+.02-out/2],[0,0,0]);const sock=new THREE.CatmullRomCurve3([[DXc+.1,y+.09,dz-DD/2-.03],[DXc+.12,y+.06,dz-DD/2-.1],[DXc+.13,y-.05,dz-DD/2-.1],[DXc+.17,y-.09,dz-DD/2-.1]].map(p=>new THREE.Vector3(...p)));add(new THREE.TubeGeometry(sock,20,.018,8),std({color:0xf2f0ea,roughness:1}),[0,0,0],[0,0,0],{cast:false})}});
+  if(out){// the open drawer is stuffed with folded tees
+   add(box(DW-.1,.17,.07),wm,[DXc,y,dz-DD/2+.02-out/2],[0,0,0]);[[0xd8382b,-.26],[0x18181c,-.04],[0x2e8fa8,.2]].forEach(([c,ox],q)=>lump(scene,DXc+ox,dz-DD/2-.03,.1,.028,.03,fabric(c),q*.3-.2,y+.078))}});
  const T=DHt+.03;
  // trophy
  {const g=new THREE.Group();g.position.set(DXc-.38,T,dz-.02);scene.add(g);const gold=mat('gold',{color:0xe0b84a,metalness:1,roughness:.25});
@@ -748,8 +746,8 @@ const phoneScreen=ctex(64,80,(x,w,h)=>{x.fillStyle='#9fd0ff';x.fillRect(0,0,w,h)
  const TEXTS=['mom: dinner in 5. that means NOW','jake: did u beat lvl 9 yet or what','unknown: ur pizza is here (it is not)','mom: who drank all the soda','sam: bring the extra controller saturday','beef: new disc dropping soon 👀','jake: my mom says ur a bad influence. sick','mom: CLEAN. YOUR. ROOM.'];let ti=0;
  clickable(ph,'Flip phone — 1 new message',()=>{toast(TEXTS[ti++%TEXTS.length]);tone(1318,0,.08,'square',.04);tone(1568,.1,.1,'square',.04)});
  // phone charger to the outlet under the dresser
- cable([[DXc+.12,T+.006,dz-.07],[DXc+.2,T+.005,dz-.12],[DXc+.5,T+.002,dz-.2],[DXc+.52,T-.05,dz-.23],[DXc+.53,.45,FZ-.03],[-.85,.36,FZ-.02],[-.85,.31,FZ-.01]],0xf0f0f0,.0022);plug([-.85,.3,FZ-.018])}
-// arcade cabinet in the front-left corner: its screen cycles through the den's programs
+ cable([[DXc+.12,T+.004,dz-.01],[DXc+.06,T+.003,dz+.12],[DXc-.2,T+.003,dz+.18],[DXc-.46,T+.003,dz+.19],[DXc-.515,T-.01,dz+.19],[DXc-.52,T-.12,FZ-.05],[-.8,.45,FZ-.03],[-.85,.36,FZ-.016],[-.85,.315,FZ-.012]],0xf0f0f0,.0022);plug([-.85,.3,FZ-.018])}
+// arcade cabinet against the right wall by the foot of the bed: its screen cycles through the den's programs
 const arcadeCan=document.createElement('canvas');arcadeCan.width=320;arcadeCan.height=256;const arcadeX=arcadeCan.getContext('2d');const arcadeTex=new THREE.CanvasTexture(arcadeCan);arcadeTex.colorSpace=THREE.SRGBColorSpace;
 let arcadeFeat=DISCS[0],arcadeLast=0;
 function drawArcade(now){if(now-arcadeLast<80)return;arcadeLast=now;const x=arcadeX,w=320,h=256,i=Math.floor(now/3800)%DISCS.length,d=DISCS[i];arcadeFeat=d;
@@ -761,7 +759,7 @@ function drawArcade(now){if(now-arcadeLast<80)return;arcadeLast=now;const x=arca
  if(Math.floor(now/450)%2){x.font='24px VT323';x.fillStyle='#fff';x.fillText(d.url||d.trailer?'▶ CLICK TO PLAY':'COMING SOON',w/2,236)}
  x.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=3)x.fillRect(0,y,w,1);arcadeTex.needsUpdate=true;arcadeLight.color.set(d.c)}
 const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
-{const g=new THREE.Group();g.position.set(-1.92,0,FZ-.4);g.rotation.y=Math.PI;scene.add(g);
+{const g=new THREE.Group();g.position.set(RW-.36,0,.78);g.rotation.y=-Math.PI/2;scene.add(g);
  const prof=[[-.35,0],[.32,0],[.32,.78],[.42,.84],[.40,.90],[.12,1.0],[.0,1.46],[.16,1.52],[.16,1.78],[-.35,1.78]];const sh=new THREE.Shape();prof.forEach(([u,v],k)=>k?sh.lineTo(u,v):sh.moveTo(u,v));
  const side=ctex(256,512,(x,w,h)=>{const gg=x.createLinearGradient(0,0,0,h);gg.addColorStop(0,'#1a0e2e');gg.addColorStop(1,'#3a0f3a');x.fillStyle=gg;x.fillRect(0,0,w,h);
   x.fillStyle='#ffb03a';x.beginPath();x.arc(w*.55,h*.42,70,Math.PI,0);x.fill();x.strokeStyle='#ff3f8f';x.lineWidth=3;for(let k=0;k<9;k++){x.beginPath();x.moveTo(0,h*.42+k*k*3+6);x.lineTo(w,h*.42+k*k*3+6);x.stroke()}
@@ -784,7 +782,7 @@ const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
  add(box(.57,.24,.02),[body,body,body,body,new THREE.MeshBasicMaterial({map:mq,toneMapped:false}),body],[0,1.65,.16],[0,0,0],{parent:g});
  g.updateMatrixWorld(true);arcadeLight.position.copy(new THREE.Vector3(0,1.25,.5).applyMatrix4(g.matrixWorld));scene.add(arcadeLight);
  clickable(g,'Den Arcade — click to play what’s on screen',()=>playFromRoom(arcadeFeat.id));
- cable([new THREE.Vector3(.2,.05,-.34).applyMatrix4(g.matrixWorld),[-1.5,.01,FZ-.1],[-1.0,.01,FZ-.06],[-.88,.2,FZ-.03],[-.86,.25,FZ-.02]]);plug([-.86,.26,FZ-.018])}
+ const cb0=new THREE.Vector3(.2,.04,-.36).applyMatrix4(g.matrixWorld);cable([cb0,[RW-.02,.012,cb0.z+.06],[RW-.018,.012,1.17],[RW-.016,.2,1.25],[RW-.016,.262,1.25]]);plug([RW-.018,.27,1.25],-Math.PI/2)}
 // TV stand: a DVD player blinking 12:00 and game cases from three different consoles
 const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#4ff0ff';x.font='26px VT323';x.textAlign='center';x.fillText('12:00',w/2,25)});let vfdMesh;
 {const zc=(BZ+.02+standFront)/2,zf=standFront-.03;
@@ -812,31 +810,30 @@ const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillSty
  for(let k=0;k<7;k++)add(new THREE.TorusGeometry(.008,.004,6,10),std({color:0xe6a64a,roughness:.8}),[.86+Math.cos(k*2.4)*.035,.035,-.08+Math.sin(k*2.4)*.035],[Math.PI/2,0,0],{cast:false});
  add(box(.008,.004,.15),mat('spoon',{color:0xc8ccd2,metalness:1,roughness:.25}),[.9,.05,-.06],[.25,.6,0],{cast:false});
  const sockAt=(x,z,ry)=>{const s=new THREE.CatmullRomCurve3([[0,.012,0],[.08,.014,.02],[.15,.012,-.01],[.17,.02,-.06]].map(p=>new THREE.Vector3(...p)));add(new THREE.TubeGeometry(s,16,.016,8),std({color:0xf0eee8,roughness:1}),[x,0,z],[0,ry,0],{cast:false})};
- sockAt(-.4,1.55,.8);sockAt(1.55,1.15,-1.9);
  add(canGeo,canM,[1.08,.033,-.25],[0,1.1,Math.PI/2],{cast:false})}
 // cables: AV cables from the console to the TV, power to a strip on the floor, the controller cord up onto the bed
 {conG.updateMatrixWorld(true);crtG.updateMatrixWorld(true);const tb=new THREE.Box3().setFromObject(crtG);
  const back=conG.localToWorld(new THREE.Vector3(.04,.03,-.13)),front=conG.localToWorld(new THREE.Vector3(.1,.025,.15));
  const tvBack=new THREE.Vector3(tb.max.x-.12,standTop+.13,tb.min.z+.04);
- [[0xf2c21b,0],[0xf4f4f4,.007],[0xd8382b,.014]].forEach(([c,o])=>cable([[back.x,back.y,back.z],[back.x-.03,back.y-.01,BZ+.05+o],[.86,standTop+.02,BZ+.05+o],[.83,standTop-.03,BZ+.06+o],[.76,standTop+.006,BZ+.06+o],[tb.max.x-.02,standTop+.008,BZ+.06+o],[tvBack.x,tvBack.y-.06,BZ+.06+o],[tvBack.x-o,tvBack.y,tvBack.z]],c,.0028));
+ const GZ=BZ+.009;[[0xf2c21b,0],[0xf4f4f4,.007],[0xd8382b,.014]].forEach(([c,o])=>cable([[back.x,back.y,back.z],[back.x-.02,back.y-.02,GZ+.006],[.83,standTop-.02-o,GZ],[.6,standTop-.07-o,GZ],[tvBack.x+.04,standTop-.04-o,GZ],[tvBack.x-o,standTop+.012,GZ+.004],[tvBack.x-o,tvBack.y-.07,tb.min.z-.004],[tvBack.x-o,tvBack.y,tvBack.z]],c,.0028));
  const strip=new THREE.Group();strip.position.set(1.34,0,-1.33);scene.add(strip);
  add(box(.06,.032,.34),mat('strip',{color:0xe6e3dc,roughness:.5}),[0,.016,0],[0,0,0],{parent:strip});add(box(.03,.012,.03),std({color:0x400,emissive:0xff2a1a,emissiveIntensity:1.6}),[0,.034,.15],[0,0,0],{parent:strip,cast:false});
  for(let k=0;k<5;k++)add(box(.026,.002,.03),mat('slot',{}),[0,.033,-.12+k*.055],[0,0,0],{parent:strip,cast:false});
  const sp=k=>[1.34,.045,-1.33-.12+k*.055];
  cable([[1.34,.02,-1.51],[1.36,.02,-1.7],[1.38,.02,BZ+.03],[1.38,.26,BZ+.01],[1.38,.28,BZ+.012]],0xe6e3dc,.004);plug([1.38,.29,BZ+.016]);
- cable([[back.x+.05,back.y,back.z],[1.2,.45,BZ+.03],[1.29,.05,BZ+.05],[1.31,.02,-1.6],[1.34,.04,sp(0)[2]]]);plug(sp(0));
- cable([[tvBack.x+.05,tvBack.y-.08,tb.min.z+.02],[.6,standTop-.1,BZ+.03],[.79,.03,BZ+.05],[.84,.01,-1.42],[1.1,.01,-1.38],[1.3,.02,sp(1)[2]],[1.34,.04,sp(1)[2]]]);plug(sp(1));
- cable([[.85,.08,BZ+.06],[.9,.015,BZ+.05],[1.28,.015,BZ+.2],[1.3,.02,sp(2)[2]],[1.34,.04,sp(2)[2]]],0xe6e3dc,.003);plug(sp(2));
- // controller cord: down the fridge front, across the carpet, up the side of the bed
+ cable([[back.x+.05,back.y,back.z],[1.2,.48,BZ+.012],[1.29,.4,BZ+.012],[1.295,.05,BZ+.02],[1.3,.012,-1.8],[1.31,.012,-1.55],[1.34,.04,sp(0)[2]]]);plug(sp(0));
+ cable([[tvBack.x+.05,tvBack.y-.08,tb.min.z-.004],[tvBack.x+.06,standTop+.012,GZ+.004],[.6,standTop-.1,GZ],[.81,.2,GZ],[.826,.012,GZ+.02],[.826,.012,-1.5],[.9,.012,-1.42],[1.1,.012,-1.38],[1.3,.015,sp(1)[2]],[1.34,.04,sp(1)[2]]]);plug(sp(1));
+ cable([[1.2,.1,BZ+.012],[1.3,.06,BZ+.015],[1.305,.012,-1.88],[1.315,.012,-1.5],[1.33,.02,sp(2)[2]],[1.34,.04,sp(2)[2]]],0xe6e3dc,.003);plug(sp(2));
+ // controller cord: down the side of the fridge (clear of its door), behind the power strip, up the bed and under the blanket
  const gb=new THREE.Box3().setFromObject(gamepadObj),gc=gb.getCenter(new THREE.Vector3());
- cable([[front.x,front.y,front.z],[front.x+.02,front.y-.08,-1.49],[front.x+.04,.25,-1.48],[front.x+.06,.012,-1.4],[1.15,.01,-1.0],[1.32,.01,-.72],[1.415,.05,-.62],[1.42,.42,-.6],[1.44,.545,-.58],[gb.min.x+.05,gc.y,gc.z]],0x1a1a1e,.0025);
+ cable([[front.x,front.y,front.z],[front.x+.06,front.y-.004,front.z+.004],[1.285,.505,-1.52],[1.29,.42,-1.53],[1.293,.12,-1.54],[1.3,.012,-1.58],[1.39,.012,-1.55],[1.405,.012,-1.2],[1.41,.03,-1.03],[1.415,.3,-1.0],[1.418,.5,-.98],[1.45,.56,-.9],[1.5,.585,-.72],[gb.min.x+.05,gc.y,gc.z]],0x1a1a1e,.0025);
  // lamp and boombox to the outlet left of the TV stand
  cable([[-1.55,NT+.01,BZ+.16],[-1.52,NT-.1,BZ+.05],[-1.4,.012,BZ+.06],[-1.05,.012,BZ+.04],[-1.0,.25,BZ+.01],[-1.0,.27,BZ+.013]]);plug([-1.0,.275,BZ+.016]);
  cable([[-.98,.08,BZ+.7],[-1.0,.012,BZ+.55],[-.98,.012,BZ+.1],[-.99,.32,BZ+.01],[-.99,.325,BZ+.013]]);plug([-.99,.33,BZ+.016]);
- cable([[-.66,standTop+.01,BZ+.17],[-.66,standTop-.01,BZ+.04],[-.7,.012,BZ+.04],[-.95,.012,BZ+.06],[-1.01,.24,BZ+.012]]);
+ cable([[-.66,standTop+.01,BZ+.17],[-.66,standTop+.006,GZ+.008],[-.66,standTop-.04,GZ],[-.74,.15,GZ],[-.81,.012,GZ+.01],[-.95,.012,BZ+.04],[-1.01,.24,BZ+.012]]);
  // laptop charger and desk lamp to the left-wall outlet
- cable([[-2.3,DT+.01,.75],[-2.55,DT-.02,.6],[-2.62,.4,.4],[-2.66,.02,.3],[-RW+.02,.3,.26]],0x1a1a1e,.003);plug([-RW+.017,.3,.26],Math.PI/2);
- cable([[-2.52,DT+.01,1.42],[-2.62,DT-.05,1.3],[-2.66,.03,.6],[-RW+.02,.27,.24]],0x1a1a1e,.003);plug([-RW+.017,.27,.24],Math.PI/2)}
+ cable([[-2.46,DT+.006,.74],[-2.56,DT+.004,.66],[-2.655,DT+.004,.5],[-2.66,DT+.004,.3],[-2.668,DT-.01,.238],[-2.68,.5,.2],[-2.688,.36,.155],[-RW+.02,.325,.15]],0x1a1a1e,.003);plug([-RW+.017,.325,.15],Math.PI/2);
+ cable([[-2.6,DT+.005,1.42],[-2.672,DT+.004,1.25],[-2.676,DT+.004,.6],[-2.676,DT+.004,.3],[-2.68,DT-.012,.24],[-2.686,.45,.19],[-2.69,.31,.155],[-RW+.02,.275,.15]],0x1a1a1e,.003);plug([-RW+.017,.275,.15],Math.PI/2)}
 // dust drifting in the sunbeam
 const dust=(()=>{const n=320,p=new Float32Array(n*3);let s=99;const r=()=>((s=s*16807%2147483647)/2147483647);for(let i=0;i<n;i++){p[i*3]=.5+r()*1.8;p[i*3+1]=.15+r()*1.9;p[i*3+2]=BZ+.05+r()*1.7}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd9a8,size:.006,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pts);return pts})();
@@ -854,9 +851,58 @@ clickable(fridgeDoor,'Mini fridge — open',async()=>{fridgeOpen=!fridgeOpen;con
   add(new THREE.CylinderGeometry(.0015,.0015,.03,6),mat('tip',{color:0xc0c4cc,metalness:1}),[-.01,0,0],[0,0,Math.PI/2],{parent:g,cast:false});add(new THREE.CylinderGeometry(.005,.004,.05,10),mat('barrel',{color:0x8a8f99,metalness:1,roughness:.3}),[-.05,0,0],[0,0,Math.PI/2],{parent:g,cast:false});
   for(let k=0;k<3;k++)add(new THREE.PlaneGeometry(.035,.018),std({color:[0xff3f8f,0x2ee6ff,0xffd23f][darts.length%3],side:THREE.DoubleSide}),[-.09,0,0],[k*Math.PI/3,0,0],{parent:g,cast:false});
   g.position.x-=.25;tween(160,t=>{g.position.x=b.min.x-.003-.25*(1-t)}).then(()=>{tone(110,0,.08,'square',.06)})})}
-function toggleMusic(){if(music){clearInterval(music);music=null;return}const a=audio();if(!a){toast('Sound is off: turn it on top right');return}
- const N=[220,0,261.6,0,329.6,293.7,261.6,0,196,0,246.9,0,293.7,261.6,246.9,0,174.6,0,220,0,261.6,246.9,220,0,196,0,246.9,293.7,329.6,0,293.7,0],B=[110,110,98,98,87.3,87.3,98,98];let k=0;
- const step=()=>{const f=N[k%N.length];if(f)tone(f*2,0,.16,'square',.035);if(k%4===0)tone(B[(k/4|0)%B.length],0,.4,'triangle',.07);if(k%8===4)hiss(.05);k++};step();music=setInterval(step,150)}
+// ---------- funky beats: drum machine, slap bass and keys, scheduled ahead on the audio clock ----------
+const NOTE=m=>440*Math.pow(2,(m-69)/12);
+const rpt=(s,n)=>s.repeat(n);
+const bar4=(f)=>[0,1,2,3].flatMap(f);
+const TRACKS=[
+ {name:'Basement Funk',bpm:102,swing:.13,kind:'slap',keyType:'ep',
+  kick:'x..x..x...x.x...x..x..x...x..x..',snare:'....x..g....x..g....x..g....x.gx',hat:'xhxhxhxhxhxhxhxhxhxhxhxhxhxhxhxo',
+  bass:[40,0,0,40,0,52,43,0,45,0,0,40,0,0,50,48,40,0,0,40,0,52,43,0,45,0,47,0,48,0,47,45],len:.15,
+  keys:[[2,[64,67,71,74],.5],[10,[64,67,71,74],.5],[18,[62,66,69,72],.5],[26,[62,66,69,72],.5],[29,[64,67,71,74],.35]]},
+ {name:'Night Drive',bpm:96,swing:0,kind:'pump',keyType:'pad',
+  kick:rpt('x...',16),snare:rpt('....x.......x...',4),hat:rpt('..x.',16),
+  bass:bar4(b=>{const r=[45,41,48,43][b];return [r,0,r+12,0,r,0,r+12,0,r,0,r+12,0,r,0,r+12,r+12]}),len:.12,
+  keys:[[0,[57,60,64,69],4],[16,[53,57,60,65],4],[32,[55,60,64,67],4],[48,[55,59,62,67],4]]},
+ {name:'Homework Lo-fi',bpm:78,swing:.22,kind:'soft',keyType:'ep',crackle:true,
+  kick:rpt('x......x..x.....',4),snare:rpt('....x.......x...',4),hat:rpt('x.h.x.h.x.h.x.hh',4),
+  bass:bar4(b=>{const r=[41,40,38,36][b];return [r,0,0,0,0,0,0,r+7,0,0,r,0,0,0,0,0]}),len:.5,
+  keys:bar4(b=>{const c=[[53,57,60,64],[52,55,59,62],[50,53,57,60],[48,52,55,59]][b];return [[b*16,c,1.5],[b*16+10,c,1]]})}];
+let mbus=null,mdelay=null,noiseBuf=null,beat=null,trackI=0,beatPulse=0,beatStarted=false,beatWas=false;
+function musicBus(a){if(mbus)return mbus;const comp=a.createDynamicsCompressor();comp.threshold.value=-16;comp.ratio.value=4;mbus=a.createGain();mbus.gain.value=.5;mbus.connect(comp).connect(a.destination);
+ mdelay=a.createDelay(1);mdelay.delayTime.value=.28;const fb=a.createGain(),wet=a.createGain();fb.gain.value=.25;wet.gain.value=.2;mdelay.connect(fb).connect(mdelay);mdelay.connect(wet).connect(mbus);return mbus}
+const noiseB=a=>{if(!noiseBuf){noiseBuf=a.createBuffer(1,a.sampleRate,a.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}return noiseBuf};
+function envG(a,t,peak,att,dec){const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(.0008,t+att+dec);return g}
+function noiseHit(a,t,type,freq,q,peak,dec,send){const s=a.createBufferSource();s.buffer=noiseB(a);const f=a.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;const g=envG(a,t,peak,.001,dec);s.connect(f).connect(g);g.connect(mbus);if(send)g.connect(mdelay);s.start(t,Math.random()*.5);s.stop(t+dec+.05)}
+const DR={kick(a,t){const o=a.createOscillator();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(42,t+.13);const g=envG(a,t,.95,.002,.34);o.connect(g).connect(mbus);o.start(t);o.stop(t+.4)},
+ snare(a,t,v){noiseHit(a,t,'bandpass',1900,.8,.42*v,.17,v>.6);const o=a.createOscillator();o.type='triangle';o.frequency.setValueAtTime(210,t);o.frequency.exponentialRampToValueAtTime(150,t+.08);const g=envG(a,t,.26*v,.001,.09);o.connect(g).connect(mbus);o.start(t);o.stop(t+.12)},
+ hat(a,t,v,open){noiseHit(a,t,'highpass',7200,.7,.12*v,open?.22:.035,false)}};
+function bassNote(a,t,m,len,kind){const f=NOTE(m),o=a.createOscillator(),o2=a.createOscillator(),lp=a.createBiquadFilter(),sub=a.createGain();o.type='sawtooth';o2.type='square';o.frequency.value=f;o2.frequency.value=f/2;sub.gain.value=.5;
+ lp.type='lowpass';lp.Q.value=kind==='slap'?9:kind==='pump'?4:1;lp.frequency.setValueAtTime(kind==='soft'?420:kind==='slap'?1600:900,t);lp.frequency.exponentialRampToValueAtTime(150,t+len);
+ const g=envG(a,t,kind==='soft'?.38:.3,.006,len+.05);o.connect(lp);o2.connect(sub).connect(lp);lp.connect(g).connect(mbus);o.start(t);o2.start(t);o.stop(t+len+.12);o2.stop(t+len+.12)}
+function keyChord(a,t,notes,dur,kind){notes.forEach((m,i)=>{const f=NOTE(m);
+ if(kind==='pad'){for(const det of[-8,8]){const o=a.createOscillator(),lp=a.createBiquadFilter(),g=a.createGain();o.type='sawtooth';o.frequency.value=f;o.detune.value=det;lp.type='lowpass';lp.frequency.value=1250;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.03,t+.4);g.gain.setValueAtTime(.03,t+Math.max(.45,dur-.25));g.gain.linearRampToValueAtTime(0,t+dur+.4);o.connect(lp).connect(g).connect(mbus);g.connect(mdelay);o.start(t);o.stop(t+dur+.5)}}
+ else{const tt=t+i*.009,o=a.createOscillator(),o2=a.createOscillator(),g=envG(a,tt,.065,.004,dur+.35),g2=envG(a,tt,.022,.002,.22);o.frequency.value=f;o2.frequency.value=f*2;o.connect(g);o2.connect(g2);g.connect(mbus);g.connect(mdelay);g2.connect(mbus);o.start(tt);o2.start(tt);o.stop(tt+dur+.5);o2.stop(tt+.3)}})}
+function crackleSrc(a){const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()<.0009?(Math.random()*2-1)*.6:(Math.random()*2-1)*.012;
+ const s=a.createBufferSource();s.buffer=b;s.loop=true;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=900;const g=a.createGain();g.gain.value=.5;s.connect(f).connect(g).connect(mbus);s.start();return s}
+function startBeat(i){const a=audio();if(!a)return false;musicBus(a);stopBeat();trackI=i;beatStarted=true;const T=TRACKS[i],L=T.kick.length,sd=60/T.bpm/4;let step=0,next=a.currentTime+.08;
+ beat={crack:T.crackle?crackleSrc(a):null,timer:setInterval(()=>{if(a.state!=='running')return;if(next<a.currentTime)next=a.currentTime+.02;
+  while(next<a.currentTime+.15){const s=step%L,t=next+(step%2?T.swing*sd:0);
+   if(T.kick[s]==='x'){DR.kick(a,t);setTimeout(()=>beatPulse=1,Math.max(0,(t-a.currentTime)*1000))}
+   const sn=T.snare[s];if(sn==='x')DR.snare(a,t,1);else if(sn==='g')DR.snare(a,t,.28);
+   const h=T.hat[s];if(h==='x')DR.hat(a,t,1);else if(h==='h')DR.hat(a,t,.45);else if(h==='o')DR.hat(a,t,.9,true);
+   if(T.bass[s])bassNote(a,t,T.bass[s],T.len,T.kind);
+   for(const [ks,notes,beats] of T.keys)if(ks===s)keyChord(a,t,notes,beats*sd*4,T.keyType);
+   next+=sd;step++}},25)};
+ return true}
+function stopBeat(){if(beat){clearInterval(beat.timer);try{beat.crack?.stop()}catch(e){}beat=null}}
+// the boombox flips through the tapes: track 1, 2, 3, then off
+function toggleMusic(){if(muted){toast('Sound is off: turn it on top right');return}
+ if(beat&&trackI===TRACKS.length-1){stopBeat();toast('Boombox off');return}
+ const i=beat?trackI+1:(beatStarted?trackI:0);if(startBeat(i))toast('Now playing: '+TRACKS[i].name+' (click the boombox for the next tape)')}
+// the beat starts with the first click or key press, since browsers only allow sound after one
+const firstTouch=()=>{removeEventListener('pointerdown',firstTouch,true);removeEventListener('keydown',firstTouch,true);if(!muted&&!beat&&!beatStarted&&startBeat(0))toast('Now playing: '+TRACKS[0].name+' (click the boombox for the next tape)')};
+addEventListener('pointerdown',firstTouch,true);addEventListener('keydown',firstTouch,true);
 // hover labels and a little toast for messages
 const tipEl=document.createElement('div');tipEl.id='tip';document.body.appendChild(tipEl);
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.appendChild(toastEl);let toastT=0;
@@ -1013,7 +1059,7 @@ function openTrailer(u){const yt=(String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\
  else{const v=document.createElement('video');v.src=u;v.controls=true;v.autoplay=true;v.playsInline=true;box.appendChild(v)}
  $('#trailer').hidden=false}
 function closeTrailer(){$('#trailer').hidden=true;$('#trailer .box').innerHTML=''}
-$('#trailerBtn').onclick=()=>loaded&&loaded.trailer&&openTrailer(loaded.trailer);$('#trailer .x').onclick=closeTrailer;$('#trailer').addEventListener('click',e=>{if(e.target.id==='trailer')closeTrailer()});
+$('#trailerBtn').onclick=()=>{if(loaded&&loaded.trailer){stopBeat();openTrailer(loaded.trailer)}};$('#trailer .x').onclick=closeTrailer;$('#trailer').addEventListener('click',e=>{if(e.target.id==='trailer')closeTrailer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#trailer').hidden){closeTrailer();e.stopImmediatePropagation()}},true);
 let bookAt=0;const bookEl=$('#book');function openBook(i){bookAt=(i+BOOKS.length)%BOOKS.length;const [t,a,b]=BOOKS[bookAt];$('#bkT').textContent=t;$('#bkA').textContent='by '+a;$('#bkB').textContent=b;$('#bkN').textContent=(bookAt+1)+' of '+BOOKS.length;bookEl.style.setProperty('--h',(bookAt*47)%360);bookEl.hidden=false}
 $('#bkPrev').onclick=()=>openBook(bookAt-1);$('#bkNext').onclick=()=>openBook(bookAt+1);$('#bkClose').onclick=()=>{bookEl.hidden=true};bookEl.addEventListener('click',e=>{if(e.target===bookEl)bookEl.hidden=true});
@@ -1025,7 +1071,7 @@ renderer.setAnimationLoop(now=>{
  for(const tw of tweens){const p=Math.min(1,(now-tw.t0)/tw.ms);tw.fn(ease(p));if(p>=1){tweens.delete(tw);tw.res()}}
  if(tvState!=='off'||first)drawTV(now);
  if(tvState!=='off')tvLight.intensity=(tvState==='static'?1.6:2.1)+Math.sin(now*.03)*.12;
- controls.update();followRig();if(!reduce)fan.rotation.y+=fanSpeed;drawArcade(now);vfdMesh.visible=Math.floor(now/700)%2===0;if(!reduce){dust.position.y=Math.sin(now*.00013)*.04;dust.rotation.y=Math.sin(now*.00005)*.03}if(secHand){const s=Math.floor(performance.now()/1000);if(s!==secLast){if(secLast>=0){const d=-TAU/60;secHand.position.applyAxisAngle(ZA,d);secHand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ZA,d))}secLast=s}}
+ controls.update();followRig();if(!reduce)fan.rotation.y+=fanSpeed;drawArcade(now);if(!reduce&&beatPulse>.005){boomboxObj.scale.setScalar(.7*(1+.03*beatPulse));beatPulse*=.85}vfdMesh.visible=Math.floor(now/700)%2===0;if(!reduce){dust.position.y=Math.sin(now*.00013)*.04;dust.rotation.y=Math.sin(now*.00005)*.03}if(secHand){const s=Math.floor(performance.now()/1000);if(s!==secLast){if(secLast>=0){const d=-TAU/60;secHand.position.applyAxisAngle(ZA,d);secHand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ZA,d))}secLast=s}}
  if(!reduce){const t=now*.001;lava.blobs.forEach((b,i)=>{b.position.y=.1+.07*(.5+.5*Math.sin(t*.35+i*2.1));b.position.x=.006*Math.sin(t*.5+i)});lavaLight.intensity=.45+.08*Math.sin(t*.7)}
  lamp.intensity=lightsOn?7+(reduce?0:Math.sin(now*.013)*.04):0;
  composer.render();
