@@ -1,7 +1,7 @@
 {
-  "name": "The Disc Room",
-  "short_name": "Disc Room",
-  "description": "A 2005 bedroom launcher: put a disc in the console to start a program.",
+  "name": "The Beef Den",
+  "short_name": "Beef Den",
+  "description": "Beefsteak McNugg's 2005 bedroom launcher: put a disc in the console to start a program.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

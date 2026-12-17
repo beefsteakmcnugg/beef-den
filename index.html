@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Disc Room</title>
+<title>The Beef Den</title>
 <meta name="claude:search" content="A 3D game launcher set in a teenage boy's bedroom from 2005 at dusk: a chunky CRT television on a wooden TV stand, a purple cube game console, posters, a lamp, a bed and sunset light through the blinds. Pick a burned mini disc from the CD wallet, it flies into the console, the TV crackles on with static and shows the program's title screen. Press start to open it. Like a retro console menu or a nostalgic bedroom hub.">
 <meta name="theme-color" content="#0d0b12">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Disc Room">
+<meta name="apple-mobile-web-app-title" content="Beef Den">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,7 +63,7 @@ footer a{color:#b9b2a6}
  <canvas id="gl" aria-label="A dim teenage bedroom from 2005 in 3D: a CRT TV on a wooden TV stand, a purple cube console beside it, posters, a lamp, a bed and sunset light through the blinds"></canvas>
  <div id="grain"></div><div id="vig"></div>
  <header>
-  <h1>The Disc Room<small>Grab a disc from the wallet and put it in.</small></h1>
+  <h1>The Beef Den<small>Grab a disc from the wallet and put it in.</small></h1>
   <div class="hb"><button id="reset" type="button">Reset view</button><button id="mute" type="button" aria-pressed="false">Sound on</button></div>
  </header>
  <div id="loading">Setting up the room&hellip;</div>
@@ -507,7 +507,11 @@ add(box(.015,.015,5.3),ledMat,[RW-.03,H-.06,.75],[0,0,0],{cast:false,receive:fal
 for(const [x,z] of [[-1.6,BZ+.3],[.2,BZ+.3],[-RW+.3,.6],[RW-.3,.4]]){const l=new THREE.PointLight(0xff3fd0,1.1,3.2,2);l.position.set(x,H-.15,z);scene.add(l)}
 const bias=new THREE.PointLight(0x7a3cff,1.6,1.6,2);bias.position.set(TVC.x,TVC.y+.05,BZ+.06);scene.add(bias);
 add(box(.5,.012,.012),new THREE.MeshBasicMaterial({color:0x8a5cff}),[TVC.x,TVC.y+TVH*.35,BZ+.02],[0,0,0],{cast:false,receive:false});
-const neonTex=ctex(512,200,(x,w,h)=>{x.clearRect(0,0,w,h);x.textAlign='center';x.font='110px "Permanent Marker"';x.lineWidth=10;x.strokeStyle='rgba(0,234,255,.35)';x.strokeText('game on',w/2,135);x.fillStyle='#bff9ff';x.fillText('game on',w/2,135)});
+const neonTex=ctex(512,200,(x,w,h)=>{x.clearRect(0,0,w,h);x.textAlign='center';x.font='100px "Permanent Marker"';x.lineWidth=10;x.strokeStyle='rgba(0,234,255,.35)';x.strokeText('beef den',w/2,132);x.fillStyle='#bff9ff';x.fillText('beef den',w/2,132)});
+// hand-painted keep-out plank above the neon sign
+{const kt=ctex(512,160,(x,w,h)=>{x.fillStyle='#7a5638';x.fillRect(0,0,w,h);grain(x,w,h,22);x.globalAlpha=.25;x.fillStyle='#3a2414';for(let i=0;i<9;i++)x.fillRect(0,14+i*17+Math.random()*4,w,2);x.globalAlpha=1;x.textAlign='center';x.fillStyle='#e8241e';x.font='64px "Permanent Marker"';x.fillText('KEEP OUT',w/2,82);x.fillStyle='#f4efe2';x.font='30px "Permanent Marker"';x.fillText('beef den · this means u',w/2,130)});
+ add(box(.62,.19,.02),[std({color:0x5a3e28}),std({color:0x5a3e28}),std({color:0x5a3e28}),std({color:0x5a3e28}),std({map:kt,roughness:.85}),std({color:0x5a3e28})],[.84,1.93,BZ+.012],[0,0,.035]);
+ for(const sx of[-.27,.27])add(new THREE.CylinderGeometry(.006,.006,.006,10),std({color:0x888888,metalness:1,roughness:.4}),[.84+sx,1.93+sx*.035,BZ+.024],[Math.PI/2,0,0],{cast:false})}
 add(box(.62,.26,.02),std({color:0x0d0d14,roughness:.4,metalness:.3}),[.82,1.55,BZ+.012],[0,0,0],{cast:false});
 add(new THREE.PlaneGeometry(.6,.234),new THREE.MeshBasicMaterial({map:neonTex,transparent:true,color:0x9ff6ff}),[.82,1.55,BZ+.024],[0,0,-.04],{cast:false,receive:false});
 const neonLight=new THREE.PointLight(0x2ee6ff,1.2,2.2,2);neonLight.position.set(.82,1.55,BZ+.25);scene.add(neonLight);
