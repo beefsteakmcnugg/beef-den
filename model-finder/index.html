@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model Finder</title>
+<meta name="description" content="Find 3D models you can print with the filament you already own.">
+<meta name="theme-color" content="#141218">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<style>
+:root{--bg:#141218;--s1:#1d1a23;--s2:#262230;--line:#352f42;--tx:#f1eef6;--tx2:#a8a1b6;--ac:#ff8a3d;--ac2:#ffb37d;--ok:#59d48a;--warn:#ffcc4d;--bad:#ff6b6b;--r:12px;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color-scheme:dark}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx)}
+body{min-height:100dvh;display:flex;flex-direction:column;font-size:15px;line-height:1.45}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--s2);border:1px solid var(--line);border-radius:10px;padding:9px 12px}
+button:hover{border-color:#4a4258}button.pri{background:var(--ac);border-color:var(--ac);color:#1b0f05;font-weight:600}
+button.ghost{background:none;border-color:transparent}
+input,select{background:var(--s1);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--ac2);outline-offset:1px}
+a{color:var(--ac2)}
+.wrap{width:100%;max-width:560px;margin:0 auto;padding:0 14px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:8px;height:54px}
+header h1{font-size:16px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--s1);border-radius:999px;padding:5px 11px;font-size:13px;white-space:nowrap}
+.chip.on{background:#3a2614;border-color:var(--ac);color:var(--ac2)}
+main{flex:1;padding:14px 0 90px}
+nav.tabs{position:fixed;bottom:0;left:0;right:0;background:var(--s1);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav.tabs .wrap{display:flex}
+nav.tabs button{flex:1;background:none;border:0;border-radius:0;padding:8px 0 10px;font-size:12px;color:var(--tx2);display:flex;flex-direction:column;align-items:center;gap:2px}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button[aria-current=page]{color:var(--ac2)}
+h2{font-size:16px;margin:18px 0 8px}h2:first-child{margin-top:0}
+.sub{color:var(--tx2);font-size:13px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.slots{display:grid;grid-template-columns:repeat(var(--n,4),1fr);gap:8px;margin-bottom:10px}
+.slot{background:none;border:0;padding:0;text-align:center;font-size:12px;color:var(--tx2);min-width:0}
+.slot b{display:block;color:var(--tx);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw{display:block;flex:none;width:48px;height:48px;border-radius:50%;margin:0 auto 4px;border:2px solid rgba(255,255,255,.18);position:relative}
+.sw.empty{border-style:dashed;background:none}
+.sw.clear{background-image:linear-gradient(135deg,rgba(255,255,255,.5) 0 20%,transparent 20% 45%,rgba(255,255,255,.35) 45% 55%,transparent 55%)!important}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid rgba(255,255,255,.25);vertical-align:-1px;flex:none}
+.card{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:12px}
+.card .img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--s2)}
+.card .body{padding:10px 12px 12px}
+.card h3{font-size:15px;margin:0 0 2px;font-weight:600}
+.tag{font-size:11px;border-radius:6px;padding:2px 7px;background:var(--s2);color:var(--tx2);white-space:nowrap}
+.tag.free{background:#173524;color:var(--ok)}.tag.paid{background:#3d3110;color:var(--warn)}
+.plan{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+.plan li{display:flex;align-items:center;gap:6px;padding:3px 0}
+.plan .arrow{color:var(--tx2)}
+.q-good{color:var(--ok)}.q-close{color:var(--warn)}.q-miss{color:var(--bad)}
+.note{border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+.note.warn{background:#3d1d1d;color:#ffb3b3}.note.info{background:#2b2616;color:#ffe29a}.note.plain{background:var(--s2);color:var(--tx2)}
+.links{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.links a,.links button{font-size:13px;border:1px solid var(--line);border-radius:8px;padding:6px 10px;text-decoration:none;background:var(--s2);color:var(--tx)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:left;padding:0;display:flex;flex-direction:column}
+.mini img{width:100%;aspect-ratio:1;object-fit:cover;background:var(--s2);display:block}
+.mini span{padding:6px 8px;font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.list .it{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.list .it:last-child{border-bottom:0}
+.it .grow{flex:1;min-width:0}.it .grow b{font-weight:500;display:block}
+.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg);border:1px solid var(--line);border-bottom:0;border-radius:18px 18px 0 0;width:100%;max-width:560px;max-height:92dvh;overflow:auto;padding:14px 16px calc(20px + env(safe-area-inset-bottom))}
+.sheet-h{display:flex;align-items:center;gap:8px;margin-bottom:12px}.sheet-h h2{flex:1;margin:0;font-size:18px}
+.swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.swatches button{background:none;border:1px solid transparent;padding:4px;font-size:11px;color:var(--tx2);border-radius:10px}
+.swatches button[aria-pressed=true]{border-color:var(--ac);color:var(--tx)}
+.swatches .sw{width:40px;height:40px}
+.swipe{position:relative;touch-action:pan-y;user-select:none}
+.swipe .card{transition:transform .2s}
+.bigbtns{display:flex;justify-content:center;gap:28px;margin:6px 0 4px}
+.bigbtns button{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.bigbtns svg{width:28px;height:28px}
+.stars button{background:none;border:0;padding:2px;font-size:22px;color:var(--tx2)}.stars button.on{color:var(--warn)}
+.empty{color:var(--tx2);text-align:center;padding:30px 10px}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid var(--line);border-top-color:var(--ac);border-radius:50%;animation:sp 1s linear infinite;vertical-align:-3px}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="chip" href="../" aria-label="Back to the Beef Den">&larr; Den</a>
+  <h1 id="title">Model Finder</h1>
+  <button class="chip" id="printerBtn" type="button" aria-label="Choose printer"></button>
+  <button class="chip" id="profileBtn" type="button" aria-label="Profiles"></button>
+</div></header>
+<main><div class="wrap" id="view"></div></main>
+<nav class="tabs" aria-label="Sections"><div class="wrap" id="tabs"></div></nav>
+<div id="sheet"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

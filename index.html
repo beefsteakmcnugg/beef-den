@@ -107,6 +107,7 @@ const DISCS=[
  {id:'spillway',t:'Spillway',tag:'Projection studio',c:'#2f7fd8',url:'./spillway/'},
  {id:'brinneoke',t:'Brinneoke',tag:'Karaoke',c:'#5fae3a',url:'./brinneoke/'},
  {id:'afterglow',t:'Afterglow',tag:'Music visuals',c:'#e0607e',url:'./afterglow/'},
+ {id:'model-finder',t:'Model Finder',tag:'3D prints from your spools',c:'#ff8a3d',url:'./model-finder/'},
  // Windows app (source in C:\dev\vocal-app), free download under the AGPL: its page has the exe and the source
  {id:'tune-goblin',t:'Tune Goblin',tag:'Auto-tune studio',c:'#6a3cff',url:'./tune-goblin/',dl:true},
  // games: paste the Steam store link into steam and a YouTube (or .mp4) link into trailer when they're ready to be public
@@ -719,7 +720,7 @@ function posterTex(d){return ctex(384,544,(x,w,h)=>{const g=x.createLinearGradie
  const live=!!(d.url||d.trailer);x.fillStyle=live?'#ffd23f':'rgba(255,255,255,.16)';x.fillRect(0,h-62,w,62);x.fillStyle=live?'#14121a':'#fff';x.font='24px Bungee';const ft=live?(d.dl?'FREE DOWNLOAD':'CLICK TO PLAY'):'COMING SOON';fit(x,ft,w-40);x.fillText(ft,w/2,h-21);
  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.strokeRect(14,14,w-28,h-90);grain(x,w,h,10)})}
 const posterGroup=new THREE.Group();scene.add(posterGroup);
-DISCS.filter(d=>d.id!=='floor-shift').forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
+DISCS.filter(d=>d.id!=='floor-shift'&&d.id!=='model-finder').forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
  add(box(.4,.56,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:g});
  add(new THREE.PlaneGeometry(.37,.524),std({map:posterTex(d),roughness:.35}),[0,0,.0105],[0,0,0],{parent:g,cast:false});
  clickable(g,`${d.t} — ${d.url||d.trailer?'click to play':'coming soon'}`,()=>playFromRoom(d.id))});

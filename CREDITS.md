@@ -28,3 +28,8 @@ Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duc
   - Plum Blossom: Utagawa Hiroshige, *Plum Garden, Kameido*
   - Fern Hollow: Ernst Haeckel, *Filicinae*, from *Kunstformen der Natur*
 - The Windows versions are on the [releases page](https://github.com/beefsteakmcnugg/beef-den/releases/latest). Brinneoke's download includes its own license and font notices.
+
+## Model Finder
+
+- Filament brand colors come from the [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) by SimplyPrint ApS and contributors, MIT License (copyright and permission notice in `model-finder/data/OFD-LICENSE.txt`).
+- Model photos, names and links come from [Printables](https://www.printables.com) and [MakerWorld](https://makerworld.com) and belong to their creators. The app links to each model's own page.
