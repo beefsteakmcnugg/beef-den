@@ -850,6 +850,11 @@ const tipEl=document.createElement('div');tipEl.id='tip';document.body.appendChi
 const toastEl=document.createElement('div');toastEl.id='toast';toastEl.setAttribute('role','status');document.body.appendChild(toastEl);let toastT=0;
 function toast(m){toastEl.textContent=m;toastEl.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>toastEl.classList.remove('on'),3200)}
 function playFromRoom(id){resetView();insert(id)}
+// wallpaper is laid out in real-world size on every wall piece, so it never stretches and runs on round corners unmirrored
+{wallTex.repeat.set(1,1);const TILE=1.35,p=new THREE.Vector3(),n=new THREE.Vector3(),nm=new THREE.Matrix3();scene.updateMatrixWorld(true);
+ scene.traverse(o=>{if(!o.isMesh||o.material!==wallMat)return;const g=o.geometry=o.geometry.clone(),P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;nm.getNormalMatrix(o.matrixWorld);
+  for(let i=0;i<P.count;i++){p.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);n.fromBufferAttribute(N,i).applyMatrix3(nm);const ax=Math.abs(n.x),az=Math.abs(n.z);let u;
+   if(ax>=az&&ax>=Math.abs(n.y))u=n.x>0?-p.z:p.z;else if(az>=Math.abs(n.y))u=n.z>0?p.x:-p.x;else u=p.x;U.setXY(i,u/TILE,(Math.abs(n.y)>Math.max(ax,az)?p.z:p.y)/TILE)}U.needsUpdate=true})}
 
 /* ---------- lights ---------- */
 const hemi=new THREE.HemisphereLight(0x8e9cff,0x2a2016,.6);scene.add(hemi);
