@@ -217,7 +217,7 @@ body.live #ctrl{display:flex}
 <div id="toast"></div>
 
 <script type="module">
-import * as L from '../lib/lyrics.js';
+import * as L from '../lib/lyrics.js?v=2';
 import * as SP from '../lib/spotify.js?v=2';
 const HELPER=localStorage.getItem('mf_api')||'https://model-finder.beefsteak.workers.dev';
 const $=s=>document.querySelector(s),body=document.body,store=localStorage;
@@ -346,10 +346,13 @@ $('#oClock').onclick=()=>{const r=picked;begin(r,new L.ClockSource(r.duration),{
 $('#oYT').onclick=()=>{const r=picked;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(`${r.artistName} ${r.trackName}`),'_blank','noopener');$('#sheet').classList.remove('on');$('#iYT').focus()};
 $('#oFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=picked;const s=new L.FileSource(f);begin(r,s,{title:r.trackName,artist:r.artistName}).then(()=>s.play())};
 $('#iFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;err();const s=new L.FileSource(f);
- await new Promise(res=>{s.el.onloadedmetadata=res;s.el.onerror=res});
- const {artist,track}=L.splitArtist(L.cleanTitle(f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ')));
+ const [tags]=await Promise.all([L.readTags(f),new Promise(res=>{s.el.onloadedmetadata=res;s.el.onerror=res})]);
+ // the file's own tags first; the file name ("Artist - Song.mp3", track numbers dropped) only fills gaps
+ const named=L.splitArtist(L.cleanTitle(f.name.replace(/\.[^.]+$/,'').replace(/_/g,' ').replace(/^\d{1,3}[\s.\-_]+/,'')));
+ const artist=tags.artist||named.artist,track=tags.title||named.track;
  const record=await L.find(artist,track,s.duration).catch(()=>null);
- await begin(record,s,{title:record?record.trackName:track,artist:record?record.artistName:artist});s.play()};
+ // cover: the file's own picture, else look it up only when we know the artist
+ await begin(record,s,{title:track||(record&&record.trackName),artist:artist||(record&&record.artistName)||'',art:tags.cover||''});s.play()};
 
 /* ---------- Your Spotify ---------- */
 let spTab='liked',spNext=null,spPl=null;
