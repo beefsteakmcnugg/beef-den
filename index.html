@@ -231,7 +231,7 @@ function prop(name,{pos=[0,0,0],from=2.4,rx=0,ry=0,rz=0,s=1,sx,sy,sz}={}){
  const i=P.indexOf(name),j=P2.indexOf(name),k=P3.indexOf(name),src=i>=0?props.scenes[i]:j>=0?props2.scenes[j]:k>=0?props3.scenes[k]:props4.scenes[P4.indexOf(name)];
  const y=pos[1]??surfaceY(pos[0],pos[2],from);
  const o=src.clone(true);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});
- const g=new THREE.Group();g.add(o);g.scale.set(sx??s,sy??s,sz??s);g.rotation.set(rx,ry,rz);g.position.set(pos[0],0,pos[2]);scene.add(g);g.updateMatrixWorld(true);
+ const g=new THREE.Group();g.name=name;g.add(o);g.scale.set(sx??s,sy??s,sz??s);g.rotation.set(rx,ry,rz);g.position.set(pos[0],0,pos[2]);scene.add(g);g.updateMatrixWorld(true);
  const bb=new THREE.Box3().setFromObject(g);g.position.y=y-bb.min.y;return g}
 
 /* ---------- nightstand + lamp ---------- */
@@ -249,7 +249,7 @@ prop('cassette',{pos:[-1.3,NT,BZ+.34],ry:-.5});
 add(box(1.25,.3,2.1),std({map:woodTex,roughness:.6,color:0x8a6a50}),[2.05,.17,BZ+1.07]);
 add(box(1.25,.85,.06),std({map:woodTex,roughness:.6,color:0x8a6a50}),[2.05,.42,BZ+.04]);
 add(new RoundedBoxGeometry(1.22,.22,2.02,3,.06),std({map:plaidTex,roughness:1}),[2.05,.42,BZ+1.08]);
-prop('pillows',{pos:[2.05,.53,BZ+.3]});
+prop('pillows',{pos:[2.05,.53,BZ+.37]});
 
 /* ---------- left wall: bookshelf, desk ---------- */
 // bookcase: built here rather than a model. Black-brown flat-pack laminate, recessed plinth, stickers on the side you can see
@@ -267,13 +267,13 @@ prop('pillows',{pos:[2.05,.53,BZ+.3]});
 prop('desk',{pos:[-RW+.48,0,.95],ry:Math.PI/2,sx:.7});const DT=surfaceY(-2.2,.95);
 prop('laptop',{pos:[-2.25,DT,.95],ry:Math.PI/2,s:.85});
 prop('alarm',{pos:[-2.5,DT,.3],ry:1.1+Math.PI});
-add(new THREE.CylinderGeometry(.033,.033,.12,24),std({map:canTex,metalness:.6,roughness:.35}),[-2.1,DT+.06,1.45]);
+add(new THREE.CylinderGeometry(.033,.033,.12,24),std({map:canTex,metalness:.6,roughness:.35}),[-2.02,DT+.06,1.5]);
 
 /* ---------- floor clutter ---------- */
 const boomboxObj=prop('boombox',{pos:[-.98,0,BZ+.78],ry:.45,s:.7});
-prop('bat',{pos:[.95,0,-.15],rx:Math.PI/2,rz:.9});
-prop('baseball',{pos:[1.08,0,.25]});
-prop('football',{pos:[.72,0,.62],ry:.7});
+prop('bat',{pos:[2.06,0,.27],rx:Math.PI/2,rz:Math.PI/2+.08});
+prop('baseball',{pos:[1.52,0,.43]});
+prop('football',{pos:[.5,0,.4],ry:.7,s:.55});
 const crtSrc=gltf.scenes[0],standSrc=gltf.scenes[1];
 const stand=standSrc.clone(true);
 stand.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});
@@ -308,8 +308,8 @@ const tvLed=add(new THREE.SphereGeometry(.006,10,8),std({color:0x220000,emissive
 // ceiling fan
 const fan=prop('fan',{pos:[.15,H-.52,.1]});
 // desk: lamp, binder, pens, chair
-prop('desklamp',{pos:[-2.52,DT,1.42],ry:Math.PI/2});
-prop('binder',{pos:[-2.1,DT,.5],ry:.25});
+prop('desklamp',{pos:[-2.39,DT,1.42],ry:Math.PI/2});
+prop('binder',{pos:[-2.21,DT,.49],ry:.25});
 // the stationery model is a showcase layout (everything floating in a vertical row): lay it out like a real desk
 {const st=prop('stationery',{pos:[-1.98,DT,1.25],ry:1.4});const B=-.079,place=(n,p,r=[0,0,0])=>{const o=st.getObjectByName('stationery_supplies_'+n);if(o){o.position.set(...p);o.rotation.set(...r)}};
  place('pencil_new_a',[.1,B+.097,-.008],[0,0,Math.PI/2-.12]);place('pen_blue',[.09,B+.08,.01],[.1,0,Math.PI/2+.1]);place('pencil_used',[.104,B+.06,.008],[-.12,0,Math.PI/2+.05]);
@@ -324,9 +324,9 @@ const TAU=Math.PI*2;setHand('wall_clock_hours_hand',(4+20/60)/12*TAU);setHand('w
 const dartboardObj=prop('dartboard',{pos:[RW-.004,1.25,-.85],ry:-Math.PI/2});
 // window sill plant, nightstand photo, bed gamepad
 prop('plant',{pos:[1.55,null,BZ+.06],from:1.3});
-prop('frame',{pos:[-1.27,NT,BZ+.12],ry:Math.PI/2+.35});
+prop('frame',{pos:[-1.27,NT,BZ+.12],ry:-Math.PI/2+.35});
 
-prop('ukulele',{pos:[-.98,0,BZ+.1],rx:-.2});
+prop('ukulele',{pos:[2.32,null,-.3],from:1.2,rx:-Math.PI/2,rz:.45});
 // joke books on the bookshelf: parodies of public-domain classics plus originals; every author is made up
 const BOOKS=[
  ['The Great Catsby','Purrcy Whiskers','A mysterious cat throws lavish parties every night and stares longingly at a green laser dot across the bay.'],
@@ -386,7 +386,7 @@ function boardGames(bx,ly,bz){const G=[['SNACK ATTACK!','#d8382b'],['DRAGON DICE
 {const CX=.86,CZ=2.25;const c=prop('crate',{pos:[CX,0,CZ],ry:.08});const sleeves=[0xff3f8f,0x1b1b1f,0x2ee6ff,0xf2c21b,0x6a3cff,0xe9e4da,0xd8382b,0x1b1b1f,0x5fae3a];
  sleeves.forEach((col,i)=>add(box(.31,.31,.006),std({color:col,roughness:.6}),[CX+.01,.18,CZ-.15+i*.034],[-.12+i*.02,.08,0]))}
 // skateboard on the floor by the bed
-{const sk=new THREE.Group();sk.position.set(1.05,0,.28);sk.rotation.y=.25;scene.add(sk);
+{const sk=new THREE.Group();sk.position.set(1.2,0,.6);sk.rotation.y=.1;scene.add(sk);
  const deckTex=ctex(64,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#ff3f8f');g.addColorStop(.5,'#6a3cff');g.addColorStop(1,'#2ee6ff');x.fillStyle=g;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.85)';x.font='bold 34px Bungee';x.save();x.translate(w/2,h/2);x.rotate(Math.PI/2);x.textAlign='center';x.fillText('NUGG',0,12);x.restore()});
  add(new RoundedBoxGeometry(.205,.012,.79,3,.006),[std({color:0x111113,roughness:.95}),std({color:0x111113,roughness:.95}),std({color:0x111113,roughness:.95}),std({map:deckTex,roughness:.5}),std({color:0x111113,roughness:.95}),std({color:0x111113,roughness:.95})],[0,.072,0],[0,0,0],{parent:sk});
  for(const tz of[-.25,.25]){add(box(.16,.03,.04),std({color:0xb8bcc4,metalness:1,roughness:.35}),[0,.05,tz],[0,0,0],{parent:sk});for(const tx of[-.085,.085])add(new THREE.CylinderGeometry(.027,.027,.032,20),std({color:0xf4efe2,roughness:.6}),[tx,.027,tz],[0,0,Math.PI/2],{parent:sk})}}
@@ -519,7 +519,7 @@ for(let i=0;i<5;i++)polaroid(-RW+.003,1.86+(i%2)*.12,.42+i*.1,Math.PI/2,(rr()-.5
 /* -- nightstand + desk extras -- */
 add(rbg(.05,.012,.1,.005),mat('phone',{color:0xa8adb8,metalness:.8,roughness:.3}),[-1.72,NT+.006,BZ+.15],[0,.7,0],{parent:clutter,cast:false});
 prop('watch',{pos:[-1.2,NT,BZ+.45],ry:1.1});
-chipBag(clutter,-1.97,DT,.64,1.3);candyBar(clutter,-1.95,DT,.32,.4,1);candyBar(clutter,-1.97,DT+.012,.3,-.1,3);spindle(clutter,-2.55,.62);puzzleCube(clutter,-1.98,1.0,.7);
+chipBag(clutter,-1.86,DT,1.56,1.3);candyBar(clutter,-2.15,DT+.023,.42,.4,1);candyBar(clutter,-1.97,DT+.023,.55,-.1,3);spindle(clutter,-2.55,.62);puzzleCube(clutter,-1.98,1.0,.7);
 
 /* -- lived-in mess on the floor -- */
 const fabric=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:1,sheen:1,sheenRoughness:.8,sheenColor:0x888899,...o});
@@ -527,7 +527,7 @@ function lump(parent,x,z,sx,sy,sz,m,ry=0,y=0){const geo=new THREE.IcosahedronGeo
  for(let i=0;i<p.count;i++){const vx=p.getX(i),vy=p.getY(i),vz=p.getZ(i),n=1+.16*Math.sin(vx*5.1+vz*3.3+ph)+.12*Math.sin(vy*7.7+vx*4.1)+.08*Math.sin(vz*9.3+ph);p.setXYZ(i,vx*n,Math.max(vy*n,-.2),vz*n)}
  geo.computeVertexNormals();const m2=add(geo,m,[x,y+.2*sy,z],[0,ry,0],{parent,cast:false});m2.scale.set(sx,sy,sz);return m2}
 const hoodie=fabric(0x4a4e5a),jeans=fabric(0x2b4a7a),tee=fabric(0x18181c),flannel=fabric(0xffffff,{map:plaidTex}),sockM=fabric(0xe9e4da);
-lump(clutter,-1.98,-1.3,.26,.09,.2,jeans,.4);lump(clutter,-1.82,-1.18,.2,.12,.19,hoodie,1.2);lump(clutter,-2.1,-1.12,.16,.06,.15,tee,.2,.05);lump(clutter,-1.9,-1.42,.17,.07,.14,flannel,2.1,.04);
+lump(clutter,-1.98,-1.3,.26,.09,.2,jeans,.4);lump(clutter,-1.82,-1.18,.2,.12,.19,hoodie,1.2);lump(clutter,-2.1,-1.12,.16,.06,.15,tee,.2,.01);lump(clutter,-1.9,-1.42,.17,.07,.14,flannel,2.1,0);
 
 {const sy=surfaceY(-1.35,.95,1.2);lump(clutter,-1.3,.95,.2,.07,.19,hoodie,.3,sy-.01)}
 // pizza box with what's left
@@ -539,11 +539,11 @@ lump(clutter,-1.98,-1.3,.26,.09,.2,jeans,.4);lump(clutter,-1.82,-1.18,.2,.12,.19
  const hinge=frameAt(0,.04,-.18,0,g);hinge.rotation.x=-1.25;const lm=std({map:lid,roughness:.9});add(box(.36,.006,.36),[cb,cb,lm,lm,cb,cb],[0,0,.18],[0,0,0],{parent:hinge,cast:false})}
 // cans, cases and wrappers on the floor
 soda(clutter,-.42,.12);soda(clutter,-.3,.22,true,.6);soda(clutter,1.25,-.05,true,2.2);
-gameCase(clutter,.05,.007,-.3,1.2,Math.PI/2);gameCase(clutter,-.12,.007,-.18,.3,-Math.PI/2);
-candyBar(clutter,.9,0,1.1,.8,4);candyBar(clutter,-.15,0,.75,2.4,0);chipBag(clutter,1.3,0,.55,1.9);
+gameCase(clutter,.05,.017,-.3,1.2,Math.PI/2);gameCase(clutter,-.12,.017,-.18,.3,-Math.PI/2);
+candyBar(clutter,1.0,0,1.25,.8,4);candyBar(clutter,-.15,0,.75,2.4,0);chipBag(clutter,.12,0,1.3,1.9);
 // wastebasket with paper balls
 {const g=frameAt(-1.75,0,1.7,0);add(new THREE.CylinderGeometry(.13,.105,.3,28,1,true),std({color:0x2a2a32,roughness:.5,metalness:.4,side:THREE.DoubleSide}),[0,.15,0],[0,0,0],{parent:g,cast:false});add(new THREE.CylinderGeometry(.105,.105,.005,24),std({color:0x2a2a32}),[0,.003,0],[0,0,0],{parent:g,cast:false});
- const paper=std({color:0xf2efe6,roughness:.95});for(let i=0;i<5;i++)lump(g,(rr()-.5)*.12,(rr()-.5)*.12,.035,.035,.035,paper,0,.2+i*.025)}
+ const paper=std({color:0xf2efe6,roughness:.95});for(let i=0;i<5;i++)lump(g,[-.04,.04,0,-.02,.03][i],[-.03,.02,.04,.0,-.04][i],.035,.035,.035,paper,0,[.006,.006,.006,.05,.1][i])}
 // backpack slumped by the desk
 {const g=frameAt(-1.68,0,.22,.7);g.rotation.x=-.12;const bp=std({color:0x1f2a4a,roughness:.85});add(rbg(.3,.4,.15,.05),bp,[0,.2,0],[0,0,0],{parent:g,cast:false});add(rbg(.22,.16,.05,.02),std({color:0x2a3a6a,roughness:.85}),[0,.13,.085],[0,0,0],{parent:g,cast:false});add(box(.18,.01,.01),mat('zip',{color:0xc0c4cc,metalness:1,roughness:.3}),[0,.215,.108],[0,0,0],{parent:g,cast:false})}
 let gamepadObj=null;
@@ -596,10 +596,10 @@ let fridgeDoor=null,fridgeLight=null,fridgeOpen=false;
  {const g=new THREE.SphereGeometry(.4,40,28),p=g.attributes.position,v=new THREE.Vector3();
   for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k);let y=v.y;y=y<0?y*.35:y*.62;const dent=Math.max(0,1-Math.hypot(v.x+.06,v.z-.08)/.26)*(v.y>0?.12:0);
    const lump=1+.045*Math.sin(v.x*17+v.z*9)+.03*Math.cos(v.z*23-v.y*11);p.setXYZ(k,v.x*lump,(y-dent)*lump,v.z*lump)}
-  g.computeVertexNormals();const bb=add(g,std({color:0x3f2270,roughness:.9}),[1.38,.12,-.42],[0,-.7,0]);bb.scale.setScalar(.78)}
+  g.computeVertexNormals();const bb=add(g,std({color:0x3f2270,roughness:.9}),[.95,.12,-.58],[0,-.7,0]);bb.scale.setScalar(.78)}
 // megaphone dropped on the floor by the nightstand, binoculars on the window sill
  prop('megaphone',{pos:[-1.2,0,-.55],ry:2.3,s:.85});
- prop('binoculars',{pos:[1.95,null,BZ+.07],ry:.4,from:1.3});
+ prop('binoculars',{pos:[1.95,null,BZ+.075],ry:Math.PI/2,from:1.3});
 // glow-in-the-dark stars on the ceiling
  {const shape=new THREE.Shape();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?.018:.045;k?shape.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):shape.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
   const sg=new THREE.ShapeGeometry(shape),sm=new THREE.MeshBasicMaterial({color:0xc8ff9a,transparent:true,opacity:.6,side:THREE.DoubleSide});
@@ -626,8 +626,29 @@ add(new THREE.CylinderGeometry(.022,.032,.2,24,1,true),new THREE.MeshPhysicalMat
 add(new THREE.CylinderGeometry(.012,.022,.05,24),std({color:0xb8bcc4,metalness:1,roughness:.25}),[0,.295,0],[0,0,0],{parent:lava.g});
 for(let i=0;i<3;i++)lava.blobs.push(add(new THREE.SphereGeometry(.011+i*.003,14,10),std({color:0xffb03a,emissive:0xff8a1a,emissiveIntensity:2.2}),[0,.1,0],[0,0,0],{parent:lava.g,cast:false}));
 const lavaLight=new THREE.PointLight(0xff3d9a,.5,1.2,2);lavaLight.position.set(-.66,standTop+.17,BZ+.25);scene.add(lavaLight);
+// plasma ball on the right of the TV: lightning arcs wander from the core to the glass
+const plasma={g:new THREE.Group(),arcs:[],on:true,R:.08,cy:.16};plasma.g.position.set(.56,standTop,BZ+.25);scene.add(plasma.g);
+{const blk=std({color:0x111114,roughness:.3,metalness:.2});
+ add(new THREE.CylinderGeometry(.048,.064,.07,36),blk,[0,.035,0],[0,0,0],{parent:plasma.g});
+ add(new THREE.CylinderGeometry(.03,.044,.022,32),blk,[0,.081,0],[0,0,0],{parent:plasma.g});
+ add(new THREE.SphereGeometry(.006,10,8),std({color:0x220000,emissive:0x40ff70,emissiveIntensity:2}),[0,.04,.06],[0,0,0],{parent:plasma.g,cast:false});
+ plasma.glass=add(new THREE.SphereGeometry(plasma.R,48,32),new THREE.MeshPhysicalMaterial({color:0xb9a8ff,emissive:0x5a2aa8,emissiveIntensity:.35,transparent:true,opacity:.22,roughness:.04,clearcoat:1,depthWrite:false}),[0,plasma.cy,0],[0,0,0],{parent:plasma.g,cast:false});
+ plasma.core=add(new THREE.SphereGeometry(.013,20,14),std({color:0xffe6ff,emissive:0xff9cff,emissiveIntensity:3}),[0,plasma.cy,0],[0,0,0],{parent:plasma.g,cast:false});
+ const arcM=new THREE.MeshBasicMaterial({color:0xe08cff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false});
+ const tipM=new THREE.MeshBasicMaterial({color:0xffd2ff,transparent:true,opacity:.95,blending:THREE.AdditiveBlending,depthWrite:false});
+ for(let k=0;k<7;k++){const a={th:Math.random()*6.28,ph:.4+Math.random()*2.2,sp:.5+Math.random()*.9,seed:Math.random()*100,mesh:null,tip:add(new THREE.SphereGeometry(.005,8,6),tipM,[0,0,0],[0,0,0],{parent:plasma.g,cast:false})};a.mat=arcM;plasma.arcs.push(a)}
+ plasma.light=new THREE.PointLight(0xb45cff,.7,1.3,2);plasma.light.position.set(.56,standTop+plasma.cy,BZ+.3);scene.add(plasma.light)}
+function plasmaFrame(t){if(!plasma.on)return;const C=new THREE.Vector3(0,plasma.cy,0),R=plasma.R*.97;
+ plasma.arcs.forEach((a,k)=>{a.th+=.012*a.sp*Math.sin(t*.7+a.seed);a.ph=Math.min(2.9,Math.max(.25,a.ph+.008*Math.cos(t*.9+a.seed*1.3)));
+  const end=new THREE.Vector3(Math.sin(a.ph)*Math.cos(a.th),Math.cos(a.ph),Math.sin(a.ph)*Math.sin(a.th)).multiplyScalar(R).add(C),pts=[];
+  for(let i=0;i<=9;i++){const f=i/9,p=C.clone().lerp(end,f),j=.007*Math.sin(Math.PI*f)*(1+f);p.x+=j*Math.sin(t*23+i*1.7+a.seed);p.y+=j*Math.sin(t*19+i*2.3+a.seed*2);p.z+=j*Math.cos(t*21+i*1.3+a.seed);pts.push(p)}
+  if(a.mesh){plasma.g.remove(a.mesh);a.mesh.geometry.dispose()}
+  a.mesh=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),18,.0014,4),a.mat);plasma.g.add(a.mesh);a.tip.position.copy(end)});
+ plasma.light.intensity=.6+.15*Math.sin(t*13)*Math.sin(t*7)}
+function plasmaSet(on){plasma.on=on;plasma.arcs.forEach(a=>{if(a.mesh)a.mesh.visible=on;a.tip.visible=on});plasma.core.material.emissiveIntensity=on?3:0;plasma.glass.material.emissiveIntensity=on?.35:0;plasma.light.intensity=on?.6:0}
+plasmaFrame(0);
 // cases on the floor
-for(let i=0;i<3;i++)add(box(.135,.014,.19),std({color:[0x141418,0x2b4a8a,0x1e1e26][i],roughness:.35}),[-.55,.007+i*.0145,BZ+1.25],[0,.6+i*.15,0]);
+for(let i=0;i<3;i++)add(box(.135,.014,.19),std({color:[0x141418,0x2b4a8a,0x1e1e26][i],roughness:.35}),[-.55,.017+i*.0145,BZ+1.25],[0,.6+i*.15,0]);
 
 /* ---------- the whole room: front wall, door, arcade, program posters, cables, details, things to click ---------- */
 const FZ=2.6;
@@ -821,12 +842,12 @@ const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillSty
  add(box(.17,.012,.23),[mat('gpg',{}),mat('gpg',{}),std({map:guide('NEON KART','#d8382b'),roughness:.6}),mat('gpg',{}),mat('gpg',{}),mat('gpg',{})],[.7,.068,zc+.02],[0,-.08,0],{cast:false});
  add(box(.036,.006,.045),std({color:0x1d4fd8,roughness:.4}),[.22,.05+.003,zc+.08],[0,.3,0],{cast:false});add(box(.036,.006,.045),std({color:0x222,roughness:.4}),[.27,.05+.003,zc+.06],[0,-.2,0],{cast:false})}
 // mess with a story: cereal bowl by the bean bag, socks, a knocked-over soda
-{const bowl=add(new THREE.LatheGeometry([[0,0],[.04,0],[.06,.012],[.075,.045],[.072,.047]].map(([a,b])=>new THREE.Vector2(a,b)),32),std({color:0xd84a3a,roughness:.35,side:THREE.DoubleSide}),[.86,0,-.08]);
- add(new THREE.CylinderGeometry(.066,.066,.003,32),std({color:0xf4efe6,roughness:.2}),[.86,.032,-.08],[0,0,0],{cast:false});
- for(let k=0;k<7;k++)add(new THREE.TorusGeometry(.008,.004,6,10),std({color:0xe6a64a,roughness:.8}),[.86+Math.cos(k*2.4)*.035,.035,-.08+Math.sin(k*2.4)*.035],[Math.PI/2,0,0],{cast:false});
- add(box(.008,.004,.15),mat('spoon',{color:0xc8ccd2,metalness:1,roughness:.25}),[.9,.05,-.06],[.25,.6,0],{cast:false});
+{const bowl=add(new THREE.LatheGeometry([[0,0],[.04,0],[.06,.012],[.075,.045],[.072,.047]].map(([a,b])=>new THREE.Vector2(a,b)),32),std({color:0xd84a3a,roughness:.35,side:THREE.DoubleSide}),[.52,.01,-.1]);
+ add(new THREE.CylinderGeometry(.066,.066,.003,32),std({color:0xf4efe6,roughness:.2}),[.52,.042,-.1],[0,0,0],{cast:false});
+ for(let k=0;k<7;k++)add(new THREE.TorusGeometry(.008,.004,6,10),std({color:0xe6a64a,roughness:.8}),[.52+Math.cos(k*2.4)*.035,.045,-.1+Math.sin(k*2.4)*.035],[Math.PI/2,0,0],{cast:false});
+ add(box(.008,.004,.15),mat('spoon',{color:0xc8ccd2,metalness:1,roughness:.25}),[.56,.06,-.08],[.25,.6,0],{cast:false});
  const sockAt=(x,z,ry)=>{const s=new THREE.CatmullRomCurve3([[0,.012,0],[.08,.014,.02],[.15,.012,-.01],[.17,.02,-.06]].map(p=>new THREE.Vector3(...p)));add(new THREE.TubeGeometry(s,16,.016,8),std({color:0xf0eee8,roughness:1}),[x,0,z],[0,ry,0],{cast:false})};
- add(canGeo,canM,[1.08,.033,-.25],[0,1.1,Math.PI/2],{cast:false})}
+ add(canGeo,canM,[.3,.043,-.02],[0,1.1,Math.PI/2],{cast:false})}
 // cables: AV cables from the console to the TV, power to a strip on the floor, the controller cord up onto the bed
 {conG.updateMatrixWorld(true);crtG.updateMatrixWorld(true);const tb=new THREE.Box3().setFromObject(crtG);
  const back=conG.localToWorld(new THREE.Vector3(.04,.03,-.13)),front=conG.localToWorld(new THREE.Vector3(.1,.025,.15));
@@ -844,7 +865,7 @@ const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillSty
  const gb=new THREE.Box3().setFromObject(gamepadObj),gc=gb.getCenter(new THREE.Vector3());
  cable([[front.x,front.y,front.z],[front.x+.06,front.y-.004,front.z+.004],[1.285,.505,-1.52],[1.29,.42,-1.53],[1.293,.12,-1.54],[1.3,.012,-1.58],[1.39,.012,-1.55],[1.405,.012,-1.2],[1.41,.03,-1.03],[1.415,.3,-1.0],[1.418,.5,-.98],[1.45,.56,-.9],[1.5,.585,-.72],[gb.min.x+.05,gc.y,gc.z]],0x1a1a1e,.0025);
  // lamp and boombox to the outlet left of the TV stand
- cable([[-1.55,NT+.01,BZ+.16],[-1.52,NT-.1,BZ+.05],[-1.4,.012,BZ+.06],[-1.05,.012,BZ+.04],[-1.0,.25,BZ+.01],[-1.0,.27,BZ+.013]]);plug([-1.0,.275,BZ+.016]);
+ cable([[-1.55,NT+.01,BZ+.16],[-1.55,NT+.006,BZ+.07],[-1.56,NT-.03,BZ+.026],[-1.5,.3,BZ+.022],[-1.4,.012,BZ+.024],[-1.1,.012,BZ+.03],[-1.0,.25,BZ+.01],[-1.0,.27,BZ+.013]]);plug([-1.0,.275,BZ+.016]);
  cable([[-.98,.08,BZ+.7],[-1.0,.012,BZ+.55],[-.98,.012,BZ+.1],[-.99,.32,BZ+.01],[-.99,.325,BZ+.013]]);plug([-.99,.33,BZ+.016]);
  cable([[-.66,standTop+.01,BZ+.17],[-.66,standTop+.006,GZ+.008],[-.66,standTop-.04,GZ],[-.74,.15,GZ],[-.81,.012,GZ+.01],[-.95,.012,BZ+.04],[-1.01,.24,BZ+.012]]);
  // laptop charger and desk lamp to the left-wall outlet
@@ -859,7 +880,8 @@ function applyLights(){hemi.intensity=lightsOn?.6:.18;fill.intensity=lightsOn?2.
 clickable(boomboxObj,'Boombox — play / stop',()=>toggleMusic());
 clickable(fan,'Ceiling fan — change speed',()=>{fanSpeed=fanSpeed===.012?.05:fanSpeed===.05?0:.012;tone(300,0,.05,'square',.03)});
 {const LAVA=[[0xff3d9a,0xffb03a],[0x2ee6ff,0x7dff6a],[0x8a5cff,0xff5fd0],[0xffb03a,0xff3a2a],[0x5fae3a,0xf2c21b]];let li=0;
- clickable(lava.g,'Lava lamp — change color',()=>{li=(li+1)%LAVA.length;const [gc,bc]=LAVA[li];const glass=lava.g.children[1].material;glass.color.set(gc);glass.emissive.set(gc);lava.blobs.forEach(b=>{b.material.color.set(bc);b.material.emissive.set(bc)});lavaLight.color.set(gc);tone(520,0,.12,'sine',.05)})}
+ clickable(plasma.g,'Plasma ball — touch it',()=>{plasmaSet(!plasma.on);tone(plasma.on?880:220,0,.08,'sawtooth',.04);if(plasma.on)tone(1320,.05,.05,'square',.025)});
+clickable(lava.g,'Lava lamp — change color',()=>{li=(li+1)%LAVA.length;const [gc,bc]=LAVA[li];const glass=lava.g.children[1].material;glass.color.set(gc);glass.emissive.set(gc);lava.blobs.forEach(b=>{b.material.color.set(bc);b.material.emissive.set(bc)});lavaLight.color.set(gc);tone(520,0,.12,'sine',.05)})}
 clickable(fridgeDoor,'Mini fridge — open',async()=>{fridgeOpen=!fridgeOpen;const a0=fridgeDoor.rotation.y,a1=fridgeOpen?-1.9:0;tone(fridgeOpen?140:90,0,.15,'sine',.06);await tween(450,t=>{fridgeDoor.rotation.y=a0+(a1-a0)*t;fridgeLight.intensity=fridgeOpen?.25*t:.25*(1-t)})});
 {const darts=[];clickable(dartboardObj,'Dartboard — throw a dart',()=>{const b=new THREE.Box3().setFromObject(dartboardObj),c=b.getCenter(new THREE.Vector3()),R=(b.max.y-b.min.y)*.36;
   if(darts.length>=6){darts.splice(0).forEach(d=>scene.remove(d))}
@@ -1088,7 +1110,7 @@ renderer.setAnimationLoop(now=>{
  if(tvState!=='off'||first)drawTV(now);
  if(tvState!=='off')tvLight.intensity=(tvState==='static'?1.6:2.1)+Math.sin(now*.03)*.12;
  controls.update();followRig();if(!reduce)fan.rotation.y+=fanSpeed;drawArcade(now);if(!reduce&&beatPulse>.005){boomboxObj.scale.setScalar(.7*(1+.03*beatPulse));beatPulse*=.85}vfdMesh.visible=Math.floor(now/700)%2===0;if(!reduce){dust.position.y=Math.sin(now*.00013)*.04;dust.rotation.y=Math.sin(now*.00005)*.03}if(secHand){const s=Math.floor(performance.now()/1000);if(s!==secLast){if(secLast>=0){const d=-TAU/60;secHand.position.applyAxisAngle(ZA,d);secHand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ZA,d))}secLast=s}}
- if(!reduce){const t=now*.001;lava.blobs.forEach((b,i)=>{b.position.y=.1+.07*(.5+.5*Math.sin(t*.35+i*2.1));b.position.x=.006*Math.sin(t*.5+i)});lavaLight.intensity=.45+.08*Math.sin(t*.7)}
+ if(!reduce){const t=now*.001;lava.blobs.forEach((b,i)=>{b.position.y=.1+.07*(.5+.5*Math.sin(t*.35+i*2.1));b.position.x=.006*Math.sin(t*.5+i)});lavaLight.intensity=.45+.08*Math.sin(t*.7);plasmaFrame(t)}
  lamp.intensity=lightsOn?7+(reduce?0:Math.sin(now*.013)*.04):0;
  composer.render();
  if(first){first=false;$('#loading').classList.add('done')}
