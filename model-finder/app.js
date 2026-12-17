@@ -3,8 +3,8 @@ import {JAY_SPOOLS, INTERESTS, HOLIDAYS} from './data/starter.js';
 
 // ---------- setup ----------
 const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-// Address of the deployed search helper (proxy/worker.js). Empty until it's on Cloudflare.
-const DEPLOYED_API = '';
+// Address of the deployed search helper (proxy/worker.js on Cloudflare)
+const DEPLOYED_API = 'https://model-finder.beefsteak.workers.dev';
 const API = () => (localStorage.getItem('mf_api') || (LOCAL ? 'http://localhost:8787' : DEPLOYED_API)).replace(/\/$/, '');
 const KEY = 'modelfinder.v1';
 

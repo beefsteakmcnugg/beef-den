@@ -1,0 +1,6 @@
+# Cloudflare Worker settings for the Model Finder search helper.
+# Deploy from this folder: npx wrangler deploy
+name = "model-finder"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true

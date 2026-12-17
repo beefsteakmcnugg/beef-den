@@ -12,10 +12,11 @@ Finds 3D models you can print with the filament you own. Part of the Beef Den (`
 ## Search helper
 Local test: `node proxy/dev-server.mjs` (port 8787). The app uses it automatically on localhost.
 
-Live: deploy `proxy/worker.js` as a Cloudflare Worker (free plan), then put its address in `DEPLOYED_API` in `app.js`.
+Live: https://model-finder.beefsteak.workers.dev (Cloudflare Worker, free plan, Jay's account). Its address is `DEPLOYED_API` in `app.js`. To update it after changing `worker.js`:
 
 ```
-npx wrangler deploy proxy/worker.js --name model-finder --compatibility-date 2026-12-01
+cd proxy
+npx wrangler deploy
 ```
 
 ## Rebuild the color list

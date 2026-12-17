@@ -127,7 +127,9 @@ async function handle(request) {
       try { u = new URL(url.searchParams.get('u') || ''); } catch { return json({error: 'Bad image address'}, 400, origin); }
       if (u.protocol !== 'https:' || !IMG_HOSTS.includes(u.hostname)) return json({error: 'Image host not allowed'}, 400, origin);
       const r = await fetch(u.toString(), {headers: {'user-agent': UA}});
-      const type = r.headers.get('content-type') || '';
+      // some photo hosts label images as plain files; accept those when the address is an image file
+      let type = r.headers.get('content-type') || '';
+      if (!type.startsWith('image/') && /octet-stream/.test(type) && /\.(png|jpe?g|webp|gif)$/i.test(u.pathname)) type = 'image/' + u.pathname.split('.').pop().toLowerCase().replace('jpg', 'jpeg');
       if (!r.ok || !type.startsWith('image/')) return json({error: 'Image ' + r.status}, 502, origin);
       return new Response(r.body, {status: 200, headers: {'content-type': type, 'cache-control': 'public, max-age=86400', ...cors(origin)}});
     }
