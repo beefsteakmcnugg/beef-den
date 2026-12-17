@@ -107,6 +107,8 @@ const DISCS=[
  {id:'spillway',t:'Spillway',tag:'Projection studio',c:'#2f7fd8',url:'./spillway/'},
  {id:'brinneoke',t:'Brinneoke',tag:'Karaoke',c:'#5fae3a',url:'./brinneoke/'},
  {id:'afterglow',t:'Afterglow',tag:'Music visuals',c:'#e0607e',url:'./afterglow/'},
+ // Windows app in C:\dev\vocal-app: not public yet (its tuner is GPL and has to be swapped out first)
+ {id:'vocal-app',t:'Vocal App',tag:'Auto-tune studio',c:'#8a4dff',url:''},
  // games: paste the Steam store link into steam and a YouTube (or .mp4) link into trailer when they're ready to be public
  {id:'slice-ride',t:'Slice Ride',tag:'Pizza and drifting',c:'#d8382b',url:'',steam:'',trailer:''},
  {id:'cinder',t:'Cinder Apocalypse',tag:'Survival road trip',c:'#c8662a',url:'',steam:'',trailer:''},
@@ -700,6 +702,10 @@ const MOTIF={
  afterglow:(x,w,h)=>{const g=x.createLinearGradient(0,180,0,330);g.addColorStop(0,'#ffd23f');g.addColorStop(1,'#ff3f8f');x.fillStyle=g;x.beginPath();x.arc(w/2,330,110,Math.PI,0);x.fill();x.fillStyle='rgba(14,11,26,.9)';for(let i=0;i<14;i++){const bh=20+Math.abs(Math.sin(i*1.7))*120;x.fillRect(30+i*24,450-bh,16,bh)}},
  'slice-ride':(x,w,h)=>{x.save();x.translate(w/2,300);x.rotate(-.3);x.fillStyle='#f2c21b';x.beginPath();x.moveTo(0,-110);x.lineTo(-80,80);x.lineTo(80,80);x.fill();x.fillStyle='#c8662a';x.fillRect(-86,74,172,22);x.fillStyle='#d8382b';[[0,-40],[-25,20],[30,35]].forEach(([a,b])=>{x.beginPath();x.arc(a,b,14,0,7);x.fill()});x.restore();x.strokeStyle='rgba(255,255,255,.6)';x.lineWidth=4;for(let i=0;i<5;i++){x.beginPath();x.moveTo(40,250+i*30);x.lineTo(110,250+i*30);x.stroke()}},
  cinder:(x,w,h)=>{x.fillStyle='#ff7a2e';x.beginPath();x.arc(w/2,250,70,0,7);x.fill();x.fillStyle='#1a1010';x.beginPath();x.moveTo(w/2-10,260);x.lineTo(w/2+10,260);x.lineTo(w-20,470);x.lineTo(20,470);x.fill();x.strokeStyle='#ffd23f';x.lineWidth=4;x.setLineDash([16,14]);x.beginPath();x.moveTo(w/2,265);x.lineTo(w/2,470);x.stroke();x.setLineDash([])},
+ 'vocal-app':(x,w,h)=>{x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1;for(let r=0;r<9;r++){x.beginPath();x.moveTo(24,190+r*28);x.lineTo(w-24,190+r*28);x.stroke()}
+  [[40,330,70],[118,302,56],[182,274,60],[250,302,90]].forEach(([a,b,l])=>{x.fillStyle='#ffd23f';x.beginPath();x.roundRect(a,b-9,l,18,5);x.fill()});
+  x.strokeStyle='#2ee6ff';x.lineWidth=4;x.beginPath();for(let i=0;i<=300;i++){const px=40+i,nb=px<112?330:px<176?302:px<244?274:302,pv=nb+Math.sin(i*.25)*Math.max(0,14-((i%70)*.5));i?x.lineTo(px,pv):x.moveTo(px,pv)}x.stroke();
+  x.fillStyle='rgba(255,255,255,.9)';x.beginPath();x.roundRect(w/2-24,366,48,62,24);x.fill();x.fillRect(w/2-4,428,8,24);x.fillStyle='rgba(14,11,26,.5)';for(let k=0;k<4;k++)x.fillRect(w/2-16,380+k*10,32,3)},
  'floor-shift':(x,w,h)=>{for(let r=0;r<5;r++)for(let c=0;c<5;c++){x.fillStyle=(r+c)%2?'rgba(255,255,255,.75)':'rgba(14,11,26,.7)';x.save();x.translate(w/2+(c-r)*30,220+(c+r)*17);x.beginPath();x.moveTo(0,-17);x.lineTo(30,0);x.lineTo(0,17);x.lineTo(-30,0);x.fill();x.restore()}}};
 function posterTex(d){return ctex(384,544,(x,w,h)=>{const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#0e0b1a');g.addColorStop(1,d.c);x.fillStyle=g;x.fillRect(0,0,w,h);
  x.save();(MOTIF[d.id]||(()=>{}))(x,w,h);x.restore();
@@ -708,7 +714,7 @@ function posterTex(d){return ctex(384,544,(x,w,h)=>{const g=x.createLinearGradie
  const live=!!(d.url||d.trailer);x.fillStyle=live?'#ffd23f':'rgba(255,255,255,.16)';x.fillRect(0,h-62,w,62);x.fillStyle=live?'#14121a':'#fff';x.font='24px Bungee';const ft=live?'CLICK TO PLAY':'COMING SOON';fit(x,ft,w-40);x.fillText(ft,w/2,h-21);
  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.strokeRect(14,14,w-28,h-90);grain(x,w,h,10)})}
 const posterGroup=new THREE.Group();scene.add(posterGroup);
-DISCS.forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
+DISCS.filter(d=>d.id!=='floor-shift').forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
  add(box(.4,.56,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:g});
  add(new THREE.PlaneGeometry(.37,.524),std({map:posterTex(d),roughness:.35}),[0,0,.0105],[0,0,0],{parent:g,cast:false});
  clickable(g,`${d.t} — ${d.url||d.trailer?'click to play':'coming soon'}`,()=>playFromRoom(d.id))});
