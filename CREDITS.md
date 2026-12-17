@@ -7,11 +7,11 @@ These models are part of The Beef Den and are not licensed for reuse on their ow
 
 ## Poly Haven (CC0)
 
-Nightstand, bookshelf, boombox, cassette player, throw pillows, alarm clock, ottoman, baseball bat, baseball, American football, office desk and laptop are from [Poly Haven](https://polyhaven.com), released as CC0 (public domain). They are packed into `props.glb`.
+Nightstand, boombox, cassette player, throw pillows, alarm clock, ottoman, baseball bat, baseball, American football, office desk and laptop are from [Poly Haven](https://polyhaven.com), released as CC0 (public domain). They are packed into `props.glb`.
 
 Also from Poly Haven (CC0), packed into `props2.glb`: ceiling fan, desk lamp, desk chair, gamepad, dartboard, potted plant, milk crate, spray paint cans, binder, picture frame, camcorder, ukulele, stationery, wall clock and cardboard box. The books, records, skateboard, rug and string lights are built in code.
 
-Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: gaming console (the one the discs go into), megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket, wastebasket, mini fridge and stickers, cork board, bean bag, glow-in-the-dark ceiling stars, arcade cabinet, door, dresser, program posters, DVD player, cables, power strip, outlets and wallpaper are built in code. Every game title, candy brand and logo in the room is made up.
+Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: gaming console (the one the discs go into), megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket, wastebasket, mini fridge and stickers, cork board, bean bag, glow-in-the-dark ceiling stars, bookcase, arcade cabinet, door, dresser, program posters, DVD player, cables, power strip, outlets and wallpaper are built in code. Every game title, candy brand and logo in the room is made up.
 
 ## Spillway (web version)
 

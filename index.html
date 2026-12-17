@@ -158,7 +158,7 @@ await Promise.race([Promise.all(['48px Bungee','48px "Permanent Marker"','48px V
 const wallTex=ctex(512,512,(x,w,h)=>{x.fillStyle='#29224d';x.fillRect(0,0,w,h);let s=11;const r=()=>((s=s*16807%2147483647)/2147483647);
  const C=['#ff4fa3','#35e0e6','#ffd23f','#9d7bff'];const SPR=[['..XXXXXX..','.XXXXXXXX.','XX.XXXX.XX','X...XX...X','XX.XXXX.XX','.XXX..XXX.'],['.XX.XX.','XXXXXXX','XXXXXXX','.XXXXX.','..XXX..','...X...'],['...XX','..XX.','.XXXX','..XX.','.XX..','XX...'],['...X...','..XXX..','XXXXXXX','.XXXXX.','.XX.XX.','X.....X'],['..X..','.XXX.','..X..','..X..','XXXXX','XXXXX']];
  const px=(sp,cx,cy,sz,col)=>{x.fillStyle=col;sp.forEach((row,j)=>[...row].forEach((ch,i)=>{if(ch==='X')x.fillRect(Math.round(cx+(i-row.length/2)*sz),Math.round(cy+(j-sp.length/2)*sz),sz,sz)}))};
- x.globalAlpha=.07;x.fillStyle='#fff';for(let i=0;i<w;i+=16)for(let j=(i/16%2)*8;j<h;j+=16)x.fillRect(i,j,2,2);
+ 
  for(let gy=0;gy<4;gy++)for(let gx=0;gx<4;gx++){const cx=gx*128+64+(r()-.5)*36,cy=gy*128+64+(r()-.5)*36,col=C[Math.floor(r()*4)];x.globalAlpha=.42;
   if((gx+gy)%2===0)px(SPR[Math.floor(r()*SPR.length)],cx,cy,5,col);
   else{const k=Math.floor(r()*4);x.save();x.translate(cx,cy);x.rotate(r()*6);x.strokeStyle=col;x.fillStyle=col;x.lineWidth=5;x.lineCap='round';
@@ -237,7 +237,7 @@ prop('nightstand',{pos:[-1.45,0,BZ+.26]});const NT=.70;
 add(new THREE.CylinderGeometry(.08,.09,.03,32),std({color:0x2a2a2a,roughness:.4,metalness:.4}),[-1.55,NT+.015,BZ+.22]);
 add(new THREE.CylinderGeometry(.011,.011,.32,12),std({color:0x8a8a8a,metalness:1,roughness:.3}),[-1.55,NT+.18,BZ+.22]);
 const shade=add(new THREE.CylinderGeometry(.11,.17,.2,40,1,true),std({color:0xffd9a0,emissive:0xffb35c,emissiveIntensity:1.05,side:THREE.DoubleSide,roughness:1}),[-1.55,NT+.37,BZ+.22],[0,0,0],{cast:false});
-const lamp=new THREE.PointLight(0xffb066,7,0,2);lamp.position.set(-1.55,NT+.31,BZ+.22);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.002;lamp.shadow.radius=6;scene.add(lamp);
+const lamp=new THREE.PointLight(0xffb066,7,0,2);lamp.position.set(-1.55,NT+.31,BZ+.22);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.0005;lamp.shadow.normalBias=.035;lamp.shadow.radius=6;scene.add(lamp);
 add(box(.13,.08,.07),std({color:0x1d1d22,roughness:.5}),[-1.62,NT+.04,BZ+.4],[0,.25,0]);
 add(new THREE.PlaneGeometry(.11,.055),new THREE.MeshBasicMaterial({map:clockTex}),[-1.611,NT+.04,BZ+.436],[0,.25,0],{cast:false});
 prop('cassette',{pos:[-1.3,NT,BZ+.34],ry:-.5});
@@ -249,7 +249,18 @@ add(new RoundedBoxGeometry(1.22,.22,2.02,3,.06),std({map:plaidTex,roughness:1}),
 prop('pillows',{pos:[2.05,.53,BZ+.3]});
 
 /* ---------- left wall: bookshelf, desk ---------- */
-prop('bookshelf',{pos:[-RW+.3,0,-.55],ry:Math.PI/2});
+// bookcase: built here rather than a model. Black-brown flat-pack laminate, recessed plinth, stickers on the side you can see
+{const X0=-RW,X1=-RW+.42,Z0=-1.185,Z1=.085,HT=2.02,T=.022,zc=(Z0+Z1)/2,xc=(X0+X1)/2,D=X1-X0,W=Z1-Z0;
+ const lam=std({map:woodTex,color:0x3b2e27,roughness:.42}),edge=std({color:0x2a211c,roughness:.5});
+ const sideSt=ctex(256,1024,(x,w,h)=>{x.fillStyle='#3b2e27';x.fillRect(0,0,w,h);x.globalAlpha=.08;for(let i=0;i<40;i++){x.fillStyle=i%2?'#000':'#fff';x.fillRect(0,Math.random()*h,w,1+Math.random()*2)}x.globalAlpha=1;
+  const lab=(text,font,bg,fg,cx,cy,rot,round)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.font=font;fit(x,text,w*.78);const tw=x.measureText(text).width,th=parseInt(x.font)*1.1,pw=tw+22,ph=th+14;x.fillStyle='#fff';x.beginPath();x.roundRect(-pw/2-3,-ph/2-3,pw+6,ph+6,round?99:8);x.fill();x.fillStyle=bg;x.beginPath();x.roundRect(-pw/2,-ph/2,pw,ph,round?99:6);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,0,1);x.restore()};
+  lab('GRIPTAPE GANG','20px Bungee','#14121a','#ffd23f',128,300,-.08);lab('THE LOUD NOTHINGS','15px Bungee','#d64545','#fff',120,380,.06);lab('NO SPOILERS','22px "Permanent Marker"','#2ee6ff','#14121a',140,470,-.12);
+  lab('BEEF DEN','24px Bungee','#ff3f8f','#fff',118,560,.1,true);lab('lvl 99','22px VT323','#5fae3a','#fff',170,640,-.2);lab('PIZZA = LIFE','18px Bungee','#ff7a2e','#fff',110,720,.04)});
+ const sideM=std({map:sideSt,roughness:.45});
+ add(box(D,HT,T),[edge,edge,lam,lam,sideM,lam],[xc,HT/2,Z1-T/2]);add(box(D,HT,T),lam,[xc,HT/2,Z0+T/2]);
+ add(box(D,T,W),[edge,edge,lam,lam,lam,lam],[xc,HT-T/2,zc]);add(box(.008,HT,W-2*T),lam,[X0+.004,HT/2,zc]);
+ add(box(D-.04,.08,W-2*T),edge,[xc-.02,.04,zc]);
+ for(const y of [.09,.47,.85,1.23,1.61])add(box(D-.012,T,W-2*T),[edge,edge,lam,lam,lam,lam],[xc-.004,y-T/2,zc])}
 prop('desk',{pos:[-RW+.48,0,.95],ry:Math.PI/2,sx:.7});
 prop('laptop',{pos:[-2.25,.787,.95],ry:Math.PI/2,s:.85});
 prop('alarm',{pos:[-2.5,.787,.3],ry:1.1+Math.PI});
@@ -359,16 +370,16 @@ function spine(i,col){const key=i+'_'+col;if(spineCache.has(key))return spineCac
 // bottom shelf: a pile of board games (all made up)
 function boardGames(bx,ly,bz){const G=[['SNACK ATTACK!','#d8382b'],['DRAGON DICE','#6a3cff'],['MALL MADNESS 2','#ff3f8f'],['BEEF OR BUST','#f2c21b'],['SPACE CHESS','#1d4fd8']];let y=ly;
  G.forEach(([n,c],k)=>{const hh=.045+(k%2)*.015,lid=ctex(256,256,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);x.fillStyle='rgba(255,255,255,.15)';x.fillRect(0,0,w,40);x.fillStyle='#fff';x.font='34px Bungee';x.textAlign='center';fit(x,n,w-24);x.fillText(n,w/2,140)}),side=ctex(256,32,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);x.fillStyle='#fff';x.font='18px Bungee';x.textAlign='center';fit(x,n,w-16);x.fillText(n,w/2,23)});
-  const sm=std({map:side,roughness:.6}),pm=std({color:c,roughness:.6});add(box(.27,hh,.38),[sm,pm,std({map:lid,roughness:.55}),pm,pm,pm],[bx+.02,y+hh/2,bz-.32+(k%2)*.03],[0,(k-2)*.04,0],{cast:false});y+=hh});
+  const sm=std({map:side,roughness:.6}),pm=std({color:c,roughness:.6});add(box(.27,hh,.38),[sm,pm,std({map:lid,roughness:.55}),pm,pm,pm],[-RW+.4-.135-(k%2)*.012,y+hh/2,bz-.32+(k%2)*.03],[0,(k-2)*.04,0],{cast:false});y+=hh});
  add(box(.2,.11,.3),std({color:0xe9e4da,roughness:.8}),[bx+.03,ly+.055,bz+.25],[0,.1,0]);add(box(.21,.012,.31),std({color:0xd8382b,roughness:.6}),[bx+.03,ly+.116,bz+.25],[0,.12,0])}
 // bookshelf: books on every shelf, camcorder, spray cans, box on top
-{const bx=-RW+.3,bz=-.55;let y=1.98;const levels=[];for(let k=0;k<12;k++){const h=hitDown(bx+.05,bz,y);if(!h||h.point.y<.03)break;levels.push(h.point.y);y=h.point.y-.07}
+{const bx=-RW+.3,bz=-.55;let y=2.3;const levels=[];for(let k=0;k<12;k++){const h=hitDown(bx+.05,bz,y);if(!h||h.point.y<.03)break;levels.push(h.point.y);y=h.point.y-.07}
  const top=levels[0];prop('box',{pos:[bx,top,bz+.25],ry:.2,s:.9});prop('spray',{pos:[bx+.05,top,bz-.4],ry:1.2});
  const cols=[0x7a1f2b,0x1f3f6a,0x2f5a3a,0xd6c7a1,0x222226,0x8a5a1f,0x5a2a6a,0xb83a3a,0x2a6a7a,0xe0d8c8];let seed=7;const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
  levels.slice(1).forEach((ly,li)=>{const room=(levels[li]-ly)-.03;if(li===levels.length-2&&li>2){boardGames(bx,ly,bz);return}let z=bz-.6;const zEnd=bz+.6;const skip=li===1?[bz-.1,bz+.25]:null;
   while(z<zEnd){const w=.022+rnd()*.03,hh=Math.min(room,.17+rnd()*.12),d=.15+rnd()*.06;if(skip&&z>skip[0]&&z<skip[1]){z=skip[1];continue}
    if(rnd()<.06){z+=.08;continue}
-   const lean=rnd()<.05?.25:0,col=cols[Math.floor(rnd()*cols.length)],bi=bookMeshes.length%BOOKS.length,plain=std({color:col,roughness:.75});const bm=add(box(d,hh,w),[spine(bi,col),plain,plain,plain,plain,plain],[bx+.06,ly+hh/2*Math.cos(lean),z+w/2],[lean,0,0]);bm.userData.book=bi;bookMeshes.push(bm);z+=w+.002}});
+   const lean=rnd()<.05?.25:0,col=cols[Math.floor(rnd()*cols.length)],bi=bookMeshes.length%BOOKS.length,plain=std({color:col,roughness:.75});const bm=add(box(d,hh,w),[spine(bi,col),plain,plain,plain,plain,plain],[-RW+.405-d/2,ly+hh/2*Math.cos(lean),z+w/2],[lean,0,0]);bm.userData.book=bi;bookMeshes.push(bm);z+=w+.002}});
  if(levels[2])prop('camcorder',{pos:[bx+.05,levels[2],bz],ry:Math.PI/2+.4})}
 // milk crate of records by the stand
 {const CX=.86,CZ=2.25;const c=prop('crate',{pos:[CX,0,CZ],ry:.08});const sleeves=[0xff3f8f,0x1b1b1f,0x2ee6ff,0xf2c21b,0x6a3cff,0xe9e4da,0xd8382b,0x1b1b1f,0x5fae3a];
@@ -652,7 +663,7 @@ function outlet(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rota
  const doorTex=ctex(256,640,(x,w,h)=>{x.fillStyle='#ece5d6';x.fillRect(0,0,w,h);grain(x,w,h,8);x.strokeStyle='rgba(0,0,0,.13)';x.lineWidth=6;x.strokeRect(34,40,188,250);x.strokeRect(34,330,188,270);x.strokeStyle='rgba(255,255,255,.5)';x.lineWidth=2;x.strokeRect(40,46,176,238);x.strokeRect(40,336,176,258);
   // a poster taped to the door
   x.save();x.translate(128,170);x.rotate(-.03);x.fillStyle='#14121a';x.fillRect(-80,-105,160,210);const g=x.createLinearGradient(0,-90,0,40);g.addColorStop(0,'#ff3f8f');g.addColorStop(1,'#ffb03a');x.fillStyle=g;x.beginPath();x.arc(0,10,52,Math.PI,0);x.fill();
-  x.strokeStyle='#2ee6ff';x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(-76,22+i*12);x.lineTo(76,22+i*12);x.stroke()}x.fillStyle='#fff';x.font='22px Bungee';x.textAlign='center';fit(x,'NO GIRLS',150);x.fillText('GAMERS ONLY',0,-62);x.font='13px Rubik';fit(x,'(and moms who knock)',150);x.fillText('(moms who knock are ok)',0,96);
+  x.strokeStyle='#2ee6ff';x.lineWidth=2;for(let i=0;i<6;i++){x.beginPath();x.moveTo(-76,22+i*12);x.lineTo(76,22+i*12);x.stroke()}x.fillStyle='#fff';x.font='22px Bungee';x.textAlign='center';fit(x,'GAMERS ONLY',140);x.fillText('GAMERS ONLY',0,-62);x.font='13px Rubik';fit(x,'(moms who knock are ok)',140);x.fillText('(moms who knock are ok)',0,96);
   x.fillStyle='rgba(255,255,230,.55)';for(const [a,b] of [[-84,-110],[66,-110],[-84,96],[66,96]])x.fillRect(a,b,22,12);x.restore()});
  const dm=mat('door',{color:0xe9e2d2,roughness:.55});
  const doorPivot=new THREE.Group();doorPivot.position.set(DX1-.005,0,FZ-.012);scene.add(doorPivot);
@@ -666,17 +677,17 @@ function outlet(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rota
  let doorOpen=false;
  clickable(doorPivot,'Door — peek into the hall',async()=>{doorOpen=!doorOpen;const a0=doorPivot.rotation.y,a1=doorOpen?1.15:0;tone(doorOpen?220:150,0,.25,'triangle',.05);await tween(700,t=>{doorPivot.rotation.y=a0+(a1-a0)*t;hallLight.intensity=doorOpen?2.2*t:2.2*(1-t)})});
  // light switch and thermostat by the door
- const sw=new THREE.Group();sw.position.set(DX0-.2,1.2,FZ-.004);sw.rotation.y=Math.PI;scene.add(sw);
+ const sw=new THREE.Group();sw.position.set(DX1+.16,1.2,FZ-.004);sw.rotation.y=Math.PI;scene.add(sw);
  add(box(.075,.12,.008),mat('plate',{}),[0,0,0],[0,0,0],{parent:sw,cast:false});const tog=add(box(.014,.03,.014),mat('plate',{}),[0,0,.008],[.35,0,0],{parent:sw,cast:false});
  clickable(sw,'Light switch',()=>{lightsOn=!lightsOn;tog.rotation.x=lightsOn?.35:-.35;tone(900,0,.03,'square',.04);applyLights()});
  const th=ctex(128,128,(x,w,h)=>{x.fillStyle='#ece6d8';x.fillRect(0,0,w,h);x.fillStyle='#9fc4a0';x.fillRect(22,30,84,44);x.fillStyle='#16301a';x.font='34px VT323';x.textAlign='center';x.fillText('68°F',64,64);x.fillStyle='#bdb5a4';x.fillRect(30,90,20,14);x.fillRect(78,90,20,14)});
- add(box(.09,.09,.02),[mat('plate',{}),mat('plate',{}),mat('plate',{}),mat('plate',{}),mat('plate',{}),std({map:th,roughness:.5})],[DX0-.2,1.48,FZ-.01],[0,0,0],{cast:false});
+ add(box(.09,.09,.02),[mat('plate',{}),mat('plate',{}),mat('plate',{}),mat('plate',{}),mat('plate',{}),std({map:th,roughness:.5})],[DX1+.16,1.46,FZ-.01],[0,0,0],{cast:false});
  // calendar right of the door
  const cal=ctex(256,360,(x,w,h)=>{x.fillStyle='#faf6ec';x.fillRect(0,0,w,h);const g=x.createLinearGradient(0,0,w,150);g.addColorStop(0,'#ff7a2e');g.addColorStop(1,'#6a3cff');x.fillStyle=g;x.fillRect(10,10,w-20,140);x.fillStyle='#ffd23f';x.beginPath();x.arc(w/2,150,52,Math.PI,0);x.fill();
   x.fillStyle='#14121a';x.font='22px Bungee';x.textAlign='center';x.fillText('DECEMBER 2005',w/2,180);x.font='13px Rubik';
   for(let d=1;d<=31;d++){const c=(d+3)%7,r=Math.floor((d+3)/7),px=24+c*34,py=210+r*28;x.fillStyle='#333';x.fillText(String(d),px+10,py);if(d<17){x.strokeStyle='#d8382b';x.lineWidth=2;x.beginPath();x.moveTo(px,py-12);x.lineTo(px+20,py+4);x.stroke()}}
   x.strokeStyle='#2e7de0';x.lineWidth=3;x.beginPath();x.arc(24+((20+3)%7)*34+10,210+Math.floor(23/7)*28-5,14,0,7);x.stroke();x.fillStyle='#2e7de0';x.font='12px "Permanent Marker"';x.fillText('new game!!',190,350)});
- add(box(.27,.38,.004),std({map:cal,roughness:.7}),[2.45,1.5,FZ-.003],[0,Math.PI,0],{cast:false});
+ add(box(.27,.38,.004),std({map:cal,roughness:.7}),[2.52,1.52,FZ-.003],[0,Math.PI,0],{cast:false});
  outlet(-.85,.3,FZ-.004,Math.PI);outlet(1.38,.3,BZ+.004,0);outlet(-1.0,.3,BZ+.004,0);outlet(-RW+.004,.3,.25,Math.PI/2);
  // smoke detector, air vent
  add(new THREE.CylinderGeometry(.065,.07,.03,32),mat('plate',{}),[-.7,H-.015,1.3],[0,0,0],{cast:false});add(new THREE.SphereGeometry(.004,8,6),std({color:0x300,emissive:0xff2020,emissiveIntensity:2}),[-.66,H-.032,1.3],[0,0,0],{cast:false});
@@ -698,7 +709,7 @@ function posterTex(d){return ctex(384,544,(x,w,h)=>{const g=x.createLinearGradie
  const live=!!(d.url||d.trailer);x.fillStyle=live?'#ffd23f':'rgba(255,255,255,.16)';x.fillRect(0,h-62,w,62);x.fillStyle=live?'#14121a':'#fff';x.font='24px Bungee';const ft=live?'CLICK TO PLAY':'COMING SOON';fit(x,ft,w-40);x.fillText(ft,w/2,h-21);
  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.strokeRect(14,14,w-28,h-90);grain(x,w,h,10)})}
 const posterGroup=new THREE.Group();scene.add(posterGroup);
-DISCS.forEach((d,i)=>{const px=1.1-i*.45,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
+DISCS.forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
  add(box(.4,.56,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:g});
  add(new THREE.PlaneGeometry(.37,.524),std({map:posterTex(d),roughness:.35}),[0,0,.0105],[0,0,0],{parent:g,cast:false});
  clickable(g,`${d.t} — ${d.url||d.trailer?'click to play':'coming soon'}`,()=>playFromRoom(d.id))});
@@ -858,7 +869,7 @@ function playFromRoom(id){resetView();insert(id)}
 
 /* ---------- lights ---------- */
 const hemi=new THREE.HemisphereLight(0x8e9cff,0x2a2016,.6);scene.add(hemi);
-const sun=new THREE.SpotLight(0xff8a48,420,0,.5,.5,2);sun.position.set(2.5,2.45,BZ-1.6);sun.target.position.set(.6,0,BZ+1.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-.0015;sun.shadow.camera.near=.5;sun.shadow.camera.far=8;scene.add(sun,sun.target);
+const sun=new THREE.SpotLight(0xff8a48,420,0,.5,.5,2);sun.position.set(2.5,2.45,BZ-1.6);sun.target.position.set(.6,0,BZ+1.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.02;sun.shadow.bias=-.0015;sun.shadow.camera.near=.5;sun.shadow.camera.far=8;scene.add(sun,sun.target);
 const fill=new THREE.PointLight(0x7f8cff,2.4,0,2);fill.position.set(.3,2.3,1.4);scene.add(fill);
 // synthwave: LED strip along the ceiling, bias light behind the TV, neon sign
 const ledMat=new THREE.MeshBasicMaterial({color:0xb8269a});
