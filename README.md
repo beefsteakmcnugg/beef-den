@@ -5,3 +5,5 @@ A 2005 bedroom game launcher. Pick a disc from the wallet, it drops into the con
 Live at https://beefsteakmcnugg.github.io/beef-den/
 
 To add or change a disc, edit the `DISCS` list near the bottom of `index.html`. A disc with an empty `url` shows as "coming soon".
+
+To add a file to the desk's file drawer, put it in `files/` and add a line to the `FILES` list in `index.html`. Everything in the drawer is public.

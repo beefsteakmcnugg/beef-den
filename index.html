@@ -72,6 +72,28 @@ footer a{color:#b9b2a6}
 #book .ft{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;font:12px system-ui,sans-serif;opacity:.9}
 #book button{background:rgba(0,0,0,.35);color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:7px 11px;font:600 13px system-ui,sans-serif;cursor:pointer}
 #book .x{position:absolute;top:10px;right:10px;padding:4px 9px}
+#filesBtn{min-height:44px;display:inline-flex;align-items:center;gap:6px;border-radius:8px;border:1px solid #4a4656;background:#2d2b36;color:var(--ink);font:600 14px Rubik,sans-serif;padding:0 14px;cursor:pointer;white-space:nowrap}
+#files{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,3,12,.6);backdrop-filter:blur(3px);padding:16px}
+#files[hidden]{display:none}
+#files .fw{position:relative;width:min(1040px,100%);height:min(760px,100%);display:flex;flex-direction:column}
+#files .tabs{display:flex;gap:4px;margin:0 52px 0 14px;overflow-x:auto;flex:none;scrollbar-width:none}
+#files .tabs button{flex:none;border:0;border-radius:10px 10px 0 0;background:#b99a63;color:#2c2110;font:600 14px Rubik,sans-serif;min-height:44px;padding:0 16px;cursor:pointer;border-top:5px solid var(--c)}
+#files .tabs button[aria-selected=true]{background:#e6cb95}
+#files .x{position:absolute;top:0;right:0;width:44px;height:40px;background:#2d2b36;color:#fff;border:1px solid #4a4656;border-radius:8px;font:600 20px Rubik,sans-serif;cursor:pointer}
+#files .in{flex:1;min-height:0;background:#e6cb95;border-radius:10px;padding:16px;display:grid;grid-template-columns:290px 1fr;gap:16px;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+#files .ls{overflow:auto;display:flex;flex-direction:column;gap:10px;padding:3px}
+#files .ls a{flex:none;display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:center;background:#fffdf6;color:#221c12;text-decoration:none;border-radius:4px;padding:12px;box-shadow:0 2px 5px rgba(60,40,0,.3)}
+#files .ls a:hover{background:#fff}
+#files .ls a[aria-current=true]{box-shadow:0 0 0 3px #2c2110}
+#files .ls a:focus-visible,#files .tabs button:focus-visible{outline-color:#1d4fd8;outline-offset:-3px}
+#files .ls i{font:600 12px Rubik,sans-serif;background:#2c2110;color:#fff7e6;border-radius:3px;text-align:center;padding:12px 0}
+#files .ls b{display:block;font:600 15px/1.3 Rubik,sans-serif}
+#files .ls small{display:block;font:14px/1.35 Rubik,sans-serif;color:#5e5138;margin-top:2px}
+#files .vw{background:#fffdf6;border-radius:4px;overflow:hidden;display:grid;place-items:center;color:#5e5138;text-align:center}
+#files .vw iframe{width:100%;height:100%;border:0;background:#fff}#files .vw img{max-width:100%;max-height:100%;object-fit:contain}
+#files .vw p{margin:0;padding:20px;max-width:34ch}
+@media (max-width:760px){#files .in{grid-template-columns:1fr}#files .vw{display:none}#files .fw{height:min(560px,100%)}#filesBtn span{display:none}#files .tabs{margin-left:0}}
+@media (max-width:480px){#reset,#mute{font-size:13px;line-height:1.2;padding:0 10px}.hb{flex:none}#mute{white-space:nowrap}#reset{width:64px}}
 </style>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
 </head>
@@ -86,9 +108,9 @@ footer a{color:#b9b2a6}
  <div id="loading">Setting up the room&hellip;</div>
 </div>
 <section id="wallet" aria-label="CD wallet">
- <div id="bar"><b>Disc wallet</b><a id="start" target="_blank" rel="noopener" hidden>&#9654; Press start</a><button id="trailerBtn" type="button" hidden>&#9654; Trailer</button><button id="eject" type="button" disabled>Eject</button></div>
+ <div id="bar"><b>Disc wallet</b><button id="filesBtn" type="button" aria-label="Open the file drawer">&#128193; <span>File drawer</span></button><a id="start" target="_blank" rel="noopener" hidden>&#9654; Press start</a><button id="trailerBtn" type="button" hidden>&#9654; Trailer</button><button id="eject" type="button" disabled>Eject</button></div>
  <div id="discs"></div>
- <footer>Drag to look around, pinch or scroll to zoom. Spin all the way round: posters, the arcade, the fridge, the boombox and more are clickable. TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0).</footer>
+ <footer>Drag to look around, pinch or scroll to zoom. Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and more are clickable. TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0).</footer>
 </section>
 
 <script type="module">
@@ -114,6 +136,21 @@ const DISCS=[
  {id:'slice-ride',t:'Slice Ride',tag:'Pizza and drifting',c:'#d8382b',url:'',steam:'',trailer:''},
  {id:'cinder',t:'Cinder Apocalypse',tag:'Survival road trip',c:'#c8662a',url:'',steam:'',trailer:''},
  {id:'floor-shift',t:'Floor Shift',tag:'Game',c:'#1fa39a',url:''}
+];
+// the desk's file drawer: one entry per folder. Put the file in files/ and add a line here (type: PDF, IMG, TXT or ZIP).
+// PDFs, pictures and text open in the drawer; anything else downloads
+const FILES=[
+ {f:'Start here',c:'#ffd23f',items:[
+  {t:'Field guide to the Beef Den',n:'What every disc does and what you can click',type:'PDF',url:'./files/beef-den-field-guide.pdf'}]},
+ {f:'Tune Goblin',c:'#6fd23c',items:[
+  {t:'Getting started with Tune Goblin',n:'Setup, recording and fixes',type:'PDF',url:'./files/tune-goblin-guide.pdf'},
+  {t:'Tune Goblin source code',n:'Version 0.1.0, AGPLv3',type:'ZIP',url:'./tune-goblin/TuneGoblin-0.1.0-source.zip'}]},
+ {f:'Windows apps',c:'#2ee6ff',items:[
+  {t:'Tune Goblin',n:'Auto-tune studio',type:'ZIP',url:'./tune-goblin/TuneGoblin-0.1.0-win64.zip'},
+  {t:'Brinneoke',n:'Karaoke',type:'ZIP',url:'https://github.com/beefsteakmcnugg/beef-den/releases/download/apps-1/Brinneoke.zip'},
+  {t:'Afterglow',n:'Music visuals',type:'ZIP',url:'https://github.com/beefsteakmcnugg/beef-den/releases/download/apps-1/Afterglow.zip'}]},
+ {f:'Credits',c:'#ff7ab0',items:[
+  {t:'Credits and licenses',n:'Everyone whose work is in the room',type:'PDF',url:'./files/credits.pdf'}]}
 ];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
@@ -315,7 +352,7 @@ prop('binder',{pos:[-2.21,DT,.49],ry:.25});
  place('pencil_new_a',[.1,B+.097,-.008],[0,0,Math.PI/2-.12]);place('pen_blue',[.09,B+.08,.01],[.1,0,Math.PI/2+.1]);place('pencil_used',[.104,B+.06,.008],[-.12,0,Math.PI/2+.05]);
  place('pen_red',[-.07,B+.004,.05],[0,.25,0]);place('pencil_new_b',[-.06,B+.004,.085],[0,-.1,0]);place('pencil_old',[-.1,B+.004,-.04],[0,.6,0]);place('pen_fancy',[-.04,B+.007,.0],[0,-.35,0]);place('eraser',[.03,B+.005,.07],[0,.4,0]);
  st.updateMatrixWorld(true);st.position.y+=DT-new THREE.Box3().setFromObject(st).min.y}
-prop('chair',{pos:[-1.35,0,.95],ry:-Math.PI/2-.35});
+prop('chair',{pos:[-1.2,0,1.1],ry:-Math.PI/2-.15}); // clear of the file drawer when it's pulled out
 // walls
 const wclock=prop('wallclock',{pos:[-RW+.004,1.76,.95],ry:Math.PI/2});
 // wall clock stuck at 4:20; hands turn about the dial centre (the model's origin), clockwise = -z
@@ -380,7 +417,7 @@ function boardGames(bx,ly,bz){const G=[['SNACK ATTACK!','#d8382b'],['DRAGON DICE
  levels.slice(1).forEach((ly,li)=>{const room=(levels[li]-ly)-.03;if(li===levels.length-2&&li>2){boardGames(bx,ly,bz);return}let z=bz-.6;const zEnd=bz+.6;const skip=li===1?[bz-.1,bz+.25]:null;
   while(z<zEnd){const w=.022+rnd()*.03,hh=Math.min(room,.17+rnd()*.12),d=.15+rnd()*.06;if(skip&&z>skip[0]&&z<skip[1]){z=skip[1];continue}
    if(rnd()<.06){z+=.08;continue}
-   const lean=rnd()<.05?.25:0,col=cols[Math.floor(rnd()*cols.length)],bi=bookMeshes.length%BOOKS.length,plain=std({color:col,roughness:.75});const bm=add(box(d,hh,w),[spine(bi,col),plain,plain,plain,plain,plain],[-RW+.405-d/2,ly+hh/2*Math.cos(lean),z+w/2],[lean,0,0]);bm.userData.book=bi;bookMeshes.push(bm);z+=w+.002}});
+   let lean=rnd()<.05?.25:0;if(z+w+hh*.124>bz+.61)lean=0;const col=cols[Math.floor(rnd()*cols.length)],bi=bookMeshes.length%BOOKS.length,plain=std({color:col,roughness:.75});if(z+w>bz+.61)break;const bm=add(box(d,hh,w),[spine(bi,col),plain,plain,plain,plain,plain],[-RW+.405-d/2,ly+hh/2*Math.cos(lean),z+w/2],[lean,0,0]);bm.userData.book=bi;bookMeshes.push(bm);z+=w+.002}});
  if(levels[2])prop('camcorder',{pos:[bx+.05,levels[2],bz],ry:Math.PI/2+.4})}
 // milk crate of records by the stand
 {const CX=.86,CZ=2.25;const c=prop('crate',{pos:[CX,0,CZ],ry:.08});const sleeves=[0xff3f8f,0x1b1b1f,0x2ee6ff,0xf2c21b,0x6a3cff,0xe9e4da,0xd8382b,0x1b1b1f,0x5fae3a];
@@ -529,7 +566,7 @@ function lump(parent,x,z,sx,sy,sz,m,ry=0,y=0){const geo=new THREE.IcosahedronGeo
 const hoodie=fabric(0x4a4e5a),jeans=fabric(0x2b4a7a),tee=fabric(0x18181c),flannel=fabric(0xffffff,{map:plaidTex}),sockM=fabric(0xe9e4da);
 lump(clutter,-1.98,-1.3,.26,.09,.2,jeans,.4);lump(clutter,-1.82,-1.18,.2,.12,.19,hoodie,1.2);lump(clutter,-2.1,-1.12,.16,.06,.15,tee,.2,.01);lump(clutter,-1.9,-1.42,.17,.07,.14,flannel,2.1,0);
 
-{const sy=surfaceY(-1.35,.95,1.2);lump(clutter,-1.3,.95,.2,.07,.19,hoodie,.3,sy-.01)}
+{const sy=surfaceY(-1.2,1.1,1.2);lump(clutter,-1.15,1.1,.2,.07,.19,hoodie,.3,sy-.01)}
 // pizza box with what's left
 {const lid=ctex(256,256,(c,w,h)=>{c.fillStyle='#d9c3a0';c.fillRect(0,0,w,h);grain(c,w,h,14);c.strokeStyle='#b8382b';c.lineWidth=6;c.strokeRect(14,14,w-28,h-28);c.fillStyle='#b8382b';c.font='34px Bungee';c.textAlign='center';c.fillText('SLICE',w/2,110);c.fillText('RIDE',w/2,148);c.font='18px "Permanent Marker"';fit(c,'hot n fast pizza',w-48);c.fillText('hot n fast pizza',w/2,186)});
  const pz=ctex(256,256,(c,w,h)=>{c.fillStyle='#f0b44a';c.fillRect(0,0,w,h);for(let i=0;i<40;i++){c.fillStyle=`rgba(${200+rr()*40},${120+rr()*40},40,.5)`;c.beginPath();c.arc(rr()*w,rr()*h,6+rr()*16,0,7);c.fill()}for(let i=0;i<9;i++){c.fillStyle='#a8321e';c.beginPath();c.arc(30+rr()*196,30+rr()*196,16,0,7);c.fill()}});
@@ -1103,6 +1140,40 @@ let bookAt=0;const bookEl=$('#book');function openBook(i){bookAt=(i+BOOKS.length
 $('#bkPrev').onclick=()=>openBook(bookAt-1);$('#bkNext').onclick=()=>openBook(bookAt+1);$('#bkClose').onclick=()=>{bookEl.hidden=true};bookEl.addEventListener('click',e=>{if(e.target===bookEl)bookEl.hidden=true});
 document.addEventListener('keydown',e=>{if(bookEl.hidden)return;if(e.key==='ArrowLeft')openBook(bookAt-1);else if(e.key==='ArrowRight')openBook(bookAt+1);else if(e.key==='Escape'){bookEl.hidden=true;e.stopImmediatePropagation()}},true);
 
+/* ---------- file drawer (the desk's top drawer by the bookcase) ---------- */
+const AJAR=.1,PULL=.36;const drawerG=new THREE.Group();scene.add(drawerG);
+{scene.updateMatrixWorld(true);drawerG.attach(scene.getObjectByName('metal_office_desk_drawer_01'));
+ const zc=.447,y0=.568,lean=.3,manila=['#d9bd85','#cfae70','#e2c893'],white=std({color:0xf6f3ea,roughness:.95});
+ const folder=(k,f)=>{const g=new THREE.Group();g.position.set(-1.835-k*.052,y0,zc);g.rotation.z=lean;drawerG.add(g);const m=std({color:manila[k%3],roughness:.9});
+  add(box(.003,.108,.24),m,[0,.054,0],[0,0,0],{parent:g});
+  for(let p=0;p<3;p++)add(box(.0012,.106+p*.003,.222),white,[-.004-p*.003,.055+p*.0015,(p-1)*.004],[0,0,0],{parent:g,cast:false});
+  const tz=.078-(k%4)*.052;add(box(.003,.022,.05),m,[0,.117,tz],[0,0,0],{parent:g,cast:false});
+  if(f){const tx=ctex(256,112,(x,w,h)=>{x.fillStyle='#fffdf6';x.fillRect(0,0,w,h);x.fillStyle=f.c;x.fillRect(0,0,w,22);x.fillStyle='#221c12';x.textAlign='center';x.font='44px "Permanent Marker"';fit(x,f.f,w-16);x.fillText(f.f,w/2,82)});
+   add(new THREE.PlaneGeometry(.047,.0195),std({map:tx,roughness:.8}),[.0018,.117,tz],[0,Math.PI/2,0],{parent:g,cast:false})}};
+ FILES.forEach((f,k)=>folder(k,f));for(let k=FILES.length;k<9;k++)folder(k);
+ // card in a metal holder on the drawer front, above the handle
+ add(box(.003,.036,.092),std({color:0xb9bcc4,metalness:1,roughness:.35}),[-1.7825,.687,zc],[0,0,0],{parent:drawerG,cast:false});
+ const lb=ctex(384,128,(x,w,h)=>{x.fillStyle='#f6efd9';x.fillRect(0,0,w,h);x.fillStyle='#221c12';x.textAlign='center';x.font='84px "Permanent Marker"';x.fillText('FILES',w/2,94)});
+ add(new THREE.PlaneGeometry(.082,.027),std({map:lb,roughness:.8}),[-1.7805,.687,zc],[0,Math.PI/2,0],{parent:drawerG,cast:false});
+ drawerG.position.x=AJAR;clickable(drawerG,'File drawer — PDFs, guides and downloads',openFiles)}
+const filesEl=$('#files');let fAt=0,fBack=null,fBusy=false;
+const slideDrawer=to=>{const a=drawerG.position.x;tone(to>a?150:110,0,.22,'triangle',.05);return tween(360,t=>drawerG.position.x=a+(to-a)*t)};
+const wide=matchMedia('(min-width:761px)'),canShow=i=>wide.matches&&(i.type==='IMG'||i.type==='TXT'||(i.type==='PDF'&&navigator.pdfViewerEnabled!==false));
+function viewFile(i,a){const v=$('#files .vw');v.innerHTML='';document.querySelectorAll('#files .ls a').forEach(q=>q.removeAttribute('aria-current'));if(!i){v.innerHTML='<p>Pick a file to download it.</p>';return}
+ a.setAttribute('aria-current','true');const e=document.createElement(i.type==='IMG'?'img':'iframe');if(i.type==='IMG')e.alt=i.t;else e.title=i.t;e.src=i.url+(i.type==='PDF'?'#view=FitH':'');v.appendChild(e)}
+function showFolder(k){fAt=k;const F=FILES[k];document.querySelectorAll('#files .tabs button').forEach((b,i)=>{b.setAttribute('aria-selected',String(i===k));b.tabIndex=i===k?0:-1;if(i===k)b.scrollIntoView({block:'nearest',inline:'center'})});
+ const ls=$('#files .ls');ls.innerHTML=F.items.map((i,n)=>`<a href="${esc(i.url)}" data-n="${n}" ${i.type==='ZIP'?'download':'target="_blank" rel="noopener"'}><i>${esc(i.type)}</i><span><b>${esc(i.t)}</b><small>${esc(i.n||'')}</small></span></a>`).join('');
+ const n=F.items.findIndex(canShow);viewFile(F.items[n],ls.children[n])}
+async function openFiles(){if(fBusy||!filesEl.hidden)return;fBusy=true;fBack=document.activeElement;await slideDrawer(PULL);await wait(120);filesEl.hidden=false;showFolder(fAt);$('#files .tabs button[aria-selected=true]').focus({preventScroll:true});fBusy=false}
+function closeFiles(){filesEl.hidden=true;$('#files .vw').innerHTML='';slideDrawer(AJAR);if(fBack&&fBack.focus)fBack.focus({preventScroll:true})}
+$('#files .tabs').innerHTML=FILES.map((F,i)=>`<button type="button" role="tab" data-i="${i}" style="--c:${esc(F.c)}">${esc(F.f)}</button>`).join('');
+$('#files .tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showFolder(+b.dataset.i)});
+$('#files .ls').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const i=FILES[fAt].items[+a.dataset.n];if(canShow(i)){e.preventDefault();viewFile(i,a)}});
+$('#files .x').onclick=closeFiles;filesEl.addEventListener('click',e=>{if(e.target===filesEl)closeFiles()});$('#filesBtn').onclick=openFiles;
+document.addEventListener('keydown',e=>{if(filesEl.hidden)return;if(e.key==='Escape'){closeFiles();e.stopImmediatePropagation()}
+ else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.closest('#files .tabs')){showFolder((fAt+(e.key==='ArrowRight'?1:FILES.length-1))%FILES.length);$('#files .tabs button[aria-selected=true]').focus()}
+ else if(e.key==='Tab'){const q=[...filesEl.querySelectorAll('button,a')].filter(b=>b.tabIndex>=0),a=q[0],z=q[q.length-1];if(e.shiftKey&&document.activeElement===a){z.focus();e.preventDefault()}else if(!e.shiftKey&&document.activeElement===z){a.focus();e.preventDefault()}}},true);
+
 /* ---------- loop ---------- */
 let first=true;
 renderer.setAnimationLoop(now=>{
@@ -1117,6 +1188,7 @@ renderer.setAnimationLoop(now=>{
 });
 </script>
 <div id="trailer" hidden role="dialog" aria-label="Trailer"><button class="x" type="button">Close</button><div class="box"></div></div>
+<div id="files" hidden role="dialog" aria-modal="true" aria-label="File drawer"><div class="fw"><div class="tabs" role="tablist" aria-label="Folders"></div><button class="x" type="button" aria-label="Close the drawer">&times;</button><div class="in"><div class="ls"></div><div class="vw"></div></div></div></div>
 <div id="book" hidden role="dialog" aria-label="Book from the shelf"><div class="cv"><button class="x" id="bkClose" type="button" aria-label="Close">&times;</button><h2 id="bkT"></h2><div class="by" id="bkA"></div><hr><p id="bkB"></p><div class="ft"><button id="bkPrev" type="button">&larr; Prev</button><span id="bkN"></span><button id="bkNext" type="button">Next &rarr;</button></div></div></div>
 </body>
 </html>
