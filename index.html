@@ -182,7 +182,7 @@ function tone(freq,at,dur,type='sine',vol=.12){const a=audio();if(!a)return;cons
 const clack=()=>{tone(180,0,.08,'square',.06);tone(90,.09,.12,'square',.05)};
 const chime=()=>{[523.25,659.25,783.99,1046.5].forEach((f,i)=>tone(f,i*.11,.9,'triangle',.09));tone(130.8,0,1.4,'sine',.08)};
 const hum=()=>{tone(15700,0,1.2,'sine',.015);tone(60,0,.6,'sawtooth',.03)};
-muteBtn.addEventListener('click',()=>{muted=!muted;setMute();if(muted){beatWas=!!beat;stopBeat()}else if(beatWas)setTimeout(()=>{if(!beat)startBeat(trackI)},0);try{localStorage.setItem('discroom-muted',muted?'1':'0')}catch(e){}});
+muteBtn.addEventListener('click',()=>{muted=!muted;setMute();if(muted){beatWas=!!beat;stopBeat()}else if(beatWas||!beatStarted)setTimeout(()=>{if(!beat)startBeat(trackI)},0);try{localStorage.setItem('discroom-muted',muted?'1':'0')}catch(e){}});
 
 /* ---------- renderer ---------- */
 let renderer;
@@ -276,12 +276,12 @@ const P2=['fan','desklamp','chair','gamepad','dartboard','plant','crate','spray'
 const dray=new THREE.Raycaster(),DOWN=new THREE.Vector3(0,-1,0);
 function hitDown(x,z,from=2.4,objs=scene.children){scene.updateMatrixWorld(true);dray.set(new THREE.Vector3(x,from,z),DOWN);return dray.intersectObjects(objs,true).find(i=>i.object.isMesh&&i.object.visible)||null}
 const surfaceY=(x,z,from)=>{const h=hitDown(x,z,from);return h?h.point.y:0};
-function prop(name,{pos=[0,0,0],from=2.4,rx=0,ry=0,rz=0,s=1,sx,sy,sz}={}){
+function prop(name,{pos=[0,0,0],from=2.4,rx=0,ry=0,rz=0,q=null,s=1,sx,sy,sz}={}){
  const i=P.indexOf(name),j=P2.indexOf(name),k=P3.indexOf(name),src=i>=0?props.scenes[i]:j>=0?props2.scenes[j]:k>=0?props3.scenes[k]:props4.scenes[P4.indexOf(name)];
  const y=pos[1]??surfaceY(pos[0],pos[2],from);
  const o=src.clone(true);o.traverse(m=>{if(m.isMesh){m.castShadow=m.receiveShadow=true}});
- const g=new THREE.Group();g.name=name;g.add(o);g.scale.set(sx??s,sy??s,sz??s);g.rotation.set(rx,ry,rz);g.position.set(pos[0],0,pos[2]);scene.add(g);g.updateMatrixWorld(true);
- const bb=new THREE.Box3().setFromObject(g);g.position.y=y-bb.min.y;return g}
+ const g=new THREE.Group();g.name=name;g.add(o);g.scale.set(sx??s,sy??s,sz??s);g.rotation.set(rx,ry,rz);if(q)g.quaternion.set(...q).premultiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),ry));g.position.set(pos[0],0,pos[2]);scene.add(g);g.updateMatrixWorld(true);
+ const bb=new THREE.Box3().setFromObject(g,!!(q||rx||rz));g.position.y=y-bb.min.y;return g}
 
 /* ---------- nightstand + lamp ---------- */
 const woodMat=std({map:woodTex,roughness:.55});
@@ -289,7 +289,7 @@ prop('nightstand',{pos:[-1.45,0,BZ+.26]});const NT=.70;
 add(new THREE.CylinderGeometry(.08,.09,.03,32),std({color:0x2a2a2a,roughness:.4,metalness:.4}),[-1.55,NT+.015,BZ+.22]);
 add(new THREE.CylinderGeometry(.011,.011,.32,12),std({color:0x8a8a8a,metalness:1,roughness:.3}),[-1.55,NT+.18,BZ+.22]);
 const shade=add(new THREE.CylinderGeometry(.11,.17,.2,40,1,true),std({color:0xffd9a0,emissive:0xffb35c,emissiveIntensity:1.05,side:THREE.DoubleSide,roughness:1}),[-1.55,NT+.37,BZ+.22],[0,0,0],{cast:false});
-const lamp=new THREE.PointLight(0xffb066,7,0,2);lamp.position.set(-1.55,NT+.31,BZ+.22);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.bias=-.0005;lamp.shadow.normalBias=.035;lamp.shadow.radius=6;scene.add(lamp);
+const lamp=new THREE.PointLight(0xffb066,7,0,2);lamp.position.set(-1.55,NT+.31,BZ+.22);lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.camera.near=.05;lamp.shadow.camera.far=8;lamp.shadow.bias=-.0008;lamp.shadow.normalBias=.012;lamp.shadow.radius=4;scene.add(lamp);
 add(box(.13,.08,.07),std({color:0x1d1d22,roughness:.5}),[-1.62,NT+.04,BZ+.4],[0,.25,0]);
 add(new THREE.PlaneGeometry(.11,.055),new THREE.MeshBasicMaterial({map:clockTex}),[-1.611,NT+.04,BZ+.436],[0,.25,0],{cast:false});
 prop('cassette',{pos:[-1.3,NT,BZ+.34],ry:-.5});
@@ -595,13 +595,13 @@ candyBar(clutter,1.0,0,1.25,.8,4);candyBar(clutter,-.15,0,.75,2.4,0);chipBag(clu
  const paper=std({color:0xf2efe6,roughness:.95});for(let i=0;i<5;i++)lump(g,[-.04,.04,0,-.02,.03][i],[-.03,.02,.04,.0,-.04][i],.035,.035,.035,paper,0,[.006,.006,.006,.05,.1][i])}
 // backpack slumped by the desk
 {const g=frameAt(-1.68,0,.22,.7);g.rotation.x=-.12;const bp=std({color:0x1f2a4a,roughness:.85});add(rbg(.3,.4,.15,.05),bp,[0,.2,0],[0,0,0],{parent:g,cast:false});add(rbg(.22,.16,.05,.02),std({color:0x2a3a6a,roughness:.85}),[0,.13,.085],[0,0,0],{parent:g,cast:false});add(box(.18,.01,.01),mat('zip',{color:0xc0c4cc,metalness:1,roughness:.3}),[0,.215,.108],[0,0,0],{parent:g,cast:false})}
-let gamepadObj=null;
+let gamepadObj=null,blanketObj=null;
 // messy blanket on the bed
 {const geo=new THREE.PlaneGeometry(1.42,1.4,44,40);geo.rotateX(-Math.PI/2);const p=geo.attributes.position;
  for(let i=0;i<p.count;i++){let x=p.getX(i),z=p.getZ(i),y=.585+.012*(1+Math.sin(x*9+z*4))+.01*(1+Math.sin(z*13+x*3))+.006*(1+Math.sin(x*21-z*7));
   const e=-.7;y+=.07*Math.exp(-(((z-e)/.09)**2))*(1+.3*Math.sin(x*7));const ax=Math.abs(x);if(ax>.6){const k=ax-.6;y=Math.max(.14,y-k*3.2);x=Math.sign(x)*(.62+k*.15)}if(z>.64){const k=z-.64;y=Math.max(.14,y-k*3.2);z=.66+k*.15}p.setXYZ(i,x,y,z)}
  geo.computeVertexNormals();const bt=ctex(256,256,(c,w,h)=>{c.fillStyle='#2a5a66';c.fillRect(0,0,w,h);c.fillStyle='#173a44';for(let i=0;i<w;i+=32)c.fillRect(i,0,12,h);c.fillStyle='rgba(255,63,143,.5)';c.fillRect(0,100,w,6);grain(c,w,h,16)},{repeat:[2,2]});
- add(geo,new THREE.MeshPhysicalMaterial({map:bt,roughness:1,sheen:1,sheenRoughness:.7,sheenColor:0x88aabb,side:THREE.DoubleSide}),[2.05,0,-.56],[0,0,0],{parent:clutter,cast:false});
+ blanketObj=add(geo,new THREE.MeshPhysicalMaterial({map:bt,roughness:1,sheen:1,sheenRoughness:.7,sheenColor:0x88aabb,side:THREE.DoubleSide}),[2.05,0,-.56],[0,0,0],{parent:clutter,cast:false});
  clutter.updateMatrixWorld(true);gamepadObj=prop('gamepad',{pos:[1.85,null,-.55],ry:.6,from:1.2})}
 
 let fridgeDoor=null,fridgeLight=null,fridgeOpen=false;
@@ -640,14 +640,14 @@ let fridgeDoor=null,fridgeLight=null,fridgeOpen=false;
   note(430,112,104,146,.07,'#2ee6ff',['NEON','KART','CHAMP','2005'],'24px Bungee','#14121a','#f2c21b');
   note(130,270,190,100,.04,'#ffd1e3',['PIZZA COUPON','2 for 1 · expired 1999'],'22px Bungee','#a8183e','#5fae3a');
   note(330,280,150,130,-.08,'#f4ecdc',['to do:','beat lvl 9','clean room (lol)','call back mom'],'22px "Permanent Marker"','#20306a','#e03a3a')});
- add(box(.5,.375,.02),std({map:cork,roughness:.95}),[.98,.93,BZ+.012],[0,0,0],{cast:false});
+ add(box(.5,.375,.02),std({map:cork,roughness:.95}),[.94,.93,BZ+.012],[0,0,0],{cast:false});
 // purple bean bag facing the TV
  {const g=new THREE.SphereGeometry(.4,40,28),p=g.attributes.position,v=new THREE.Vector3();
   for(let k=0;k<p.count;k++){v.fromBufferAttribute(p,k);let y=v.y;y=y<0?y*.35:y*.62;const dent=Math.max(0,1-Math.hypot(v.x+.06,v.z-.08)/.26)*(v.y>0?.12:0);
    const lump=1+.045*Math.sin(v.x*17+v.z*9)+.03*Math.cos(v.z*23-v.y*11);p.setXYZ(k,v.x*lump,(y-dent)*lump,v.z*lump)}
   g.computeVertexNormals();const bb=add(g,std({color:0x3f2270,roughness:.9}),[.95,.12,-.58],[0,-.7,0]);bb.scale.setScalar(.78)}
 // megaphone dropped on the floor by the nightstand, binoculars on the window sill
- prop('megaphone',{pos:[-1.2,0,-.55],ry:2.3,s:.85});
+ prop('megaphone',{pos:[-1.2,0,-.55],q:[-.657,0,-.1085,.746],ry:2.3,s:.85}); // lying on its side: q is a pose it really balances in
  prop('binoculars',{pos:[1.95,null,BZ+.075],ry:Math.PI/2,from:1.3});
 // glow-in-the-dark stars on the ceiling
  {const shape=new THREE.Shape();for(let k=0;k<10;k++){const a=k*Math.PI/5-Math.PI/2,rr=k%2?.018:.045;k?shape.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):shape.moveTo(Math.cos(a)*rr,Math.sin(a)*rr)}
@@ -703,7 +703,15 @@ for(let i=0;i<3;i++)add(box(.135,.014,.19),std({color:[0x141418,0x2b4a8a,0x1e1e2
 const FZ=2.6;
 const clickables=[];function clickable(obj,label,act){clickables.push({obj,label,act});return obj}
 const cableMat=c=>mat('cable'+c,{color:c,roughness:.55});
-function cable(pts,col=0x141416,r=.0035){const c=new THREE.CatmullRomCurve3(pts.map(p=>p.isVector3?p:new THREE.Vector3(...p)));const m=add(new THREE.TubeGeometry(c,Math.max(40,pts.length*18),r,6),cableMat(col),[0,0,0],[0,0,0],{receive:false});m.userData.noCollide=true;return m}
+// a cord is straight runs with rounded corners, so it never swings wide of its points and through something
+function cable(pts,col=0x141416,r=.0035,bend=.03){const P=pts.map(p=>p.isVector3?p.clone():new THREE.Vector3(...p)).filter((p,i,a)=>!i||p.distanceTo(a[i-1])>.0005),c=new THREE.CurvePath();let a=P[0];
+ const line=(u,v)=>{if(u.distanceTo(v)>1e-5)c.add(new THREE.LineCurve3(u,v))};
+ for(let i=1;i<P.length-1;i++){const p=P[i],u=p.distanceTo(P[i-1]),v=p.distanceTo(P[i+1]),d=Math.min(bend,u*.48,v*.48),s=p.clone().lerp(P[i-1],d/u),e=p.clone().lerp(P[i+1],d/v);line(a,s);c.add(new THREE.QuadraticBezierCurve3(s,p,e));a=e}
+ line(a,P[P.length-1]);const m=add(new THREE.TubeGeometry(c,Math.min(420,Math.max(30,Math.ceil(c.getLength()/.008))),r,6),cableMat(col));m.userData.noCollide=true;return m}
+// a cord hanging between two points
+const hang=(a,b,sag,n=9)=>Array.from({length:n+1},(_,i)=>{const t=i/n;return [a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-sag*4*t*(1-t),a[2]+(b[2]-a[2])*t]});
+// a cord lying on something: follows its surface from above
+const lay=(xz,on,r=.003)=>{const out=[];for(let i=0;i<xz.length-1;i++){const [x0,z0]=xz[i],[x1,z1]=xz[i+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,z1-z0)/.025));for(let k=i?1:0;k<=n;k++){const x=x0+(x1-x0)*k/n,z=z0+(z1-z0)*k/n,h=hitDown(x,z,1.2,on);if(h)out.push([x,h.point.y+r+.001,z])}}return out};
 function plug(p,ry=0){return add(box(.022,.03,.02),mat('plug',{color:0x1b1b1e,roughness:.5}),p,[0,ry,0],{cast:false})}
 function outlet(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rotation.y=ry;scene.add(g);
  add(box(.072,.115,.006),mat('plate',{color:0xece6d8,roughness:.5}),[0,0,0],[0,0,0],{parent:g,cast:false});
@@ -760,6 +768,8 @@ function outlet(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rota
   for(let d=1;d<=31;d++){const c=(d+3)%7,r=Math.floor((d+3)/7),px=24+c*34,py=210+r*28;x.fillStyle='#333';x.fillText(String(d),px+10,py);if(d<17){x.strokeStyle='#d8382b';x.lineWidth=2;x.beginPath();x.moveTo(px,py-12);x.lineTo(px+20,py+4);x.stroke()}}
   x.strokeStyle='#2e7de0';x.lineWidth=3;x.beginPath();x.arc(24+((20+3)%7)*34+10,210+Math.floor(23/7)*28-5,14,0,7);x.stroke();x.fillStyle='#2e7de0';x.font='12px "Permanent Marker"';x.fillText('new game!!',190,350)});
  add(box(.27,.38,.004),std({map:cal,roughness:.7}),[2.52,1.52,FZ-.003],[0,Math.PI,0],{cast:false});
+ for(const [x,y] of [[1.222,2.12],[2.33,2.137]])add(new THREE.CylinderGeometry(.006,.006,.062,10),mat('brass',{}),[x,y,BZ+.031],[Math.PI/2,0,0],{cast:false});
+ cable([[1.222,2.117,BZ+.06],[1.222,2.09,BZ+.02],[1.197,2.0,BZ+.005],[1.197,.4,BZ+.005],[1.38,.37,BZ+.005],[1.38,.35,BZ+.017],[1.38,.338,BZ+.017]],0x1a2a1a,.002);plug([1.38,.325,BZ+.017]);
  outlet(-.85,.3,FZ-.004,Math.PI);outlet(1.38,.3,BZ+.004,0);outlet(-1.0,.3,BZ+.004,0);outlet(-RW+.004,.3,.15,Math.PI/2);outlet(RW-.004,.3,1.25,-Math.PI/2);
  // smoke detector, air vent
  add(new THREE.CylinderGeometry(.065,.07,.03,32),mat('plate',{}),[-.7,H-.015,1.3],[0,0,0],{cast:false});add(new THREE.SphereGeometry(.004,8,6),std({color:0x300,emissive:0xff2020,emissiveIntensity:2}),[-.66,H-.032,1.3],[0,0,0],{cast:false});
@@ -828,7 +838,7 @@ const phoneScreen=ctex(64,80,(x,w,h)=>{x.fillStyle='#9fd0ff';x.fillRect(0,0,w,h)
  const TEXTS=['mom: dinner in 5. that means NOW','jake: did u beat lvl 9 yet or what','unknown: ur pizza is here (it is not)','mom: who drank all the soda','sam: bring the extra controller saturday','beef: new disc dropping soon 👀','jake: my mom says ur a bad influence. sick','mom: CLEAN. YOUR. ROOM.'];let ti=0;
  clickable(ph,'Flip phone — 1 new message',()=>{toast(TEXTS[ti++%TEXTS.length]);tone(1318,0,.08,'square',.04);tone(1568,.1,.1,'square',.04)});
  // phone charger to the outlet under the dresser
- cable([[DXc+.12,T+.004,dz-.01],[DXc+.06,T+.003,dz+.12],[DXc-.2,T+.003,dz+.18],[DXc-.46,T+.003,dz+.19],[DXc-.515,T-.01,dz+.19],[DXc-.52,T-.12,FZ-.05],[-.8,.45,FZ-.03],[-.85,.36,FZ-.016],[-.85,.315,FZ-.012]],0xf0f0f0,.0022);plug([-.85,.3,FZ-.018])}
+ cable([[DXc+.12,T+.004,dz-.01],[DXc+.06,T+.003,dz+.12],[DXc-.2,T+.003,dz+.18],[DXc-.46,T+.004,dz+.19],[DXc-.523,T+.006,dz+.19],[DXc-.523,T-.12,dz+.21],[-.8,.4,FZ-.014],[-.85,.36,FZ-.016],[-.85,.288,FZ-.02]],0xf0f0f0,.0022,.01);plug([-.85,.275,FZ-.018])}
 // arcade cabinet against the right wall by the foot of the bed. It runs Molt: real gameplay (arcade/molt-attract.webp, 24 frames) and a title card with your best score
 const arcadeCan=document.createElement('canvas');arcadeCan.width=480;arcadeCan.height=384;const arcadeX=arcadeCan.getContext('2d');const arcadeTex=new THREE.CanvasTexture(arcadeCan);arcadeTex.colorSpace=THREE.SRGBColorSpace;
 const MOLT=DISCS.find(d=>d.arcade),apic={};let arcadeLast=0,arcadeBest=0;
@@ -874,7 +884,9 @@ const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
   new THREE.TextureLoader().load('./arcade/molt-poster.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;add(new THREE.PlaneGeometry(.525,.756),std({map:t,roughness:.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22}),[0,0,.0105],[0,0,0],{parent:p,cast:false})});
   const sp=new THREE.SpotLight(0xffe2bc,5,0,.42,.6,2);sp.position.set(RW-1,H-.1,1.74);sp.target.position.set(RW,1.5,1.74);scene.add(sp,sp.target);
   clickable(p,'Molt — click to walk over to the arcade',()=>goArcade())}
- const cb0=new THREE.Vector3(.2,.04,-.36).applyMatrix4(g.matrixWorld);cable([cb0,[RW-.02,.012,cb0.z+.06],[RW-.018,.012,1.17],[RW-.016,.2,1.25],[RW-.016,.262,1.25]]);plug([RW-.018,.27,1.25],-Math.PI/2)}
+ // its power cord comes out of the side panel by the floor
+ add(new THREE.CylinderGeometry(.009,.009,.008,14),mat('plug',{}),[RW-.09,.05,1.118],[Math.PI/2,0,0],{cast:false});
+ cable([[RW-.09,.05,1.118],[RW-.09,.045,1.14],[RW-.085,.0045,1.165],[RW-.03,.0045,1.25],[RW-.0255,.0045,1.25],[RW-.0255,.12,1.25],[RW-.018,.2,1.25],[RW-.018,.262,1.25]]);plug([RW-.018,.275,1.25],-Math.PI/2)}
 // TV stand: a DVD player blinking 12:00 and game cases from three different consoles
 const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#4ff0ff';x.font='26px VT323';x.textAlign='center';x.fillText('12:00',w/2,25)});let vfdMesh;
 // the right-hand door of the stand hangs open so its game cases show; click it to shut it
@@ -907,36 +919,56 @@ const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillSty
  add(box(.008,.004,.15),mat('spoon',{color:0xc8ccd2,metalness:1,roughness:.25}),[.56,.06,-.08],[.25,.6,0],{cast:false});
  const sockAt=(x,z,ry)=>{const s=new THREE.CatmullRomCurve3([[0,.012,0],[.08,.014,.02],[.15,.012,-.01],[.17,.02,-.06]].map(p=>new THREE.Vector3(...p)));add(new THREE.TubeGeometry(s,16,.016,8),std({color:0xf0eee8,roughness:1}),[x,0,z],[0,ry,0],{cast:false})};
  add(canGeo,canM,[.3,.043,-.02],[0,1.1,Math.PI/2],{cast:false})}
-// cables: AV cables from the console to the TV, power to a strip on the floor, the controller cord up onto the bed
-{conG.updateMatrixWorld(true);crtG.updateMatrixWorld(true);const tb=new THREE.Box3().setFromObject(crtG);
+// cables. Every cord starts at the back of its machine, lies on whatever is under it, and ends in a plug or a socket
+{conG.updateMatrixWorld(true);crtG.updateMatrixWorld(true);boomboxObj.updateMatrixWorld(true);
  const back=conG.localToWorld(new THREE.Vector3(.04,.03,-.13)),front=conG.localToWorld(new THREE.Vector3(.1,.025,.15));
- const tvBack=new THREE.Vector3(tb.max.x-.12,standTop+.13,tb.min.z+.04);
- const GZ=BZ+.009;[[0xf2c21b,0],[0xf4f4f4,.007],[0xd8382b,.014]].forEach(([c,o])=>cable([[back.x,back.y,back.z],[back.x-.02,back.y-.02,GZ+.006],[.83,standTop-.02-o,GZ],[.6,standTop-.07-o,GZ],[tvBack.x+.04,standTop-.04-o,GZ],[tvBack.x-o,standTop+.012,GZ+.004],[tvBack.x-o,tvBack.y-.07,tb.min.z-.004],[tvBack.x-o,tvBack.y,tvBack.z]],c,.0028));
+ const hitZ=(obj,o,d)=>{dray.set(new THREE.Vector3(...o),new THREE.Vector3(...d).normalize());const h=dray.intersectObject(obj,true)[0];return h?h.point:new THREE.Vector3(...o)};
+ const ST=standTop+.003,FT=.5035,lz=k=>BZ+.0235+.0048*k,lx=k=>1.3-.006*k,FL=.0035; // stand top, fridge top, a lane each behind the furniture, the floor
+ // picture and sound: console, across the fridge and the stand, into the back of the TV
+ const jy=standTop+.15;[[0xf2c21b,0],[0xf4f4f4,1],[0xd8382b,2]].forEach(([c,k])=>{const x=.205+k*.017,z=BZ+.056+k*.006,j=hitZ(crtG,[x,jy,BZ+.002],[0,0,1]);
+  add(new THREE.CylinderGeometry(.0042,.0042,.016,10),cableMat(c),[x,jy,j.z-.007],[Math.PI/2,0,0],{cast:false});
+  cable([[back.x-k*.012,back.y,back.z],[back.x-k*.012,back.y-.004,back.z-.03],[back.x-.02-k*.012,FT,z],[.853,FT,z],[.8,ST,z],[.42,ST,z],[.36,ST,BZ+.043],[x,ST,BZ+.043],[x,jy,BZ+.043],[x,jy,j.z-.012]],c,.0026,.018)});
  const strip=new THREE.Group();strip.position.set(1.34,0,-1.33);scene.add(strip);
  add(box(.06,.032,.34),mat('strip',{color:0xe6e3dc,roughness:.5}),[0,.016,0],[0,0,0],{parent:strip});add(box(.03,.012,.03),std({color:0x400,emissive:0xff2a1a,emissiveIntensity:1.6}),[0,.034,.15],[0,0,0],{parent:strip,cast:false});
  for(let k=0;k<5;k++)add(box(.026,.002,.03),mat('slot',{}),[0,.033,-.12+k*.055],[0,0,0],{parent:strip,cast:false});
- const sp=k=>[1.34,.045,-1.33-.12+k*.055];
- cable([[1.34,.02,-1.51],[1.36,.02,-1.7],[1.38,.02,BZ+.03],[1.38,.26,BZ+.01],[1.38,.28,BZ+.012]],0xe6e3dc,.004);plug([1.38,.29,BZ+.016]);
- cable([[back.x+.05,back.y,back.z],[1.2,.48,BZ+.012],[1.29,.4,BZ+.012],[1.295,.05,BZ+.02],[1.3,.012,-1.8],[1.31,.012,-1.55],[1.34,.04,sp(0)[2]]]);plug(sp(0));
- cable([[tvBack.x+.05,tvBack.y-.08,tb.min.z-.004],[tvBack.x+.06,standTop+.012,GZ+.004],[.6,standTop-.1,GZ],[.81,.2,GZ],[.826,.012,GZ+.02],[.826,.012,-1.5],[.9,.012,-1.42],[1.1,.012,-1.38],[1.3,.015,sp(1)[2]],[1.34,.04,sp(1)[2]]]);plug(sp(1));
- cable([[1.2,.1,BZ+.012],[1.3,.06,BZ+.015],[1.305,.012,-1.88],[1.315,.012,-1.5],[1.33,.02,sp(2)[2]],[1.34,.04,sp(2)[2]]],0xe6e3dc,.003);plug(sp(2));
- // controller cord: down the side of the fridge (clear of its door), behind the power strip, up the bed and under the blanket
- const gb=new THREE.Box3().setFromObject(gamepadObj),gc=gb.getCenter(new THREE.Vector3());
- cable([[front.x,front.y,front.z],[front.x+.06,front.y-.004,front.z+.004],[1.285,.505,-1.52],[1.29,.42,-1.53],[1.293,.12,-1.54],[1.3,.012,-1.58],[1.39,.012,-1.55],[1.405,.012,-1.2],[1.41,.03,-1.03],[1.415,.3,-1.0],[1.418,.5,-.98],[1.45,.56,-.9],[1.5,.585,-.72],[gb.min.x+.05,gc.y,gc.z]],0x1a1a1e,.0025);
+ // into socket k of the strip: along the floor beside the fridge, over the edge, into the top of the plug
+ const into=k=>{const z=-1.45+k*.055;plug([1.34,.047,z]);return [[lx(k),FL,lz(k)],[lx(k),FL,z],[1.3035,FL,z],[1.3035,.05,z],[1.315,.072,z],[1.34,.072,z],[1.34,.061,z]]};
+ cable([[1.34,.016,-1.499],[1.342,.0045,-1.53],[1.38,.0045,-1.7],[1.38,.0045,BZ+.0255],[1.38,.12,BZ+.0255],[1.38,.2,BZ+.018],[1.38,.262,BZ+.018]],0xe6e3dc,.004);plug([1.38,.275,BZ+.017]);
+ cable([[back.x+.05,back.y,back.z],[back.x+.05,back.y-.004,back.z-.03],[1.2,FT,-1.92],[1.2,FT,lz(0)],[1.2,FL,lz(0)],...into(0)],0x141416,.0022,.014);
+ {const x=.12,y=standTop+.12,j=hitZ(crtG,[x,y,BZ+.002],[0,0,1]);add(box(.03,.02,.014),mat('plug',{}),[x,y,j.z-.005],[0,0,0],{cast:false});
+  cable([[x,y,j.z-.01],[x,y,lz(1)],[x,ST,lz(1)],[.812,ST,lz(1)],[.812,FL,lz(1)],...into(1)],0x141416,.0022,.014)}
+ add(box(.03,.03,.012),mat('plug',{}),[1.12,.1,BZ+.045],[0,0,0],{cast:false});cable([[1.12,.1,BZ+.045],[1.12,.1,lz(2)],[1.12,FL,lz(2)],...into(2)],0xe6e3dc,.0022,.014);
+ cable([[-.66,standTop+.012,BZ+.158],[-.66,ST,BZ+.13],[-.66,ST,BZ+.0335],[.822,ST,BZ+.0335],[.822,FL,lz(3)],...into(3)],0x141416,.0022,.014);
+ cable([[.56,standTop+.012,BZ+.188],[.56,ST,BZ+.16],[.56,ST,BZ+.09],[.56,ST+.0075,BZ+.076],[.56,ST+.0075,BZ+.052],[.56,ST,BZ+.0427],[.832,ST,BZ+.0427],[.832,FL,lz(4)],...into(4)],0x141416,.0022,.012);
+ // controller: its breakaway plug lies on the blanket, the cord runs up the bed, hangs across the gap and lies over the fridge to the console
+ const bed=[blanketObj];blanketObj.updateMatrixWorld(true);const pg=hitDown(1.6,-.512,1.2,bed).point.y+.008;
+ add(new RoundedBoxGeometry(.036,.013,.017,3,.004),mat('plug',{}),[1.605,pg,-.512],[0,0,0],{cast:false});
+ const path=lay([[1.575,-.515],[1.53,-.6],[1.5,-.78],[1.455,-.95],[1.432,-1.0]],bed,.0025),hem=path[path.length-1],lip=[1.274,.5065,-1.545];
+ cable([[front.x,front.y,front.z],[front.x+.02,front.y-.004,front.z+.012],[1.18,FT,-1.538],[1.262,FT,-1.545],...hang(lip,[hem[0]-.012,hem[1]-.004,hem[2]-.012],.13),...path.reverse(),[1.59,pg,-.512]],0x1a1a1e,.0025,.02);
  // lamp and boombox to the outlet left of the TV stand
- cable([[-1.55,NT+.01,BZ+.16],[-1.55,NT+.006,BZ+.07],[-1.56,NT-.03,BZ+.026],[-1.5,.3,BZ+.022],[-1.4,.012,BZ+.024],[-1.1,.012,BZ+.03],[-1.0,.25,BZ+.01],[-1.0,.27,BZ+.013]]);plug([-1.0,.275,BZ+.016]);
- cable([[-.98,.08,BZ+.7],[-1.0,.012,BZ+.55],[-.98,.012,BZ+.1],[-.99,.32,BZ+.01],[-.99,.325,BZ+.013]]);plug([-.99,.33,BZ+.016]);
- cable([[-.66,standTop+.01,BZ+.17],[-.66,standTop+.006,GZ+.008],[-.66,standTop-.04,GZ],[-.74,.15,GZ],[-.81,.012,GZ+.01],[-.95,.012,BZ+.04],[-1.01,.24,BZ+.012]]);
+ cable([[-1.55,NT+.01,BZ+.131],[-1.55,NT+.004,BZ+.11],[-1.55,NT+.004,BZ+.034],[-1.55,FL,BZ+.034],[-1.0,FL,BZ+.034],[-1.0,.13,BZ+.03],[-1.0,.22,BZ+.017],[-1.0,.262,BZ+.017]],0x141416,.0035,.02);plug([-1.0,.275,BZ+.017]);
+ {const j=hitZ(boomboxObj,[-1.13,.06,BZ+.47],[.435,0,.9]);add(box(.022,.02,.014),mat('plug',{}),[j.x,j.y,j.z],[0,.45,0],{cast:false});
+  cable([[j.x,j.y,j.z],[j.x-.02,j.y-.01,j.z-.04],[j.x-.02,FL+.001,j.z-.09],[-.972,FL+.001,BZ+.2],[-.972,FL+.001,BZ+.045],[-.972,.24,BZ+.045],[-.985,.325,BZ+.045],[-1.0,.325,BZ+.04],[-1.0,.325,BZ+.025]],0x141416,.0035,.02);plug([-1.0,.325,BZ+.017])}
  // laptop charger and desk lamp to the left-wall outlet
- cable([[-2.46,DT+.006,.74],[-2.56,DT+.004,.66],[-2.655,DT+.004,.5],[-2.66,DT+.004,.3],[-2.668,DT-.01,.238],[-2.68,.5,.2],[-2.688,.36,.155],[-RW+.02,.325,.15]],0x1a1a1e,.003);plug([-RW+.017,.325,.15],Math.PI/2);
- cable([[-2.6,DT+.005,1.42],[-2.672,DT+.004,1.25],[-2.676,DT+.004,.6],[-2.676,DT+.004,.3],[-2.68,DT-.012,.24],[-2.686,.45,.19],[-2.69,.31,.155],[-RW+.02,.275,.15]],0x1a1a1e,.003);plug([-RW+.017,.275,.15],Math.PI/2)}
-// dust drifting in the sunbeam
-const dust=(()=>{const n=320,p=new Float32Array(n*3);let s=99;const r=()=>((s=s*16807%2147483647)/2147483647);for(let i=0;i<n;i++){p[i*3]=.5+r()*1.8;p[i*3+1]=.15+r()*1.9;p[i*3+2]=BZ+.05+r()*1.7}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));const pts=new THREE.Points(g,new THREE.PointsMaterial({color:0xffd9a8,size:.006,transparent:true,opacity:.55,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(pts);return pts})();
+ cable([[-2.452,DT+.008,.74],[-2.5,DT+.004,.7],[-2.62,DT+.004,.6],[-2.66,DT+.004,.45],[-2.66,DT+.004,.243],[-2.668,DT-.03,.236],[-2.682,.42,.16],[-RW+.018,.34,.15]],0x1a1a1e,.003,.015);plug([-RW+.017,.325,.15],Math.PI/2);
+ cable([[-2.6,DT+.005,1.40],[-2.64,DT+.004,1.32],[-2.676,DT+.004,1.2],[-2.676,DT+.004,.243],[-2.68,DT-.03,.236],[-2.684,.42,.2],[-2.684,.24,.19],[-RW+.018,.22,.16],[-RW+.018,.262,.15]],0x1a1a1e,.003,.015);plug([-RW+.017,.275,.15],Math.PI/2)}
+// dust: thickest in the sunbeam (every speck there sits on a real ray from the sun through the window), thinner in the rest of the room
+const dust=(()=>{const n=950,nb=520,p=new Float32Array(n*3),c=new Float32Array(n*3);let s=99;const r=()=>((s=s*16807%2147483647)/2147483647);const S=[2.5,2.45,BZ-1.6];
+ for(let i=0;i<n;i++){let x,y,z,b;if(i<nb){const dx=1.32+r()*.91-S[0],dy=.97+r()*1.06-S[1],dz=1.6;let far=(FZ-S[2])/dz;if(dy<0)far=Math.min(far,-S[1]/dy);if(dx<0)far=Math.min(far,(-RW-S[0])/dx);const t=1.02+(far-1.02)*r();x=S[0]+dx*t;y=S[1]+dy*t;z=S[2]+dz*t;b=.75+.25*r()}
+  else{x=-RW+.05+r()*(RW*2-.1);y=.08+r()*2.45;z=BZ+.05+r()*(FZ-BZ-.1);b=.22+.2*r()}
+  p.set([x,y,z],i*3);c.set([b,b*(i<nb?.85:.88),b*(i<nb?.66:1)],i*3)}
+ const dot=ctex(32,32,(x,w,h)=>{const g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.35,'rgba(255,255,255,.7)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,w,h)});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('color',new THREE.BufferAttribute(c,3));
+ const m=new THREE.PointsMaterial({map:dot,vertexColors:true,size:.009,transparent:true,opacity:.7,depthWrite:false,blending:THREE.AdditiveBlending});
+ m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <logdepthbuf_vertex>','gl_PointSize=clamp(gl_PointSize,1.6,9.);\n#include <logdepthbuf_vertex>')};
+ const pts=new THREE.Points(g,m);pts.frustumCulled=false;const home=p.slice();
+ pts.userData.drift=t=>{for(let i=0;i<n;i++){const k=i*3,a=i*1.7;p[k]=home[k]+.035*Math.sin(t*.13+a);p[k+1]=home[k+1]+.05*Math.sin(t*.09+a*2.3);p[k+2]=home[k+2]+.035*Math.cos(t*.11+a*1.3)}g.attributes.position.needsUpdate=true};
+ scene.add(pts);return pts})();
+
 // the clickable things already in the room
 let lightsOn=true,fanSpeed=.012,music=null;
 function applyLights(){hemi.intensity=lightsOn?.6:.18;fill.intensity=lightsOn?2.4:.5;shade.material.emissiveIntensity=lightsOn?1.05:0}
-clickable(boomboxObj,'Boombox — play / stop',()=>toggleMusic());
+clickable(boomboxObj,'Boombox — next tape',()=>toggleMusic());
 clickable(fan,'Ceiling fan — change speed',()=>{fanSpeed=fanSpeed===.012?.05:fanSpeed===.05?0:.012;tone(300,0,.05,'square',.03)});
 {const LAVA=[[0xff3d9a,0xffb03a],[0x2ee6ff,0x7dff6a],[0x8a5cff,0xff5fd0],[0xffb03a,0xff3a2a],[0x5fae3a,0xf2c21b]];let li=0;
  clickable(plasma.g,'Plasma ball — touch it',()=>{plasmaSet(!plasma.on);tone(plasma.on?880:220,0,.08,'sawtooth',.04);if(plasma.on)tone(1320,.05,.05,'square',.025)});
@@ -982,23 +1014,33 @@ function keyChord(a,t,notes,dur,kind){notes.forEach((m,i)=>{const f=NOTE(m);
  else{const tt=t+i*.009,o=a.createOscillator(),o2=a.createOscillator(),g=envG(a,tt,.065,.004,dur+.35),g2=envG(a,tt,.022,.002,.22);o.frequency.value=f;o2.frequency.value=f*2;o.connect(g);o2.connect(g2);g.connect(mbus);g.connect(mdelay);g2.connect(mbus);o.start(tt);o2.start(tt);o.stop(tt+dur+.5);o2.stop(tt+.3)}})}
 function crackleSrc(a){const len=a.sampleRate*2,b=a.createBuffer(1,len,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()<.0009?(Math.random()*2-1)*.6:(Math.random()*2-1)*.012;
  const s=a.createBufferSource();s.buffer=b;s.loop=true;const f=a.createBiquadFilter();f.type='highpass';f.frequency.value=900;const g=a.createGain();g.gain.value=.5;s.connect(f).connect(g).connect(mbus);s.start();return s}
-function startBeat(i){const a=audio();if(!a)return false;musicBus(a);stopBeat();trackI=i;beatStarted=true;const T=TRACKS[i],L=T.kick.length,sd=60/T.bpm/4;let step=0,next=a.currentTime+.08;
- beat={crack:T.crackle?crackleSrc(a):null,timer:setInterval(()=>{if(a.state!=='running')return;if(next<a.currentTime)next=a.currentTime+.02;
-  while(next<a.currentTime+.15){const s=step%L,t=next+(step%2?T.swing*sd:0);
+// a tape plays for a bit over a minute, then the next one starts; after the last it goes back to the first
+const TAPE_SECS=75;
+function startBeat(i,from=0){const a=audio();if(!a)return false;musicBus(a);stopBeat();trackI=i;beatStarted=true;const T=TRACKS[i],L=T.kick.length,sd=60/T.bpm/4;let step=0,next=Math.max(from,a.currentTime+(from?.01:.08));const flip=Math.ceil(TAPE_SECS/(L*sd))*L;
+ // a hidden tab only gets a timer once a second, so book further ahead there
+ const tick=()=>{if(a.state!=='running')return;if(next<a.currentTime)next=a.currentTime+.02;
+  while(next<a.currentTime+(document.hidden?1.6:.15)){if(step>=flip){const n=(i+1)%TRACKS.length;startBeat(n,next);toast('Now playing: '+TRACKS[n].name);return}
+   const s=step%L,t=next+(step%2?T.swing*sd:0);
    if(T.kick[s]==='x'){DR.kick(a,t);setTimeout(()=>beatPulse=1,Math.max(0,(t-a.currentTime)*1000))}
    const sn=T.snare[s];if(sn==='x')DR.snare(a,t,1);else if(sn==='g')DR.snare(a,t,.28);
    const h=T.hat[s];if(h==='x')DR.hat(a,t,1);else if(h==='h')DR.hat(a,t,.45);else if(h==='o')DR.hat(a,t,.9,true);
    if(T.bass[s])bassNote(a,t,T.bass[s],T.len,T.kind);
    for(const [ks,notes,beats] of T.keys)if(ks===s)keyChord(a,t,notes,beats*sd*4,T.keyType);
-   next+=sd;step++}},25)};
+   next+=sd;step++}};
+ beat={crack:T.crackle?crackleSrc(a):null,at:performance.now(),tick,timer:setInterval(tick,25)};
  return true}
 function stopBeat(){if(beat){clearInterval(beat.timer);try{beat.crack?.stop()}catch(e){}beat=null}}
-// the boombox flips through the tapes: track 1, 2, 3, then off
+// click the boombox for the next tape, round and round. The Sound button is the off switch
+const TAPE_HINT=' (click the boombox for the next tape, Sound to stop)';
 function toggleMusic(){if(muted){toast('Sound is off: turn it on top right');return}
- if(beat&&trackI===TRACKS.length-1){stopBeat();toast('Boombox off');return}
- const i=beat?trackI+1:(beatStarted?trackI:0);if(startBeat(i))toast('Now playing: '+TRACKS[i].name+' (click the boombox for the next tape)')}
+ if(beat&&performance.now()-beat.at<700&&!beatClicked){beatClicked=true;return} // this same click just started the music
+ const i=beat?(trackI+1)%TRACKS.length:trackI;beatClicked=true;if(startBeat(i))toast('Now playing: '+TRACKS[i].name+TAPE_HINT)}
+let beatClicked=false;
+// if the browser paused the sound (phone call, tab in the background), pick it up again
+const wakeBeat=()=>{if(!beat||!ac)return;if(ac.state!=='running')ac.resume().catch(()=>{});beat.tick()};
+document.addEventListener('visibilitychange',wakeBeat);addEventListener('pointerdown',wakeBeat,true);addEventListener('focus',wakeBeat);
 // the beat starts with the first click or key press, since browsers only allow sound after one
-const firstTouch=()=>{removeEventListener('pointerdown',firstTouch,true);removeEventListener('keydown',firstTouch,true);if(!muted&&!beat&&!beatStarted&&startBeat(0))toast('Now playing: '+TRACKS[0].name+' (click the boombox for the next tape)')};
+const firstTouch=()=>{removeEventListener('pointerdown',firstTouch,true);removeEventListener('keydown',firstTouch,true);if(!muted&&!beat&&!beatStarted&&startBeat(0))toast('Now playing: '+TRACKS[0].name+TAPE_HINT)};
 addEventListener('pointerdown',firstTouch,true);addEventListener('keydown',firstTouch,true);
 // hover labels and a little toast for messages
 const tipEl=document.createElement('div');tipEl.id='tip';document.body.appendChild(tipEl);
@@ -1013,14 +1055,16 @@ function playFromRoom(id){resetView();insert(id)}
 
 /* ---------- lights ---------- */
 const hemi=new THREE.HemisphereLight(0x8e9cff,0x2a2016,.6);scene.add(hemi);
-const sun=new THREE.SpotLight(0xff8a48,540,6.3,.5,.5,2);sun.position.set(2.5,2.45,BZ-1.6);sun.target.position.set(.6,0,BZ+1.4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.02;sun.shadow.bias=-.0015;sun.shadow.camera.near=.5;sun.shadow.camera.far=8;scene.add(sun,sun.target);
+// the sun: its cone covers the whole window and reaches the far wall, so the blinds decide where the light falls
+const sun=new THREE.SpotLight(0xff8a48,380,12,.42,.08,2);sun.position.set(2.5,2.45,BZ-1.6);sun.target.position.set((W1+W2)/2,(WB+WT)/2,BZ);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.012;sun.shadow.bias=-.0004;sun.shadow.camera.near=.5;sun.shadow.camera.far=12;scene.add(sun,sun.target);
 const fill=new THREE.PointLight(0x7f8cff,2.4,0,2);fill.position.set(.3,2.3,1.4);scene.add(fill);
 // synthwave: LED strip along the ceiling, bias light behind the TV, neon sign
 const ledMat=new THREE.MeshBasicMaterial({color:0xb8269a});
 add(box(RW*2-.1,.015,.015),ledMat,[0,H-.06,BZ+.03],[0,0,0],{cast:false,receive:false});
 add(box(.015,.015,5.3),ledMat,[-RW+.03,H-.06,.75],[0,0,0],{cast:false,receive:false});
 add(box(.015,.015,5.3),ledMat,[RW-.03,H-.06,.75],[0,0,0],{cast:false,receive:false});
-for(const [x,z] of [[-1.6,BZ+.3],[.2,BZ+.3],[-RW+.3,.6],[RW-.3,.4]]){const l=new THREE.PointLight(0xff3fd0,1.1,3.2,2);l.position.set(x,H-.15,z);scene.add(l)}
+add(box(RW*2-.1,.015,.015),ledMat,[0,H-.06,FZ-.055],[0,0,0],{cast:false,receive:false});
+for(const [x,z] of [[-1.6,BZ+.3],[.2,BZ+.3],[-RW+.3,.6],[RW-.3,.4],[-1.5,FZ-.3],[1.5,FZ-.3]]){const l=new THREE.PointLight(0xff3fd0,1.1,3.2,2);l.position.set(x,H-.15,z);scene.add(l)}
 const bias=new THREE.PointLight(0x7a3cff,1.6,1.6,2);bias.position.set(TVC.x,TVC.y+.05,BZ+.06);scene.add(bias);
 add(box(.5,.012,.012),new THREE.MeshBasicMaterial({color:0x8a5cff}),[TVC.x,TVC.y+TVH*.35,BZ+.02],[0,0,0],{cast:false,receive:false});
 const neonTex=ctex(512,200,(x,w,h)=>{x.clearRect(0,0,w,h);x.textAlign='center';x.font='100px "Permanent Marker"';fit(x,'beef den',w-40);x.lineWidth=10;x.strokeStyle='rgba(0,234,255,.35)';x.strokeText('beef den',w/2,132);x.fillStyle='#bff9ff';x.fillText('beef den',w/2,132)});
@@ -1031,6 +1075,21 @@ const neonTex=ctex(512,200,(x,w,h)=>{x.clearRect(0,0,w,h);x.textAlign='center';x
 add(box(.62,.26,.02),std({color:0x0d0d14,roughness:.4,metalness:.3}),[.82,1.55,BZ+.012],[0,0,0],{cast:false});
 add(new THREE.PlaneGeometry(.6,.234),new THREE.MeshBasicMaterial({map:neonTex,transparent:true,color:0x9ff6ff}),[.82,1.55,BZ+.024],[0,0,-.04],{cast:false,receive:false});
 const neonLight=new THREE.PointLight(0x2ee6ff,1.2,2.2,2);neonLight.position.set(.82,1.55,BZ+.25);scene.add(neonLight);
+
+// contact shadows: photograph the room once from under the floor, blur it, and lay it on the carpet and the rug,
+// so everything standing on the floor is dark where it touches, whichever light is on
+{const L=FZ-BZ,W=1024,Hh=Math.round(W*L/(RW*2)),REACH=.2,crt2=new THREE.WebGLRenderTarget(W,Hh),cam=new THREE.OrthographicCamera(-RW,RW,L/2,-L/2,0,REACH);
+ cam.position.set(0,.0005,(BZ+FZ)/2);cam.up.set(0,0,1);cam.lookAt(0,1,(BZ+FZ)/2);cam.updateMatrixWorld(true);
+ const off=[];scene.updateMatrixWorld(true);scene.traverse(o=>{if(!o.visible)return;const hide=o.isPoints||o.isSprite||(o.isMesh&&!o.isInstancedMesh&&(()=>{const b=new THREE.Box3().setFromObject(o);return b.max.y<.0125||b.min.y>REACH||[].concat(o.material)[0].blending===THREE.AdditiveBlending})());if(hide){off.push(o);o.visible=false}});
+ const dm=new THREE.ShaderMaterial({side:THREE.DoubleSide,vertexShader:'varying float h;void main(){vec4 w=modelMatrix*vec4(position,1.);h=w.y;gl_Position=projectionMatrix*viewMatrix*w;}',fragmentShader:'varying float h;void main(){float k=clamp(1.-h/'+REACH.toFixed(2)+',0.,1.);gl_FragColor=vec4(k*k*k,0.,0.,1.);}'});
+ const cc=new THREE.Color(),ca=renderer.getClearAlpha(),bg=scene.background,au=renderer.shadowMap.autoUpdate;renderer.getClearColor(cc);scene.background=null;scene.overrideMaterial=dm;renderer.shadowMap.autoUpdate=false;renderer.setClearColor(0,1);renderer.setRenderTarget(crt2);renderer.clear();renderer.render(scene,cam);
+ const px=new Uint8Array(W*Hh*4);renderer.readRenderTargetPixels(crt2,0,0,W,Hh,px);renderer.setRenderTarget(null);renderer.setClearColor(cc,ca);scene.background=bg;scene.overrideMaterial=null;renderer.shadowMap.autoUpdate=au;off.forEach(o=>o.visible=true);crt2.dispose();dm.dispose();
+ const blur=(src,R)=>{let a=src;for(let k=0;k<2;k++)for(const [N,M,sn,sm] of [[W,Hh,1,W],[Hh,W,W,1]]){const o=new Float32Array(a.length);for(let m=0;m<M;m++){let t=0;const g=i=>a[m*sm+Math.min(N-1,Math.max(0,i))*sn];for(let i=-R;i<=R;i++)t+=g(i);for(let i=0;i<N;i++){o[m*sm+i*sn]=t/(2*R+1);t+=g(i+R+1)-g(i-R)}}a=o}return a};
+ const base=new Float32Array(W*Hh);for(let i=0;i<base.length;i++)base[i]=px[i*4]/255;const tight=blur(base,2),wide=blur(base,9),out=new Uint8Array(W*Hh*4);for(let i=0;i<base.length;i++)out[i*4+3]=255*Math.min(.82,tight[i]*.45+wide[i]*.5);
+ const tex=new THREE.DataTexture(out,W,Hh);tex.minFilter=tex.magFilter=THREE.LinearFilter;tex.needsUpdate=true;
+ const cm=new THREE.MeshBasicMaterial({map:tex,color:0x000000,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1}),m4=new THREE.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse),v=new THREE.Vector3();
+ for(const [w,d,x,y,z] of [[RW*2,L,0,.0012,(BZ+FZ)/2],[1.7,1.15,.05,.0108,-.55]]){const g=new THREE.PlaneGeometry(w,d);g.rotateX(-Math.PI/2);g.translate(x,y,z);const P=g.attributes.position,U=g.attributes.uv;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m4);U.setXY(i,v.x*.5+.5,v.y*.5+.5)}
+  const m=add(g,cm,[0,0,0],[0,0,0],{cast:false,receive:false});m.userData.noCollide=true;m.renderOrder=-1}}
 
 /* ---------- post ---------- */
 const rt=new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4});
@@ -1185,8 +1244,8 @@ function openTrailer(u){const yt=(String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\
  if(yt){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.title='Trailer';box.appendChild(f)}
  else{const v=document.createElement('video');v.src=u;v.controls=true;v.autoplay=true;v.playsInline=true;box.appendChild(v)}
  $('#trailer').hidden=false}
-function closeTrailer(){$('#trailer').hidden=true;$('#trailer .box').innerHTML=''}
-$('#trailerBtn').onclick=()=>{if(loaded&&loaded.trailer){stopBeat();openTrailer(loaded.trailer)}};$('#trailer .x').onclick=closeTrailer;$('#trailer').addEventListener('click',e=>{if(e.target.id==='trailer')closeTrailer()});
+let trailBeat=false;function closeTrailer(){$('#trailer').hidden=true;$('#trailer .box').innerHTML='';if(trailBeat&&!muted&&!beat)startBeat(trackI);trailBeat=false}
+$('#trailerBtn').onclick=()=>{if(loaded&&loaded.trailer){trailBeat=!!beat;stopBeat();openTrailer(loaded.trailer)}};$('#trailer .x').onclick=closeTrailer;$('#trailer').addEventListener('click',e=>{if(e.target.id==='trailer')closeTrailer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#trailer').hidden){closeTrailer();e.stopImmediatePropagation()}},true);
 let bookAt=0;const bookEl=$('#book');function openBook(i){bookAt=(i+BOOKS.length)%BOOKS.length;const [t,a,b]=BOOKS[bookAt];$('#bkT').textContent=t;$('#bkA').textContent='by '+a;$('#bkB').textContent=b;$('#bkN').textContent=(bookAt+1)+' of '+BOOKS.length;bookEl.style.setProperty('--h',(bookAt*47)%360);bookEl.hidden=false}
 $('#bkPrev').onclick=()=>openBook(bookAt-1);$('#bkNext').onclick=()=>openBook(bookAt+1);$('#bkClose').onclick=()=>{bookEl.hidden=true};bookEl.addEventListener('click',e=>{if(e.target===bookEl)bookEl.hidden=true});
@@ -1232,7 +1291,7 @@ const loop=now=>{
  for(const tw of tweens){const p=Math.min(1,(now-tw.t0)/tw.ms);tw.fn(ease(p));if(p>=1){tweens.delete(tw);tw.res()}}
  if(tvState!=='off'||first)drawTV(now);
  if(tvState!=='off')tvLight.intensity=(tvState==='static'?1.6:2.1)+Math.sin(now*.03)*.12;
- controls.update();followRig();if(!reduce)fan.rotation.y+=fanSpeed;drawArcade(now);if(!reduce&&beatPulse>.005){boomboxObj.scale.setScalar(.7*(1+.03*beatPulse));beatPulse*=.85}vfdMesh.visible=Math.floor(now/700)%2===0;if(!reduce){dust.position.y=Math.sin(now*.00013)*.04;dust.rotation.y=Math.sin(now*.00005)*.03}if(secHand){const s=Math.floor(performance.now()/1000);if(s!==secLast){if(secLast>=0){const d=-TAU/60;secHand.position.applyAxisAngle(ZA,d);secHand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ZA,d))}secLast=s}}
+ controls.update();followRig();if(!reduce)fan.rotation.y+=fanSpeed;drawArcade(now);if(!reduce&&beatPulse>.005){boomboxObj.scale.setScalar(.7*(1+.03*beatPulse));beatPulse*=.85}vfdMesh.visible=Math.floor(now/700)%2===0;if(!reduce)dust.userData.drift(now*.001);if(secHand){const s=Math.floor(performance.now()/1000);if(s!==secLast){if(secLast>=0){const d=-TAU/60;secHand.position.applyAxisAngle(ZA,d);secHand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ZA,d))}secLast=s}}
  if(!reduce){const t=now*.001;lava.blobs.forEach((b,i)=>{b.position.y=.1+.07*(.5+.5*Math.sin(t*.35+i*2.1));b.position.x=.006*Math.sin(t*.5+i)});lavaLight.intensity=.45+.08*Math.sin(t*.7);plasmaFrame(t)}
  lamp.intensity=lightsOn?7+(reduce?0:Math.sin(now*.013)*.04):0;
  composer.render();
