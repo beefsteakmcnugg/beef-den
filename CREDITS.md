@@ -19,6 +19,11 @@ Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duc
 - Hand and object recognition uses Google's [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe), Apache License 2.0, loaded from jsDelivr. The DeepLab v3 and MagicTouch models are covered by `spillway/vision/NOTICE.md`.
 - Wall-marker detection uses [js-aruco2](https://github.com/damianofalcioni/js-aruco2), MIT License.
 
+## Molt (arcade cabinet)
+
+- The worm in the game, on the disc, the poster and the cabinet is "Space Worm" by Benji Smith, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), changed for this game.
+- Icons are from [game-icons.net](https://game-icons.net), CC BY 3.0. Everything else, with authors and licenses, is listed in `molt/CREDITS.md`.
+
 ## Brinneoke and Afterglow (web versions)
 
 - Lyrics come from [LRCLIB](https://lrclib.net), a free, open lyrics database. Album art comes from the iTunes Search API. YouTube videos play through YouTube's own embedded player.

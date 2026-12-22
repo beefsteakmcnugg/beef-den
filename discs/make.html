@@ -82,12 +82,19 @@ const ART={
   x.strokeStyle='#0d0403';[[-1,300,1],[-1,420,1.5],[1,330,1.15]].forEach(([s,u,k])=>{const y=150+u*.25;x.lineWidth=11*k;x.beginPath();x.moveTo(s*u,y+70);x.lineTo(s*(u+12),y-250*k*.8);x.moveTo(s*u-56*k,y-205*k*.8);x.lineTo(s*u+66*k,y-225*k*.8);x.stroke()});
   x.globalCompositeOperation='screen';for(let i=0;i<150;i++){x.fillStyle=['#ff6a1e','#ffce4a','#ff3a12'][i%3];x.globalAlpha=rr(.4,1);circ(x,rr(1.5,6.5),rr(-480,480),rr(-470,470));x.fill()}x.restore();x.globalAlpha=1;x.globalCompositeOperation='source-over';
   title(x,'CINDER',-342,150,'Black Ops One','#fff0c9',{w:500,in:'#e23a0c'});title(x,'APOCALYPSE',-238,92,'Black Ops One','#ffc53a',{w:600,lw:20})},
+ // the worm is a render of the game's own model: the disc's hole sits in its throat
+ molt(x){x.fillStyle=rad(x,60,500,[[0,'#ff5a1e'],[.45,'#8a160c'],[1,'#1c0407']]);circ(x,R);x.fill();
+  for(let i=0;i<26;i++){const a=i/26*TAU+rr(-.05,.05),w=rr(.03,.07),q=rr(330,410);x.fillStyle=i%2?'#160508':'#2a0a0c';x.beginPath();x.moveTo(...pol(q,a));x.lineTo(...pol(540,a-w*1.9));x.lineTo(...pol(540,a+w*1.9));x.fill()}
+  x.save();x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=60;const z=1010;x.drawImage(IMG.face,-z*.5,-z*.665,z,z);x.restore();
+  x.globalCompositeOperation='screen';for(let i=0;i<90;i++){x.fillStyle=['#ff7a2a','#a6e04f','#ffd23f'][i%3];x.globalAlpha=rr(.3,.9);const [a,b]=pol(rr(380,490),rr(0,TAU));circ(x,rr(1.5,5),a,b);x.fill()}x.globalAlpha=1;x.globalCompositeOperation='source-over';
+  title(x,'MOLT',356,214,'Eater','#b6f05a',{w:560,stroke:'#120406',lw:40,in:'#3d7a14'})},
  'floor-shift'(x){x.fillStyle='#04191d';circ(x,R);x.fill();const S=20,rs=[];for(let r=128;r<520;r*=1.215)rs.push(r);
   const tile=(i,k,up,c)=>{const a0=(k+i*.5)/S*TAU,a1=a0+TAU/S,r0=rs[i]+3,r1=(rs[i+1]||620)-3,g=.012*(300/r0);x.save();if(up){const [u,v]=pol(1,(a0+a1)/2);x.translate(u*-12,v*-12-16);x.shadowColor='rgba(0,0,0,.75)';x.shadowBlur=24;x.shadowOffsetY=20}x.fillStyle=c;x.beginPath();x.arc(0,0,r1,a0+g,a1-g);x.arc(0,0,r0,a1-g,a0+g,true);x.closePath();x.fill();x.shadowColor='transparent';x.strokeStyle='rgba(255,255,255,.28)';x.lineWidth=3;x.stroke();x.restore()};
   const ups=[];for(let i=0;i<rs.length;i++)for(let k=0;k<S;k++){const q=rnd(),c=(i+k)%2?`hsl(${172+i*3} 78% ${56-i*3}%)`:`hsl(192 60% ${15+i*1.5}%)`;if(i>0&&q<.07){const a0=(k+i*.5)/S*TAU,a1=a0+TAU/S;x.save();x.shadowColor='#ff3f8f';x.shadowBlur=30;x.fillStyle='#ff3f8f';x.beginPath();x.arc(0,0,(rs[i+1]||620)-8,a0+.03,a1-.03);x.arc(0,0,rs[i]+8,a1-.03,a0+.03,true);x.fill();x.restore()}else if(i>1&&q>.9)ups.push([i,k,q>.95?'#ffd23f':'#f4fffd']);else tile(i,k,0,c)}
   ups.forEach(u=>tile(u[0],u[1],1,u[2]));x.fillStyle=rad(x,110,330,[[0,'rgba(0,10,14,.8)'],[1,'rgba(0,10,14,0)']]);circ(x,330);x.fill();
   title(x,'FLOOR',-300,160,'Audiowide','#fff',{w:560,in:'#0fb5a6',lw:34});title(x,'SHIFT',292,160,'Audiowide','#ffd23f',{w:560,in:'#0fb5a6',lw:34})}};
-const TAG={spillway:'PROJECTION STUDIO',brinneoke:'KARAOKE',afterglow:'MUSIC VISUALS','model-finder':'3D PRINTS FROM YOUR SPOOLS','tune-goblin':'AUTO-TUNE STUDIO','slice-ride':'PIZZA AND DRIFTING',cinder:'SURVIVAL ROAD TRIP','floor-shift':'GAME'};
+const IMG={};const pic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const TAG={molt:'WORM ROGUELITE',spillway:'PROJECTION STUDIO',brinneoke:'KARAOKE',afterglow:'MUSIC VISUALS','model-finder':'3D PRINTS FROM YOUR SPOOLS','tune-goblin':'AUTO-TUNE STUDIO','slice-ride':'PIZZA AND DRIFTING',cinder:'SURVIVAL ROAD TRIP','floor-shift':'GAME'};
 function disc(id){const c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');x.translate(N/2,N/2);x.scale(N/1000,N/1000);seed=7;
  x.save();circ(x,490);x.clip();x.save();ART[id](x);x.restore();x.restore();
  // printed ink: a touch of shading and speckle
@@ -98,6 +105,6 @@ function disc(id){const c=document.createElement('canvas');c.width=c.height=N;co
  x.lineWidth=4;x.strokeStyle='rgba(255,255,255,.85)';circ(x,104);x.stroke();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2.5;circ(x,99);x.stroke();x.strokeStyle='rgba(255,255,255,.55)';x.lineWidth=3;circ(x,82);x.stroke();x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=3;circ(x,64);x.stroke();
  x.strokeStyle='rgba(225,235,245,.85)';x.lineWidth=9;circ(x,493);x.stroke();x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=2;circ(x,488);x.stroke();
  x.globalCompositeOperation='destination-out';circ(x,62);x.fill();return c}
-async function make(id,size=640){await Promise.all(['Bungee','Righteous','Creepster','Black Ops One','Audiowide'].map(f=>document.fonts.load('80px "'+f+'"')));const a=disc(id),b=document.createElement('canvas');b.width=b.height=size;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(a,0,0,size,size);return b}
+async function make(id,size=640){IMG.face=IMG.face||await pic('../arcade/molt-face.webp');const ef=new FontFace('Eater','url(../molt/assets/fonts/eater.woff2)');document.fonts.add(await ef.load());await Promise.all(['Bungee','Righteous','Creepster','Black Ops One','Audiowide'].map(f=>document.fonts.load('80px "'+f+'"')));const a=disc(id),b=document.createElement('canvas');b.width=b.height=size;const y=b.getContext('2d');y.imageSmoothingQuality='high';y.drawImage(a,0,0,size,size);return b}
 (async()=>{for(const id in ART){const c=await make(id);c.style.cssText='width:300px;margin:10px';c.title=id;document.body.append(c)}document.body.dataset.done=1})();
 </script></body></html>

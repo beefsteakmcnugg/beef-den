@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Molt</title>
+<meta name="description" content="Eat, grow, shed your skin, and hide behind it. A worm game from Beefsteak Studios.">
+<link rel="icon" href="assets/icons/leech.svg">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/addons/"}}</script>
+</head>
+<body data-state="load">
+<canvas id="gl" aria-label="Molt: a worm in a dark cave, seen from above"></canvas>
+<div id="vig"></div><div id="hurt"></div>
+<div id="hud">
+ <div class="tl"><div id="score">0</div><div id="combo"></div></div>
+ <div class="tc"><div id="wname">Wave 1</div><div id="wbar"><i></i></div><div id="bossbar"><span>The Broodmother</span><b><i></i></b></div></div>
+ <div class="tr"><div id="hearts" aria-label="Hearts"></div><div id="eggs" aria-label="Eggs left"></div></div>
+ <div id="fx"></div>
+ <div id="tip"></div>
+ <button id="shed" type="button"><span class="k">Space</span><b>Shed</b><i></i></button>
+ <button id="pbtn" type="button" aria-label="Pause">II</button>
+</div>
+<div id="floats"></div>
+<div id="stick"><i></i></div>
+<div id="banner"></div>
+
+<section id="load" class="scr"><div class="logo">Molt</div><div class="bar"><i></i></div></section>
+
+<section id="title" class="scr">
+ <div class="logo">Molt</div>
+ <p class="tag">Eat. Grow. Shed your skin. Hide behind it.</p>
+ <div class="row"><button class="go" id="play" type="button">Play</button><button class="go alt" id="gdbtn" type="button">How it works</button></div>
+ <div class="skins"><span id="skname"></span><div id="skins"></div></div>
+ <div class="how">
+  <div><b>Steer</b>WASD, arrows, mouse, gamepad or thumb</div>
+  <div><b>Shed</b>Space or A. Your old skin becomes a wall that shoots</div>
+  <div><b>Attack</b>Ram enemies with your head. Long worms hit harder</div>
+  <div><b>Protect</b>Keep the eggs alive for 10 waves</div>
+ </div>
+ <p class="best" id="best"></p>
+ <div class="row"><button class="txt" id="crbtn" type="button">Credits</button><button class="txt den" type="button" hidden>Back to the den</button></div>
+</section>
+
+<section id="pick" class="scr"><h2>Pick a mutation</h2><p id="psub"></p><div id="cards"></div></section>
+
+<section id="pause" class="scr"><h2>Paused</h2>
+ <label>Music <input type="range" id="vm" min="0" max="100"></label><label>Sound <input type="range" id="vs" min="0" max="100"></label>
+ <label class="ck"><input type="checkbox" id="sh"> Screen shake</label>
+ <button class="go" id="resume" type="button">Keep going</button><button class="txt" id="gdbtn2" type="button">How it works</button><button class="txt" id="quit" type="button">Quit to title</button><button class="txt den" type="button" hidden>Back to the den</button></section>
+
+<section id="end" class="scr"><h2 id="etitle"></h2><p id="ewhy"></p><div id="escore"></div><div id="estats"></div><div id="ebuild"></div>
+ <button class="go" id="again" type="button">Play again</button><button class="go alt" id="endless" type="button">Keep going</button><button class="txt" id="home" type="button">Title screen</button><button class="txt den" type="button" hidden>Back to the den</button></section>
+
+<section id="guide" class="scr"><h2>How it works</h2>
+ <div class="steps"><figure><img src="assets/guide/eat.webp" alt="The worm about to eat a crystal"><figcaption><b>1. Eat crystals</b>Each one adds a segment that shoots.</figcaption></figure><figure><img src="assets/guide/shed.webp" alt="The worm leaving a dropped skin behind"><figcaption><b>2. Shed</b>Press Space, A or the Shed button. You drop everything but the front few segments.</figcaption></figure><figure><img src="assets/guide/wall.webp" alt="A dropped skin blocking bugs next to the nest"><figcaption><b>3. Hide behind it</b>Old skin blocks enemies and shoots twice as fast. Don’t crash into it.</figcaption></figure></div>
+ <h3>Crystals</h3><div class="grid two"><div class="it"><img src="assets/guide/fire.webp" alt=""><div><b style="color:#ff8a52">Fire</b>Burns a small area</div></div><div class="it"><img src="assets/guide/frost.webp" alt=""><div><b style="color:#7ad6ff">Frost</b>Slows enemies</div></div><div class="it"><img src="assets/guide/thorn.webp" alt=""><div><b style="color:#ffd95e">Thorn</b>Shoots fast and far</div></div><div class="it"><img src="assets/guide/storm.webp" alt=""><div><b style="color:#c78bff">Storm</b>Jumps between enemies. Needs the Storm Gland upgrade</div></div></div>
+ <p class="note">Same crystals side by side hit harder, up to double.</p>
+ <h3>Skulls</h3><div class="grid"><div class="it"><img src="assets/guide/frenzy.webp" alt=""><div><b style="color:#ff6a5e">Frenzy</b>Eat anything, and nothing can hurt you</div></div><div class="it"><img src="assets/guide/ghost.webp" alt=""><div><b style="color:#b7d2ff">Ghost</b>Slide through skin. Enemies still hurt</div></div><div class="it"><img src="assets/guide/chill.webp" alt=""><div><b style="color:#7ce8ff">Cold Snap</b>Freezes every enemy</div></div><div class="it"><img src="assets/guide/feast.webp" alt=""><div><b style="color:#ffb95e">Feast</b>6 new segments</div></div><div class="it"><img src="assets/guide/meat.webp" alt=""><div><b style="color:#ff8ba4">Meat</b>Heals 1 heart</div></div></div>
+ <h3>Enemies</h3><p class="note">You attack by ramming things with your head.</p><div class="grid"><div class="it key"><i style="background:#7be04a"></i><div><b style="color:var(--gut)">Green glow</b>Free. Ram it and eat it</div></div><div class="it key"><i style="background:#ff9a2e"></i><div><b style="color:#ffb35c">Orange glow</b>Hits hard, costs 1 piece of tail</div></div><div class="it key"><i style="background:#f02a2a"></i><div><b style="color:#ff7a6a">Red glow</b>Costs a heart. You’re too short, or it’s a boss</div></div></div><p class="note">The longer you are, the harder you hit. Crystals wear enemies down until they glow green. Pink ones are extra tough.</p>
+ <div class="grid"><div class="it"><img src="assets/guide/spider.webp" alt=""><div><b>Spider</b>Always safe to eat</div></div><div class="it"><img src="assets/guide/thief.webp" alt=""><div><b>Egg thief</b>Steals an egg and runs. Eat it to get the egg back</div></div><div class="it"><img src="assets/guide/bug.webp" alt=""><div><b>Scorpion bug</b>Bites pieces off your tail</div></div><div class="it"><img src="assets/guide/slime.webp" alt=""><div><b>Slime</b>Slow and tough. Splits into 3</div></div><div class="it"><img src="assets/guide/boss.webp" alt=""><div><b>The Broodmother</b>Wave 5. Calls spiders</div></div><div class="it"><img src="assets/guide/rival.webp" alt=""><div><b>The Old One</b>Wave 10. Only its tail is soft</div></div></div>
+ <h3>Why did I come apart?</h3><p class="note">You shed, rammed something tough, or something big bit off your tail. Old skin also crumbles after about a minute.</p>
+ <button class="go" id="gdback" type="button">Back</button></section>
+
+<section id="credits" class="scr"><h2>Credits</h2><div id="crtext">
+ <p><b>Molt</b> is a Beefsteak Studios game.</p>
+ <p><b>Worm:</b> “Space Worm” by Benji Smith, CC BY 3.0, changed for this game.</p>
+ <p><b>Creatures:</b> spider by br-n518, bug by CDmir, slime and Broodmother by Lucian Pavel, public domain.</p>
+ <p><b>Cave:</b> rocks and ground from Poly Haven, crystals by iPoly3D, bones by Quaternius, public domain.</p>
+ <p><b>Icons:</b> Lorc, Delapouite, Skoll, sbed and Carl Olsen at game-icons.net, CC BY 3.0.</p>
+ <p><b>Music:</b> congusbongus, iamoneabe and nene. <b>Sound:</b> rubberduck and other OpenGameArt artists. Public domain.</p>
+ <p><b>Fonts:</b> Eater and Barlow Condensed, SIL Open Font License. <b>Made with</b> three.js.</p></div>
+ <button class="go" id="crback" type="button">Back</button></section>
+<script type="module" src="main.js"></script>
+</body>
+</html>

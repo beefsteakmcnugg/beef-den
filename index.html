@@ -43,6 +43,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd23f;outline-offset:3p
 #start,#eject{min-height:44px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #4a4656;background:#2d2b36;color:var(--ink);font:600 14px Rubik,sans-serif;padding:0 14px;cursor:pointer;text-decoration:none}
 #start{background:#ffd23f;color:#1a1408;border-color:#ffd23f}
 #start[hidden],#trailerBtn[hidden]{display:none}
+#arcade{position:fixed;inset:0;z-index:60;background:#000}#arcade[hidden]{display:none}#arcade iframe{position:absolute;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .35s}#arcade.on iframe{opacity:1}#arcade .x{position:absolute;top:12px;right:12px;z-index:1;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid #4a4656;background:#2d2b36;color:#f3ead9;font:600 14px Rubik,sans-serif;cursor:pointer}#arcade.on .x{display:none}
 #trailerBtn{min-height:44px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #4a4656;background:#2d2b36;color:var(--ink);font:600 14px Rubik,sans-serif;padding:0 14px;cursor:pointer}
 #trailer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}#trailer[hidden]{display:none}
 #trailer .box{width:min(960px,100%);aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}#trailer iframe,#trailer video{width:100%;height:100%;border:0;display:block}
@@ -114,7 +115,7 @@ footer a{color:#b9b2a6}
 <section id="wallet" aria-label="CD wallet">
  <div id="bar"><b>Disc wallet</b><button id="filesBtn" type="button" aria-label="Open the file drawer">&#128193; <span>File drawer</span></button><a id="start" target="_blank" rel="noopener" hidden>&#9654; Press start</a><button id="trailerBtn" type="button" hidden>&#9654; Trailer</button><button id="eject" type="button" disabled>Eject</button></div>
  <div id="discs"></div>
- <footer>Drag to look around, pinch or scroll to zoom. Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and more are clickable. TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0).</footer>
+ <footer>Drag to look around, pinch or scroll to zoom. Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and more are clickable. TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0). Molt’s worm: “Space Worm” by Benji Smith, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>, changed.</footer>
 </section>
 
 <script type="module">
@@ -136,6 +137,8 @@ const DISCS=[
  {id:'model-finder',t:'Model Finder',tag:'3D prints from your spools',c:'#ff8a3d',url:'./model-finder/'},
  // Windows app (source in C:\dev\vocal-app), free download under the AGPL: its page has the exe and the source
  {id:'tune-goblin',t:'Tune Goblin',tag:'Auto-tune studio',c:'#6a3cff',url:'./tune-goblin/',dl:true},
+ // plays on the arcade cabinet: its disc sends you over there
+ {id:'molt',t:'Molt',tag:'Worm roguelite',c:'#8fd63a',url:'./molt/',arcade:true},
  // games: paste the Steam store link into steam and a YouTube (or .mp4) link into trailer when they're ready to be public
  {id:'slice-ride',t:'Slice Ride',tag:'Pizza and drifting',c:'#d8382b',url:'',steam:'',trailer:''},
  {id:'cinder',t:'Cinder Apocalypse',tag:'Survival road trip',c:'#c8662a',url:'',steam:'',trailer:''},
@@ -787,7 +790,7 @@ function posterTex(d){return ctex(384,544,(x,w,h)=>{const g=x.createLinearGradie
  const live=!!(d.url||d.trailer);x.fillStyle=live?'#ffd23f':'rgba(255,255,255,.16)';x.fillRect(0,h-62,w,62);x.fillStyle=live?'#14121a':'#fff';x.font='24px Bungee';const ft=live?(d.dl?'FREE DOWNLOAD':'CLICK TO PLAY'):'COMING SOON';fit(x,ft,w-40);x.fillText(ft,w/2,h-21);
  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.strokeRect(14,14,w-28,h-90);grain(x,w,h,10)})}
 const posterGroup=new THREE.Group();scene.add(posterGroup);
-DISCS.filter(d=>d.id!=='floor-shift'&&d.id!=='model-finder').forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
+DISCS.filter(d=>d.id!=='floor-shift'&&d.id!=='model-finder'&&!d.arcade).forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
  add(box(.4,.56,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:g});
  add(new THREE.PlaneGeometry(.37,.524),std({map:posterTex(d),roughness:.35}),[0,0,.0105],[0,0,0],{parent:g,cast:false});
  clickable(g,`${d.t} — ${d.url||d.trailer?'click to play':'coming soon'}`,()=>playFromRoom(d.id))});
@@ -826,17 +829,22 @@ const phoneScreen=ctex(64,80,(x,w,h)=>{x.fillStyle='#9fd0ff';x.fillRect(0,0,w,h)
  clickable(ph,'Flip phone — 1 new message',()=>{toast(TEXTS[ti++%TEXTS.length]);tone(1318,0,.08,'square',.04);tone(1568,.1,.1,'square',.04)});
  // phone charger to the outlet under the dresser
  cable([[DXc+.12,T+.004,dz-.01],[DXc+.06,T+.003,dz+.12],[DXc-.2,T+.003,dz+.18],[DXc-.46,T+.003,dz+.19],[DXc-.515,T-.01,dz+.19],[DXc-.52,T-.12,FZ-.05],[-.8,.45,FZ-.03],[-.85,.36,FZ-.016],[-.85,.315,FZ-.012]],0xf0f0f0,.0022);plug([-.85,.3,FZ-.018])}
-// arcade cabinet against the right wall by the foot of the bed: its screen cycles through the den's programs
-const arcadeCan=document.createElement('canvas');arcadeCan.width=320;arcadeCan.height=256;const arcadeX=arcadeCan.getContext('2d');const arcadeTex=new THREE.CanvasTexture(arcadeCan);arcadeTex.colorSpace=THREE.SRGBColorSpace;
-let arcadeFeat=DISCS[0],arcadeLast=0;
-function drawArcade(now){if(now-arcadeLast<80)return;arcadeLast=now;const x=arcadeX,w=320,h=256,i=Math.floor(now/3800)%DISCS.length,d=DISCS[i];arcadeFeat=d;
- x.fillStyle='#05040a';x.fillRect(0,0,w,h);for(let k=0;k<46;k++){const sp=1+k%3,sx=(k*73)%w,sy=(k*151+now*.03*sp)%h;x.fillStyle=k%5?'rgba(255,255,255,.55)':d.c;x.fillRect(sx,sy,sp,sp)}
- x.strokeStyle=d.c;x.globalAlpha=.5;for(let k=0;k<8;k++){const y=150+k*k*1.6+((now*.04)%12);x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke()}for(let k=-6;k<=6;k++){x.beginPath();x.moveTo(w/2+k*10,150);x.lineTo(w/2+k*70,h);x.stroke()}x.globalAlpha=1;
- x.textAlign='center';x.font='14px "Press Start 2P", VT323, monospace';x.fillStyle='#ffd23f';x.fillText('HI-SCORE  BEEF  999999',w/2,22);
- x.font='40px Bungee';fit(x,d.t.toUpperCase(),w-30);x.shadowColor=d.c;x.shadowBlur=16;x.fillStyle='#fff';x.fillText(d.t.toUpperCase(),w/2,92);x.shadowBlur=0;
- x.font='22px VT323';fit(x,d.tag,w-40);x.fillStyle=d.c;x.fillText(d.tag.toUpperCase(),w/2,122);
- if(Math.floor(now/450)%2){x.font='24px VT323';x.fillStyle='#fff';x.fillText(d.url||d.trailer?'▶ CLICK TO PLAY':'COMING SOON',w/2,236)}
- x.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<h;y+=3)x.fillRect(0,y,w,1);arcadeTex.needsUpdate=true;arcadeLight.color.set(d.c)}
+// arcade cabinet against the right wall by the foot of the bed. It runs Molt: real gameplay (arcade/molt-attract.webp, 24 frames) and a title card with your best score
+const arcadeCan=document.createElement('canvas');arcadeCan.width=480;arcadeCan.height=384;const arcadeX=arcadeCan.getContext('2d');const arcadeTex=new THREE.CanvasTexture(arcadeCan);arcadeTex.colorSpace=THREE.SRGBColorSpace;
+const MOLT=DISCS.find(d=>d.arcade),apic={};let arcadeLast=0,arcadeBest=0;
+const arcadeArt=(k,done)=>{const i=new Image();i.onload=()=>{apic[k]=i;done&&done(i)};i.src='./arcade/'+k+'.webp'};
+const readBest=()=>{try{arcadeBest=JSON.parse(localStorage.getItem('molt.stats'))?.best||0}catch(e){}};readBest();
+function drawArcade(now){if(now-arcadeLast<(reduce?900:80))return;arcadeLast=now;const x=arcadeX,w=480,h=384,cyc=now%12000,A=apic['molt-attract'],on=Math.floor(now/500)%2;
+ const foot=A&&(reduce?cyc%6000<3000:cyc<7500); // with animations off it flips between stills
+ if(foot){const f=reduce?(cyc<6000?4:16):Math.floor(cyc/125)%24;x.drawImage(A,(f%4)*480,Math.floor(f/4)*384,480,384,0,0,w,h);arcadeLight.color.set(0xff8a4a)}
+ else{const g=x.createRadialGradient(w/2,250,10,w/2,230,330);g.addColorStop(0,'#c23a14');g.addColorStop(.5,'#4a0b10');g.addColorStop(1,'#0b0308');x.fillStyle=g;x.fillRect(0,0,w,h);
+  for(let k=0;k<40;k++){x.fillStyle=k%3?'rgba(255,150,60,.6)':'rgba(166,224,79,.7)';const sp=1+k%3;x.fillRect((k*97)%w,h-(k*61+now*.02*sp)%h,sp+1,sp+1)}
+  if(apic['molt-side'])x.drawImage(apic['molt-side'],w/2-135,104+(reduce?0:Math.sin(now*.004)*6),270,270);
+  x.textAlign='center';x.lineJoin='round';x.font='104px Eater, Bungee';x.strokeStyle='#120406';x.lineWidth=18;x.strokeText('MOLT',w/2,128);x.fillStyle='#b6f05a';x.fillText('MOLT',w/2,128);arcadeLight.color.set(0x9be04a)}
+ x.textAlign='center';x.fillStyle='rgba(5,2,6,.72)';if(!foot)x.fillRect(0,0,w,34);x.fillRect(0,h-46,w,46);x.font='26px VT323';if(!foot){x.fillStyle='#ffd23f';x.fillText(arcadeBest?'YOUR BEST  '+arcadeBest.toLocaleString('en-US'):'HI-SCORE  BEEF  999,999',w/2,25)}
+ x.font='34px VT323';x.fillStyle=on||reduce?'#fff':'#a6e04f';x.fillText(nearArcade()?'PRESS START':'INSERT COIN',w/2,h-13);
+ x.fillStyle='rgba(0,0,0,.2)';for(let y=0;y<h;y+=4)x.fillRect(0,y,w,1);arcadeTex.needsUpdate=true}
+let arcadeSpot=null;document.fonts.add(new FontFace('Eater','url(./molt/assets/fonts/eater.woff2)'));document.fonts.load('104px Eater').catch(()=>{});
 const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
 {const g=new THREE.Group();g.position.set(RW-.36,0,.78);g.rotation.y=-Math.PI/2;scene.add(g);
  const prof=[[-.35,0],[.32,0],[.32,.78],[.42,.84],[.40,.90],[.12,1.0],[.0,1.46],[.16,1.52],[.16,1.78],[-.35,1.78]];const sh=new THREE.Shape();prof.forEach(([u,v],k)=>k?sh.lineTo(u,v):sh.moveTo(u,v));
@@ -857,10 +865,15 @@ const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
  const scr=new THREE.Group();scr.position.set(0,1.23,.06);scr.rotation.x=-.255;g.add(scr);
  add(box(.56,.48,.02),mat('bezel',{color:0x050505,roughness:.3}),[0,0,-.012],[0,0,0],{parent:scr});
  add(new THREE.PlaneGeometry(.47,.375),new THREE.MeshBasicMaterial({map:arcadeTex,toneMapped:false}),[0,0,0],[0,0,0],{parent:scr,cast:false});
- const mq=ctex(512,128,(x,w,h)=>{const gg=x.createLinearGradient(0,0,w,0);gg.addColorStop(0,'#ff3f8f');gg.addColorStop(1,'#6a3cff');x.fillStyle=gg;x.fillRect(0,0,w,h);x.font='62px Bungee';x.textAlign='center';x.fillStyle='#fff';x.shadowColor='#14121a';x.shadowBlur=0;x.lineWidth=8;x.strokeStyle='#14121a';fit(x,'DEN ARCADE',w-40);x.strokeText('DEN ARCADE',w/2,86);x.fillText('DEN ARCADE',w/2,86)});
+ const mq=ctex(1024,432,(x,w,h)=>{x.fillStyle='#a51c12';x.fillRect(0,0,w,h)});arcadeArt('molt-marquee',i=>{mq.image.getContext('2d').drawImage(i,0,0);mq.needsUpdate=true});
  add(box(.57,.24,.02),[body,body,body,body,new THREE.MeshBasicMaterial({map:mq,toneMapped:false}),body],[0,1.65,.16],[0,0,0],{parent:g});
  g.updateMatrixWorld(true);arcadeLight.position.copy(new THREE.Vector3(0,1.25,.5).applyMatrix4(g.matrixWorld));scene.add(arcadeLight);
- clickable(g,'Den Arcade — click to play what’s on screen',()=>playFromRoom(arcadeFeat.id));
+ arcadeSpot={eye:new THREE.Vector3(0,1.5,1.52).applyMatrix4(g.matrixWorld),wide:new THREE.Vector3(0,1.48,1.6).applyMatrix4(g.matrixWorld),near:new THREE.Vector3(0,1.36,.56).applyMatrix4(g.matrixWorld),look:new THREE.Vector3(0,1.36,.12).applyMatrix4(g.matrixWorld),dead:new THREE.Vector3(0,1.235,.1).applyMatrix4(g.matrixWorld)};
+ clickable(g,'Den Arcade: Molt',()=>nearArcade()?playArcade():goArcade());
+ {const p=new THREE.Group();p.position.set(RW-.012,1.5,1.74);p.rotation.y=-Math.PI/2;scene.add(p);add(box(.56,.79,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:p});
+  new THREE.TextureLoader().load('./arcade/molt-poster.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;add(new THREE.PlaneGeometry(.525,.756),std({map:t,roughness:.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22}),[0,0,.0105],[0,0,0],{parent:p,cast:false})});
+  const sp=new THREE.SpotLight(0xffe2bc,5,0,.42,.6,2);sp.position.set(RW-1,H-.1,1.74);sp.target.position.set(RW,1.5,1.74);scene.add(sp,sp.target);
+  clickable(p,'Molt — click to walk over to the arcade',()=>goArcade())}
  const cb0=new THREE.Vector3(.2,.04,-.36).applyMatrix4(g.matrixWorld);cable([cb0,[RW-.02,.012,cb0.z+.06],[RW-.018,.012,1.17],[RW-.016,.2,1.25],[RW-.016,.262,1.25]]);plug([RW-.018,.27,1.25],-Math.PI/2)}
 // TV stand: a DVD player blinking 12:00 and game cases from three different consoles
 const vfd=ctex(128,32,(x,w,h)=>{x.fillStyle='#000';x.fillRect(0,0,w,h);x.fillStyle='#4ff0ff';x.font='26px VT323';x.textAlign='center';x.fillText('12:00',w/2,25)});let vfdMesh;
@@ -1043,7 +1056,11 @@ function frame(){
  if(!moved){rig.position.copy(basePos);controls.target.copy(target);controls.update()}
 }
 const ro=new ResizeObserver(frame);ro.observe(stage);frame();
-function resetView(){const p0=rig.position.clone(),t0=controls.target.clone();return tween(700,t=>{rig.position.lerpVectors(p0,basePos,t);controls.target.lerpVectors(t0,target,t)}).then(()=>{moved=false})}
+// swing the camera around its target instead of cutting through the middle, so it never flips over
+let flyN=0;function flyView(pos,tgt,ms){const n=++flyN,t0=controls.target.clone(),a=new THREE.Spherical().setFromVector3(rig.position.clone().sub(t0)),b=new THREE.Spherical().setFromVector3(pos.clone().sub(tgt)),s=new THREE.Spherical(),v=new THREE.Vector3();
+ const dt=Math.atan2(Math.sin(b.theta-a.theta),Math.cos(b.theta-a.theta));moved=true;controls.enabled=false;
+ return tween(ms,t=>{if(n!==flyN)return;controls.target.lerpVectors(t0,tgt,t);s.set(a.radius+(b.radius-a.radius)*t,a.phi+(b.phi-a.phi)*t,a.theta+dt*t);rig.position.copy(controls.target).add(v.setFromSpherical(s))}).then(()=>{if(n!==flyN)return false;controls.enabled=true;return true})}
+function resetView(){return flyView(basePos,target,700).then(ok=>{if(ok){moved=false;showStart()}})}
 $('#reset').addEventListener('click',resetView);
 let colliders=null,camDist=null;const cray=new THREE.Raycaster(),cdir=new THREE.Vector3(),cws=new THREE.Vector3();
 function followRig(){
@@ -1071,7 +1088,7 @@ function drawTV(now){
  else if(tvState==='static'){const a=nimg.data;for(let i=0;i<a.length;i+=4){const v=Math.random()*255|0;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}nzx.putImageData(nimg,0,0);tx.imageSmoothingEnabled=false;tx.drawImage(nz,0,0,W,Hh)}
  else if(tvState==='boot'){tx.textAlign='center';tx.fillStyle='#ffd23f';tx.font='64px Bungee';tx.shadowColor='rgba(255,210,63,.7)';tx.shadowBlur=18;const word=['beefsteak','mcnugg'];let k=0;word.forEach((wd,row)=>{const total=tx.measureText(wd).width;let x0=W/2-total/2;for(const ch of wd){const cw=tx.measureText(ch).width,d=Math.max(0,Math.min(1,(t-k*.045)/.45)),y=(row?280:200)-(1-d)*(1-d)*140;tx.globalAlpha=d;tx.textAlign='left';tx.fillText(ch,x0,y);x0+=cw;k++}});tx.shadowBlur=0;tx.globalAlpha=1;tx.textAlign='center';tx.fillStyle='#cfe';tx.font='34px VT323';tx.fillText('reading disc'+'.'.repeat(1+Math.floor(t*3)%3),W/2,360)}
  else if(tvState==='title'&&loaded){const d=loaded;const g=tx.createRadialGradient(W/2,Hh*.4,10,W/2,Hh*.5,W*.75);g.addColorStop(0,d.c);g.addColorStop(1,'#07070c');tx.fillStyle=g;tx.fillRect(0,0,W,Hh);tx.textAlign='center';tx.fillStyle='rgba(0,0,0,.45)';tx.font='70px Bungee';tx.fillText(d.t,W/2+5,175);tx.fillStyle='#fff';tx.fillText(d.t,W/2,170);if(d.tag){tx.font='38px VT323';tx.fillStyle='rgba(255,255,255,.9)';tx.fillText(d.tag,W/2,222)}
-  tx.font='44px VT323';const label=d.url?(d.steam?'▶ PRESS START · STEAM':'▶ PRESS START'):d.trailer?'▶ WATCH THE TRAILER':'disc still burning · coming soon';const lw=tx.measureText(label).width+40;tx.globalAlpha=d.url?(Math.floor(t*1.8)%2?.35:1):.9;tx.strokeStyle='#fff';tx.lineWidth=3;tx.setLineDash(d.url?[]:[10,8]);tx.strokeRect(W/2-lw/2,262,lw,64);tx.setLineDash([]);tx.fillStyle='#fff';tx.fillText(label,W/2,307);tx.globalAlpha=1;
+  tx.font='44px VT323';const label=d.arcade?'▶ GO TO THE ARCADE':d.url?(d.steam?'▶ PRESS START · STEAM':'▶ PRESS START'):d.trailer?'▶ WATCH THE TRAILER':'disc still burning · coming soon';const lw=tx.measureText(label).width+40;tx.globalAlpha=d.url?(Math.floor(t*1.8)%2?.35:1):.9;tx.strokeStyle='#fff';tx.lineWidth=3;tx.setLineDash(d.url?[]:[10,8]);tx.strokeRect(W/2-lw/2,262,lw,64);tx.setLineDash([]);tx.fillStyle='#fff';tx.fillText(label,W/2,307);tx.globalAlpha=1;
   if(d.note){tx.font='30px VT323';tx.fillStyle='rgba(255,255,255,.85)';wrap(d.note,W*.8).forEach((l,i)=>tx.fillText(l,W/2,375+i*32))}}
  if(tvState!=='off'){tx.globalAlpha=1;tx.fillStyle='rgba(0,0,0,.22)';for(let y=0;y<Hh;y+=3)tx.fillRect(0,y,W,1);const v=tx.createRadialGradient(W/2,Hh/2,Hh*.35,W/2,Hh/2,W*.7);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.65)');tx.fillStyle=v;tx.fillRect(0,0,W,Hh)}
  tvTex.needsUpdate=true;
@@ -1119,17 +1136,40 @@ async function insert(id){
  setTV('boot');tvLight.color.set(0xffd23f);chime();await wait(1900);if(my!==run)return;
  setTV('static');tvLight.color.set(0xbfe6ff);hiss(.25);await wait(240);if(my!==run)return;
  setTV('title');tvLight.color.set(d.c);tvLight.intensity=2.1;
- if(d.url){startA.href=d.url;const ext=/^https?:/.test(d.url);startA.target=ext?'_blank':'_self';startA.innerHTML=d.steam?'&#9654; Open on Steam':d.dl?'&#11015; Get it (free for Windows)':'&#9654; Press start';startA.hidden=false}
- if(d.trailer)$('#trailerBtn').hidden=false;
- busy=false;
+ showStart();busy=false;
+ if(d.arcade){await wait(1300);if(my===run&&loaded===d&&!playing&&!nearArcade())goArcade()}
 }
 async function doEject(quiet){
  if(!loaded)return;run++;const was=loaded;loaded=null;
- setTV('off');tvLight.intensity=0;startA.hidden=true;$('#trailerBtn').hidden=true;startA.removeAttribute('href');conLed.material.emissiveIntensity=0;
+ setTV('off');tvLight.intensity=0;showStart();conLed.material.emissiveIntensity=0;
  clack();await tween(220,t=>hinge.rotation.x=-1.25*t);await wait(quiet?60:220);await tween(220,t=>hinge.rotation.x=-1.25*(1-t));
  const slot=document.querySelector(`.slot[data-id="${CSS.escape(was.id)}"]`);if(slot)slot.setAttribute('aria-pressed','false');
  eject.disabled=true;busy=false;
 }
+
+// the start button follows you: the cabinet's game when you stand at it, otherwise the disc in the console
+function showStart(){const d=nearArcade()?MOLT:loaded&&tvState==='title'?loaded:null;$('#trailerBtn').hidden=!(d&&d.trailer);
+ if(!d||!d.url){startA.hidden=true;startA.removeAttribute('href');return}
+ startA.href=d.url;startA.target=/^https?:/.test(d.url)?'_blank':'_self';startA.innerHTML=d.steam?'&#9654; Open on Steam':d.dl?'&#11015; Get it (free for Windows)':d.arcade&&!nearArcade()?'&#9654; Go to the arcade':'&#9654; Press start';startA.hidden=false}
+
+/* ---------- the arcade: walk up, press start, play it in the room ---------- */
+const arcEl=$('#arcade');let playing=false,arcBeat=false,arcFrame=null;
+function nearArcade(){return !!arcadeSpot&&rig.position.distanceTo(controls.target)>.1&&controls.target.distanceTo(arcadeSpot.look)<.2&&rig.position.distanceTo(arcadeSpot.eye)<.75}
+const arcadeEye=()=>camera.aspect<1.1?arcadeSpot.wide:arcadeSpot.eye;
+// with animations off the camera cuts instead of gliding, so a short fade covers the cut
+const fadeEl=document.createElement('div');fadeEl.style.cssText='position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .22s;z-index:3';stage.appendChild(fadeEl);const holdFade=ms=>new Promise(r=>setTimeout(r,ms));
+async function goArcade(){if(playing)return false;tipEl.classList.remove('on');const cut=reduce&&!nearArcade();if(cut){fadeEl.style.opacity=1;await holdFade(260)}const ok=await flyView(arcadeEye(),arcadeSpot.look,1500);if(cut){await holdFade(90);fadeEl.style.opacity=0}if(ok){showStart();startA.focus({preventScroll:true})}return ok}
+async function playArcade(){if(playing)return;if(!nearArcade()&&!await goArcade())return;if(playing)return;playing=true;tipEl.classList.remove('on');
+ tone(988,0,.09,'square',.05);tone(1319,.09,.45,'square',.05); // coin drop
+ arcBeat=!!beat;stopBeat();await flyView(arcadeSpot.near,arcadeSpot.dead,650);
+ arcEl.classList.remove('on');arcEl.hidden=false;arcFrame=document.createElement('iframe');arcFrame.title='Molt';arcFrame.allow='autoplay; gamepad; fullscreen';arcFrame.src=MOLT.url+(muted?'#mute':'');arcEl.appendChild(arcFrame);
+ renderer.setAnimationLoop(null)} // the room rests while the game runs
+function leaveArcade(){if(!playing)return;playing=false;if(arcFrame){arcFrame.remove();arcFrame=null}arcEl.hidden=true;arcEl.classList.remove('on');readBest();renderer.setAnimationLoop(loop);
+ if(arcBeat&&!muted)startBeat(trackI);flyView(arcadeEye(),arcadeSpot.look,700).then(ok=>{if(ok){showStart();startA.focus({preventScroll:true})}})}
+addEventListener('message',e=>{if(!arcFrame||e.origin!==location.origin||e.source!==arcFrame.contentWindow)return;if(e.data==='molt:ready'){arcEl.classList.add('on');arcFrame.contentWindow.focus()}else if(e.data==='molt:exit')leaveArcade()});
+$('#arcade .x').onclick=leaveArcade;
+startA.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;if(nearArcade()){e.preventDefault();playArcade()}else if(loaded&&loaded.arcade){e.preventDefault();goArcade()}});
+controls.addEventListener('end',()=>showStart());
 
 /* ---------- input ---------- */
 $('#discs').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;if(loaded&&loaded.id===s.dataset.id){doEject();return}insert(s.dataset.id)});
@@ -1188,7 +1228,7 @@ document.addEventListener('keydown',e=>{if(filesEl.hidden)return;if(e.key==='Esc
 
 /* ---------- loop ---------- */
 let first=true;
-renderer.setAnimationLoop(now=>{
+const loop=now=>{
  for(const tw of tweens){const p=Math.min(1,(now-tw.t0)/tw.ms);tw.fn(ease(p));if(p>=1){tweens.delete(tw);tw.res()}}
  if(tvState!=='off'||first)drawTV(now);
  if(tvState!=='off')tvLight.intensity=(tvState==='static'?1.6:2.1)+Math.sin(now*.03)*.12;
@@ -1196,9 +1236,11 @@ renderer.setAnimationLoop(now=>{
  if(!reduce){const t=now*.001;lava.blobs.forEach((b,i)=>{b.position.y=.1+.07*(.5+.5*Math.sin(t*.35+i*2.1));b.position.x=.006*Math.sin(t*.5+i)});lavaLight.intensity=.45+.08*Math.sin(t*.7);plasmaFrame(t)}
  lamp.intensity=lightsOn?7+(reduce?0:Math.sin(now*.013)*.04):0;
  composer.render();
- if(first){first=false;$('#loading').classList.add('done')}
-});
+ if(first){first=false;$('#loading').classList.add('done');arcadeArt('molt-attract');arcadeArt('molt-side');if(location.hash==='#molt')setTimeout(goArcade,600)}
+};
+renderer.setAnimationLoop(loop);
 </script>
+<div id="arcade" hidden role="dialog" aria-modal="true" aria-label="Molt, on the arcade cabinet"><button class="x" type="button">Leave the arcade</button></div>
 <div id="trailer" hidden role="dialog" aria-label="Trailer"><button class="x" type="button">Close</button><div class="box"></div></div>
 <div id="files" hidden role="dialog" aria-modal="true" aria-label="File drawer"><div class="fw"><div class="tabs" role="tablist" aria-label="Folders"></div><button class="x" type="button" aria-label="Close the drawer">&times;</button><div class="in"><div class="ls"></div><div class="vw"></div></div></div></div>
 <div id="book" hidden role="dialog" aria-label="Book from the shelf"><div class="cv"><button class="x" id="bkClose" type="button" aria-label="Close">&times;</button><h2 id="bkT"></h2><div class="by" id="bkA"></div><hr><p id="bkB"></p><div class="ft"><button id="bkPrev" type="button">&larr; Prev</button><span id="bkN"></span><button id="bkNext" type="button">Next &rarr;</button></div></div></div>

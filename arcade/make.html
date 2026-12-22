@@ -1,0 +1,31 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Den Arcade art</title>
+<!-- Draws the Molt wall poster and the cabinet's marquee. Open this page through a web server and save each picture as its title. -->
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
+<body style="background:#222;margin:0">
+<script>
+let seed=11;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647},rr=(a,b)=>a+(b-a)*rnd(),TAU=Math.PI*2;
+const pic=u=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=u});
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
+function logo(x,t,cx,y,size){x.save();x.textAlign='center';x.lineJoin='round';x.font=size+'px Eater';x.shadowColor='rgba(0,0,0,.8)';x.shadowBlur=size*.18;x.strokeStyle='#120406';x.lineWidth=size*.17;x.strokeText(t,cx,y);x.shadowColor='transparent';x.strokeStyle='#3d7a14';x.lineWidth=size*.07;x.strokeText(t,cx,y);const g=x.createLinearGradient(0,y-size*.75,0,y);g.addColorStop(0,'#e4ff8a');g.addColorStop(1,'#7fcf2c');x.fillStyle=g;x.fillText(t,cx,y);x.restore()}
+function rocks(x,w,h,y,c,amp){x.fillStyle=c;x.beginPath();x.moveTo(0,h);for(let i=0;i<=14;i++)x.lineTo(i/14*w,y+rr(-amp,amp)-Math.pow(Math.abs(i/7-1),2)*amp*2.4);x.lineTo(w,h);x.fill()}
+function img(x,i,cx,cy,s,a=0,flip=1){x.save();x.translate(cx,cy);x.rotate(a);x.scale(flip,1);x.drawImage(i,-s/2,-s/2,s,s);x.restore()}
+function poster(I){const w=900,h=1296,[c,x]=mk(w,h);let g=x.createRadialGradient(w/2,690,40,w/2,690,860);[[0,'#ffb347'],[.22,'#f0461a'],[.55,'#6e0f12'],[1,'#0b0308']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.save();x.translate(w/2,700);x.globalCompositeOperation='screen';for(let i=0;i<22;i++){x.rotate(TAU/22);x.fillStyle='rgba(255,140,50,'+rr(.04,.12)+')';x.beginPath();x.moveTo(0,0);x.lineTo(-60,-1100);x.lineTo(70,-1100);x.fill()}x.restore();
+ // stalactites and rock teeth
+ x.fillStyle='#12050a';for(let i=0;i<13;i++){const a=i/12*w,l=rr(90,190)+Math.pow(Math.abs(i/6-1),2)*250;x.beginPath();x.moveTo(a-60,0);x.lineTo(a+60,0);x.lineTo(a+rr(-16,16),l);x.fill()}
+ x.save();x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=90;x.shadowOffsetY=20;img(x,I.roar,w/2,764,1040);x.restore();
+ g=x.createLinearGradient(0,880,0,1296);g.addColorStop(0,'rgba(11,3,8,0)');g.addColorStop(.55,'rgba(11,3,8,.92)');g.addColorStop(1,'#0b0308');x.fillStyle=g;x.fillRect(0,880,w,416);
+ rocks(x,w,h,1130,'#1c0a0e',34);
+ // the nest
+ x.save();x.shadowColor='#ff8a2a';x.shadowBlur=70;[[-150,1098,120,-.25],[150,1100,120,.3],[-78,1118,142,-.1],[82,1120,140,.12],[0,1132,156,0]].forEach(([a,b,s,q])=>img(x,I.egg,w/2+a,b,s,q));x.restore();
+ rocks(x,w,h,1205,'#0b0308',14);
+ x.save();x.shadowColor='#000';x.shadowBlur=16;[[118,1030,210,.3,1],[792,1010,230,-.2,-1],[92,770,130,1.2,1],[826,640,110,-1.3,-1]].forEach(([a,b,s,q,f])=>img(x,I.spider,a,b,s,q,f));x.restore();
+ x.globalCompositeOperation='screen';for(let i=0;i<170;i++){x.fillStyle=['#ff7a2a','#ffd23f','#ff3a12'][i%3];x.globalAlpha=rr(.25,.9);x.beginPath();x.arc(rr(0,w),rr(120,1150),rr(1,4.5),0,TAU);x.fill()}x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ logo(x,'MOLT',w/2,262,250);x.textAlign='center';x.fillStyle='#ffe9c4';x.shadowColor='#000';x.shadowBlur=14;x.font='800 40px Rubik';x.fillText('EAT.  GROW.  SHED YOUR SKIN.',w/2,330);x.shadowBlur=0;
+ x.fillStyle='#b6f05a';x.fillRect(0,h-88,w,88);x.fillStyle='#14210a';x.font='46px Bungee';x.fillText('PLAY IT IN THE DEN ARCADE',w/2,h-28,w-60);return c}
+function marquee(I){const w=1024,h=432,[c,x]=mk(w,h);let g=x.createRadialGradient(w*.3,h*.55,20,w*.45,h/2,w*.62);[[0,'#ff7a2a'],[.35,'#a51c12'],[1,'#17060b']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,w,h);
+ x.fillStyle='#12050a';for(let i=0;i<20;i++){const a=i/19*w;x.beginPath();x.moveTo(a-34,0);x.lineTo(a+34,0);x.lineTo(a+rr(-8,8),rr(30,84));x.fill();x.beginPath();x.moveTo(a-34,h);x.lineTo(a+34,h);x.lineTo(a+rr(-8,8),h-rr(20,60));x.fill()}
+ x.save();x.shadowColor='#000';x.shadowBlur=40;img(x,I.side,214,232,560,.04);x.restore();logo(x,'MOLT',676,284,212);x.textAlign='center';x.font='38px Bungee';x.fillStyle='#ffd23f';x.fillText('DEN ARCADE',676,360);return c}
+const ready=(async()=>{document.fonts.add(await new FontFace('Eater','url(../molt/assets/fonts/eater.woff2)').load());await Promise.all([document.fonts.load('46px Bungee'),document.fonts.load('800 40px Rubik')]);const I={};for(const[k,u]of Object.entries({roar:'molt-roar',side:'molt-side',egg:'egg',spider:'spider'}))I[k]=await pic(u+'.webp');
+ const out={'molt-poster':poster(I),'molt-marquee':marquee(I)};for(const k in out){out[k].title=k;out[k].style.cssText='height:640px;margin:10px';document.body.append(out[k])}return out})();
+</script></body></html>
