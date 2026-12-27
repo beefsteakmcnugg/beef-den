@@ -47,6 +47,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd23f;outline-offset:3p
 #trailerBtn{min-height:44px;display:inline-flex;align-items:center;border-radius:8px;border:1px solid #4a4656;background:#2d2b36;color:var(--ink);font:600 14px Rubik,sans-serif;padding:0 14px;cursor:pointer}
 #trailer{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:16px}#trailer[hidden]{display:none}
 #trailer .box{width:min(960px,100%);aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}#trailer iframe,#trailer video{width:100%;height:100%;border:0;display:block}
+#nugget{position:fixed;inset:0;z-index:55;background:#140e18;opacity:0;transition:opacity .35s}#nugget.on{opacity:1}#nugget[hidden]{display:none}#nugget iframe{width:100%;height:100%;border:0;display:block}#nugget .x{position:absolute;top:max(14px,env(safe-area-inset-top));right:16px;z-index:2;min-height:44px;background:rgba(29,23,27,.85);color:#fff4de;border:1px solid #65535a;border-radius:8px;padding:8px 16px;font:600 14px Rubik,sans-serif;cursor:pointer}
 #trailer .x{position:absolute;top:14px;right:16px;background:#2d2b36;color:#fff;border:1px solid #4a4656;border-radius:8px;padding:8px 12px;font:600 14px Rubik,sans-serif;cursor:pointer}
 #eject:disabled{opacity:.35;cursor:default}
 #discs{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:8px 18px;scrollbar-width:thin}
@@ -139,6 +140,8 @@ const DISCS=[
  {id:'tune-goblin',t:'Tune Goblin',tag:'Auto-tune studio',c:'#6a3cff',url:'./tune-goblin/',dl:true},
  // plays on the arcade cabinet: its disc sends you over there
  {id:'molt',t:'Molt',tag:'Worm roguelite',c:'#8fd63a',url:'./molt/',arcade:true},
+ // Windows game for invited friends: its page asks for a code, then hands out the launcher. The trailer also runs on the TV when no disc is in
+ {id:'nugget-shooter',t:'Nugget Shooter',tag:'Food fight roguelite',c:'#e08a1a',url:'./nugget-shooter/',code:true,trailer:'./nugget-shooter/trailer.mp4'},
  // games: paste the Steam store link into steam and a YouTube (or .mp4) link into trailer when they're ready to be public
  {id:'slice-ride',t:'Slice Ride',tag:'Pizza and drifting',c:'#d8382b',url:'',steam:'',trailer:''},
  {id:'cinder',t:'Cinder Apocalypse',tag:'Survival road trip',c:'#c8662a',url:'',steam:'',trailer:''},
@@ -800,10 +803,15 @@ function posterTex(d){return ctex(384,544,(x,w,h)=>{const g=x.createLinearGradie
  const live=!!(d.url||d.trailer);x.fillStyle=live?'#ffd23f':'rgba(255,255,255,.16)';x.fillRect(0,h-62,w,62);x.fillStyle=live?'#14121a':'#fff';x.font='24px Bungee';const ft=live?(d.dl?'FREE DOWNLOAD':'CLICK TO PLAY'):'COMING SOON';fit(x,ft,w-40);x.fillText(ft,w/2,h-21);
  x.strokeStyle='rgba(255,255,255,.8)';x.lineWidth=4;x.strokeRect(14,14,w-28,h-90);grain(x,w,h,10)})}
 const posterGroup=new THREE.Group();scene.add(posterGroup);
-DISCS.filter(d=>d.id!=='floor-shift'&&d.id!=='model-finder'&&!d.arcade).forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
+DISCS.filter(d=>d.id!=='floor-shift'&&d.id!=='model-finder'&&!d.arcade&&!d.code).forEach((d,i)=>{const px=-.17+(2.5-i)*.44,g=new THREE.Group();g.position.set(px,1.52,FZ-.012);g.rotation.y=Math.PI;posterGroup.add(g);
  add(box(.4,.56,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:g});
  add(new THREE.PlaneGeometry(.37,.524),std({map:posterTex(d),roughness:.35}),[0,0,.0105],[0,0,0],{parent:g,cast:false});
  clickable(g,`${d.t} — ${d.url||d.trailer?'click to play':'coming soon'}`,()=>playFromRoom(d.id))});
+// Nugget Shooter hangs bigger, by the desk: click it and type the code
+{const p=new THREE.Group();p.position.set(-1.86,1.5,FZ-.012);p.rotation.y=Math.PI;scene.add(p);add(box(.56,.79,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:p});
+ new THREE.TextureLoader().load('./nugget-shooter/poster.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;add(new THREE.PlaneGeometry(.525,.756),std({map:t,roughness:.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.24}),[0,0,.0105],[0,0,0],{parent:p,cast:false})});
+ const sp=new THREE.SpotLight(0xffe2bc,5,0,.42,.6,2);sp.position.set(-1.86,H-.1,FZ-1);sp.target.position.set(-1.86,1.5,FZ);scene.add(sp,sp.target);
+ clickable(p,'Nugget Shooter — got the code?',()=>openNugget())}
 {const nt=ctex(512,96,(x,w,h)=>{x.textAlign='center';x.font='64px "Permanent Marker"';fit(x,'the den library',w-30);x.lineWidth=8;x.strokeStyle='rgba(255,63,143,.4)';x.strokeText('the den library',w/2,70);x.fillStyle='#ffd0e6';x.fillText('the den library',w/2,70)});
  add(new THREE.PlaneGeometry(1.1,.2),new THREE.MeshBasicMaterial({map:nt,transparent:true,toneMapped:false,color:0xffffff}),[.0,2.16,FZ-.02],[0,Math.PI,0],{cast:false,receive:false}).userData.noCollide=true;
  const pl=new THREE.PointLight(0xff3f8f,.6,1.6,2);pl.position.set(0,2.1,FZ-.25);scene.add(pl);
@@ -1146,6 +1154,8 @@ function drawTV(now){
  if(tvState==='warm'){const p=Math.min(1,t/.45);tx.fillStyle='#dffcff';if(p<.45){const k=p/.45;tx.fillRect(W/2-W/2*k,Hh/2-2,W*k,4)}else{const k=(p-.45)/.55;tx.globalAlpha=1-k*.8;tx.fillRect(0,Hh/2-Hh/2*k,W,Hh*k+4)}}
  else if(tvState==='static'){const a=nimg.data;for(let i=0;i<a.length;i+=4){const v=Math.random()*255|0;a[i]=a[i+1]=a[i+2]=v;a[i+3]=255}nzx.putImageData(nimg,0,0);tx.imageSmoothingEnabled=false;tx.drawImage(nz,0,0,W,Hh)}
  else if(tvState==='boot'){tx.textAlign='center';tx.fillStyle='#ffd23f';tx.font='64px Bungee';tx.shadowColor='rgba(255,210,63,.7)';tx.shadowBlur=18;const word=['beefsteak','mcnugg'];let k=0;word.forEach((wd,row)=>{const total=tx.measureText(wd).width;let x0=W/2-total/2;for(const ch of wd){const cw=tx.measureText(ch).width,d=Math.max(0,Math.min(1,(t-k*.045)/.45)),y=(row?280:200)-(1-d)*(1-d)*140;tx.globalAlpha=d;tx.textAlign='left';tx.fillText(ch,x0,y);x0+=cw;k++}});tx.shadowBlur=0;tx.globalAlpha=1;tx.textAlign='center';tx.fillStyle='#cfe';tx.font='34px VT323';tx.fillText('reading disc'+'.'.repeat(1+Math.floor(t*3)%3),W/2,360)}
+ else if(tvState==='ad'){if(adV&&adV.readyState>=2)tx.drawImage(adV,-32,16,704,396);else if(adStill.complete&&adStill.naturalWidth)tx.drawImage(adStill,0,16,W,384);
+  tx.textAlign='center';tx.fillStyle='#ffd23f';tx.font='36px VT323';if(reduce||Math.floor(t*1.2)%3)tx.fillText('▶ CLICK FOR SOUND',W/2,452)}
  else if(tvState==='title'&&loaded){const d=loaded;const g=tx.createRadialGradient(W/2,Hh*.4,10,W/2,Hh*.5,W*.75);g.addColorStop(0,d.c);g.addColorStop(1,'#07070c');tx.fillStyle=g;tx.fillRect(0,0,W,Hh);tx.textAlign='center';tx.fillStyle='rgba(0,0,0,.45)';tx.font='70px Bungee';tx.fillText(d.t,W/2+5,175);tx.fillStyle='#fff';tx.fillText(d.t,W/2,170);if(d.tag){tx.font='38px VT323';tx.fillStyle='rgba(255,255,255,.9)';tx.fillText(d.tag,W/2,222)}
   tx.font='44px VT323';const label=d.arcade?'▶ GO TO THE ARCADE':d.url?(d.steam?'▶ PRESS START · STEAM':'▶ PRESS START'):d.trailer?'▶ WATCH THE TRAILER':'disc still burning · coming soon';const lw=tx.measureText(label).width+40;tx.globalAlpha=d.url?(Math.floor(t*1.8)%2?.35:1):.9;tx.strokeStyle='#fff';tx.lineWidth=3;tx.setLineDash(d.url?[]:[10,8]);tx.strokeRect(W/2-lw/2,262,lw,64);tx.setLineDash([]);tx.fillStyle='#fff';tx.fillText(label,W/2,307);tx.globalAlpha=1;
   if(d.note){tx.font='30px VT323';tx.fillStyle='rgba(255,255,255,.85)';wrap(d.note,W*.8).forEach((l,i)=>tx.fillText(l,W/2,375+i*32))}}
@@ -1153,7 +1163,15 @@ function drawTV(now){
  tvTex.needsUpdate=true;
 }
 drawTV(0);
-function setTV(state){tvState=state;tvT0=performance.now();const on=state!=='off';screenMat.emissiveIntensity=on?1.25:0;tvLed.material.emissive.set(on?0x3dff6a:0xff2a1a)}
+function setTV(state){tvState=state;tvT0=performance.now();const on=state!=='off';screenMat.emissiveIntensity=state==='ad'?.72:on?1.25:0;tvLed.material.emissive.set(on?0x3dff6a:0xff2a1a)}
+
+// between discs the TV shows the Nugget Shooter trailer, without sound until you click it
+const AD=DISCS.find(d=>d.id==='nugget-shooter'),adStill=new Image();let adV=null,adN=0;
+async function adOn(){if(!AD||loaded||busy||tvState!=='off')return;const n=++adN;if(!adStill.src)adStill.src='./nugget-shooter/back.webp';
+ if(!adV&&!navigator.connection?.saveData){adV=document.createElement('video');adV.muted=true;adV.loop=true;adV.playsInline=true;adV.preload='auto';adV.src=AD.trailer;adV.style.cssText='position:absolute;width:1px;height:1px;opacity:0;pointer-events:none';adV.tabIndex=-1;adV.setAttribute('aria-hidden','true');stage.appendChild(adV)}
+ setTV('warm');tvLight.color.set(0xbfe6ff);tvLight.intensity=1.6;await wait(450);if(n!==adN)return;setTV('static');await wait(500);if(n!==adN)return;if(adV)adV.play().catch(()=>{});setTV('ad');tvLight.color.set(0xffb77a);showStart()}
+function adOff(){adN++;if(adV)adV.pause()}
+function openAd(){trailBeat=!!beat;stopBeat();if(adV)adV.pause();openTrailer(AD.trailer)}
 
 /* ---------- disc ---------- */
 // printed art lives in discs/<id>.webp (drawn by discs/make.html); the wallet and the 3D disc share it
@@ -1186,11 +1204,11 @@ async function flyIn(slot,d){
 }
 async function insert(id){
  if(busy)return;const d=DISCS.find(x=>x.id===id);if(!d)return;
- busy=true;if(loaded)await doEject(true);const my=++run;busy=true;
+ busy=true;if(loaded)await doEject(true);const my=++run;busy=true;if(tvState==='ad')$('#trailerBtn').hidden=true;
  const slot=document.querySelector(`.slot[data-id="${CSS.escape(id)}"]`);
  await flyIn(slot,d);if(my!==run)return;
  loaded=d;eject.disabled=false;conLed.material.emissiveIntensity=3;
- setTV('warm');hum();await wait(450);if(my!==run)return;
+ adOff();setTV('warm');hum();await wait(450);if(my!==run)return;
  tvLight.color.set(0xbfe6ff);tvLight.intensity=2.2;setTV('static');hiss(.7);await wait(700);if(my!==run)return;
  setTV('boot');tvLight.color.set(0xffd23f);chime();await wait(1900);if(my!==run)return;
  setTV('static');tvLight.color.set(0xbfe6ff);hiss(.25);await wait(240);if(my!==run)return;
@@ -1203,11 +1221,11 @@ async function doEject(quiet){
  setTV('off');tvLight.intensity=0;showStart();conLed.material.emissiveIntensity=0;
  clack();await tween(220,t=>hinge.rotation.x=-1.25*t);await wait(quiet?60:220);await tween(220,t=>hinge.rotation.x=-1.25*(1-t));
  const slot=document.querySelector(`.slot[data-id="${CSS.escape(was.id)}"]`);if(slot)slot.setAttribute('aria-pressed','false');
- eject.disabled=true;busy=false;
+ eject.disabled=true;busy=false;if(!quiet)setTimeout(adOn,900);
 }
 
 // the start button follows you: the cabinet's game when you stand at it, otherwise the disc in the console
-function showStart(){const d=nearArcade()?MOLT:loaded&&tvState==='title'?loaded:null;$('#trailerBtn').hidden=!(d&&d.trailer);
+function showStart(){const d=nearArcade()?MOLT:loaded&&tvState==='title'?loaded:null;const ad=!d&&tvState==='ad'&&!loaded;$('#trailerBtn').hidden=!(d&&d.trailer||ad);$('#trailerBtn').innerHTML=ad?'&#9654; Nugget Shooter trailer':'&#9654; Trailer';
  if(!d||!d.url){startA.hidden=true;startA.removeAttribute('href');return}
  startA.href=d.url;startA.target=/^https?:/.test(d.url)?'_blank':'_self';startA.innerHTML=d.steam?'&#9654; Open on Steam':d.dl?'&#11015; Get it (free for Windows)':d.arcade&&!nearArcade()?'&#9654; Go to the arcade':'&#9654; Press start';startA.hidden=false}
 
@@ -1227,7 +1245,13 @@ function leaveArcade(){if(!playing)return;playing=false;if(arcFrame){arcFrame.re
  if(arcBeat&&!muted)startBeat(trackI);flyView(arcadeEye(),arcadeSpot.look,700).then(ok=>{if(ok){showStart();startA.focus({preventScroll:true})}})}
 addEventListener('message',e=>{if(!arcFrame||e.origin!==location.origin||e.source!==arcFrame.contentWindow)return;if(e.data==='molt:ready'){arcEl.classList.add('on');arcFrame.contentWindow.focus()}else if(e.data==='molt:exit')leaveArcade()});
 $('#arcade .x').onclick=leaveArcade;
-startA.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;if(nearArcade()){e.preventDefault();playArcade()}else if(loaded&&loaded.arcade){e.preventDefault();goArcade()}});
+startA.addEventListener('click',e=>{if(e.ctrlKey||e.metaKey||e.shiftKey)return;if(nearArcade()){e.preventDefault();playArcade()}else if(loaded&&loaded.arcade){e.preventDefault();goArcade()}else if(loaded&&loaded.code){e.preventDefault();openNugget()}});
+/* ---------- Nugget Shooter: its page, code and all, opens over the room ---------- */
+const nugEl=$('#nugget');let nugF=null,nugBeat=false,nugBack=null;
+function openNugget(){if(nugF)return;tipEl.classList.remove('on');nugBack=document.activeElement;nugBeat=!!beat;stopBeat();if(adV)adV.pause();nugEl.hidden=false;nugF=document.createElement('iframe');nugF.title='Nugget Shooter';nugF.allow='autoplay; fullscreen';nugF.src='./nugget-shooter/?room';nugEl.appendChild(nugF);renderer.setAnimationLoop(null);setTimeout(()=>nugEl.classList.add('on'),1200)}
+function closeNugget(){if(!nugF)return;nugF.remove();nugF=null;nugEl.hidden=true;nugEl.classList.remove('on');renderer.setAnimationLoop(loop);if(tvState==='ad'&&adV)adV.play().catch(()=>{});if(nugBeat&&!muted)startBeat(trackI);if(nugBack&&nugBack.focus)nugBack.focus({preventScroll:true})}
+addEventListener('message',e=>{if(!nugF||e.origin!==location.origin||e.source!==nugF.contentWindow)return;if(e.data==='nugget:ready'){nugEl.classList.add('on');nugF.contentWindow.focus()}else if(e.data==='nugget:exit')closeNugget()});
+$('#nugget .x').onclick=closeNugget;document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nugF){closeNugget();e.stopImmediatePropagation()}},true);
 controls.addEventListener('end',()=>showStart());
 
 /* ---------- input ---------- */
@@ -1236,16 +1260,16 @@ eject.addEventListener('click',()=>doEject());
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&loaded)doEject()});
 const ray=new THREE.Raycaster(),ptr=new THREE.Vector2();
 const hit=e=>{const r=canvas.getBoundingClientRect();ptr.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);ray.setFromCamera(ptr,camera);const h=ray.intersectObjects(scene.children,true).find(i=>i.object.isMesh&&i.object.visible&&!(i.object.material&&i.object.material.blending===THREE.AdditiveBlending));if(!h)return null;let o=h.object;if(o.userData.book!==undefined)return{book:o.userData.book};if(o===screen)return'tv';while(o){if(o===conG)return'console';if(o===crtG)return'tv';const c=clickables.find(c=>c.obj===o);if(c)return{click:c};o=o.parent}return null};
-canvas.addEventListener('pointermove',e=>{if(e.buttons){tipEl.classList.remove('on');return}const h=hit(e);const lab=h?.click?h.click.label:h?.book!==undefined?'A book: click to read it':h==='console'&&loaded?'Console: click to eject':h==='tv'&&!startA.hidden?'TV: press start':'';canvas.style.cursor=(h==='tv'&&(!startA.hidden||!$('#trailerBtn').hidden))||(h==='console'&&loaded)||h?.book!==undefined||h?.click?'pointer':'';
+canvas.addEventListener('pointermove',e=>{if(e.buttons){tipEl.classList.remove('on');return}const h=hit(e);const lab=h?.click?h.click.label:h?.book!==undefined?'A book: click to read it':h==='console'&&loaded?'Console: click to eject':h==='tv'&&tvState==='ad'?'TV: Nugget Shooter trailer, click for sound':h==='tv'&&!startA.hidden?'TV: press start':'';canvas.style.cursor=(h==='tv'&&(!startA.hidden||!$('#trailerBtn').hidden))||(h==='console'&&loaded)||h?.book!==undefined||h?.click?'pointer':'';
  if(lab){tipEl.textContent=lab;tipEl.style.left=e.clientX+14+'px';tipEl.style.top=e.clientY+14+'px';tipEl.classList.add('on')}else tipEl.classList.remove('on')});canvas.addEventListener('pointerleave',()=>tipEl.classList.remove('on'));
 let downAt=null;canvas.addEventListener('pointerdown',e=>{downAt=[e.clientX,e.clientY]});
-canvas.addEventListener('click',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6)return;const h=hit(e);if(h==='tv'&&!startA.hidden&&!busy)startA.click();else if(h==='tv'&&loaded&&loaded.trailer&&!busy)openTrailer(loaded.trailer);else if(h==='console'&&loaded)doEject();else if(h?.book!==undefined)openBook(h.book);else if(h?.click){tipEl.classList.remove('on');h.click.act()}});
+canvas.addEventListener('click',e=>{if(downAt&&Math.hypot(e.clientX-downAt[0],e.clientY-downAt[1])>6)return;const h=hit(e);if(h==='tv'&&!startA.hidden&&!busy)startA.click();else if(h==='tv'&&loaded&&loaded.trailer&&!busy)openTrailer(loaded.trailer);else if(h==='tv'&&tvState==='ad'&&!busy)openAd();else if(h==='console'&&loaded)doEject();else if(h?.book!==undefined)openBook(h.book);else if(h?.click){tipEl.classList.remove('on');h.click.act()}});
 function openTrailer(u){const yt=(String(u).match(/(?:youtu\.be\/|[?&]v=|shorts\/|embed\/)([\w-]{11})/)||[])[1],box=$('#trailer .box');box.innerHTML='';
  if(yt){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+yt+'?autoplay=1&rel=0';f.allow='autoplay; encrypted-media; fullscreen; picture-in-picture';f.allowFullscreen=true;f.title='Trailer';box.appendChild(f)}
  else{const v=document.createElement('video');v.src=u;v.controls=true;v.autoplay=true;v.playsInline=true;box.appendChild(v)}
  $('#trailer').hidden=false}
-let trailBeat=false;function closeTrailer(){$('#trailer').hidden=true;$('#trailer .box').innerHTML='';if(trailBeat&&!muted&&!beat)startBeat(trackI);trailBeat=false}
-$('#trailerBtn').onclick=()=>{if(loaded&&loaded.trailer){trailBeat=!!beat;stopBeat();openTrailer(loaded.trailer)}};$('#trailer .x').onclick=closeTrailer;$('#trailer').addEventListener('click',e=>{if(e.target.id==='trailer')closeTrailer()});
+let trailBeat=false;function closeTrailer(){$('#trailer').hidden=true;$('#trailer .box').innerHTML='';if(trailBeat&&!muted&&!beat)startBeat(trackI);trailBeat=false;if(tvState==='ad'&&adV)adV.play().catch(()=>{})}
+$('#trailerBtn').onclick=()=>{if(!loaded&&tvState==='ad')openAd();else if(loaded&&loaded.trailer){trailBeat=!!beat;stopBeat();openTrailer(loaded.trailer)}};$('#trailer .x').onclick=closeTrailer;$('#trailer').addEventListener('click',e=>{if(e.target.id==='trailer')closeTrailer()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#trailer').hidden){closeTrailer();e.stopImmediatePropagation()}},true);
 let bookAt=0;const bookEl=$('#book');function openBook(i){bookAt=(i+BOOKS.length)%BOOKS.length;const [t,a,b]=BOOKS[bookAt];$('#bkT').textContent=t;$('#bkA').textContent='by '+a;$('#bkB').textContent=b;$('#bkN').textContent=(bookAt+1)+' of '+BOOKS.length;bookEl.style.setProperty('--h',(bookAt*47)%360);bookEl.hidden=false}
 $('#bkPrev').onclick=()=>openBook(bookAt-1);$('#bkNext').onclick=()=>openBook(bookAt+1);$('#bkClose').onclick=()=>{bookEl.hidden=true};bookEl.addEventListener('click',e=>{if(e.target===bookEl)bookEl.hidden=true});
@@ -1290,16 +1314,17 @@ let first=true;
 const loop=now=>{
  for(const tw of tweens){const p=Math.min(1,(now-tw.t0)/tw.ms);tw.fn(ease(p));if(p>=1){tweens.delete(tw);tw.res()}}
  if(tvState!=='off'||first)drawTV(now);
- if(tvState!=='off')tvLight.intensity=(tvState==='static'?1.6:2.1)+Math.sin(now*.03)*.12;
+ if(tvState!=='off')tvLight.intensity=(tvState==='ad'?.12:tvState==='static'?1.6:2.1)+Math.sin(now*.03)*.12;
  controls.update();followRig();if(!reduce)fan.rotation.y+=fanSpeed;drawArcade(now);if(!reduce&&beatPulse>.005){boomboxObj.scale.setScalar(.7*(1+.03*beatPulse));beatPulse*=.85}vfdMesh.visible=Math.floor(now/700)%2===0;if(!reduce)dust.userData.drift(now*.001);if(secHand){const s=Math.floor(performance.now()/1000);if(s!==secLast){if(secLast>=0){const d=-TAU/60;secHand.position.applyAxisAngle(ZA,d);secHand.quaternion.premultiply(new THREE.Quaternion().setFromAxisAngle(ZA,d))}secLast=s}}
  if(!reduce){const t=now*.001;lava.blobs.forEach((b,i)=>{b.position.y=.1+.07*(.5+.5*Math.sin(t*.35+i*2.1));b.position.x=.006*Math.sin(t*.5+i)});lavaLight.intensity=.45+.08*Math.sin(t*.7);plasmaFrame(t)}
  lamp.intensity=lightsOn?7+(reduce?0:Math.sin(now*.013)*.04):0;
  composer.render();
- if(first){first=false;$('#loading').classList.add('done');arcadeArt('molt-attract');arcadeArt('molt-side');if(location.hash==='#molt')setTimeout(goArcade,600)}
+ if(first){first=false;$('#loading').classList.add('done');arcadeArt('molt-attract');arcadeArt('molt-side');if(location.hash==='#molt')setTimeout(goArcade,600);if(location.hash==='#nugget')setTimeout(openNugget,300);setTimeout(adOn,1200)}
 };
 renderer.setAnimationLoop(loop);
 </script>
 <div id="arcade" hidden role="dialog" aria-modal="true" aria-label="Molt, on the arcade cabinet"><button class="x" type="button">Leave the arcade</button></div>
+<div id="nugget" hidden role="dialog" aria-modal="true" aria-label="Nugget Shooter"><button class="x" type="button">Back to the room</button></div>
 <div id="trailer" hidden role="dialog" aria-label="Trailer"><button class="x" type="button">Close</button><div class="box"></div></div>
 <div id="files" hidden role="dialog" aria-modal="true" aria-label="File drawer"><div class="fw"><div class="tabs" role="tablist" aria-label="Folders"></div><button class="x" type="button" aria-label="Close the drawer">&times;</button><div class="in"><div class="ls"></div><div class="vw"></div></div></div></div>
 <div id="book" hidden role="dialog" aria-label="Book from the shelf"><div class="cv"><button class="x" id="bkClose" type="button" aria-label="Close">&times;</button><h2 id="bkT"></h2><div class="by" id="bkA"></div><hr><p id="bkB"></p><div class="ft"><button id="bkPrev" type="button">&larr; Prev</button><span id="bkN"></span><button id="bkNext" type="button">Next &rarr;</button></div></div></div>

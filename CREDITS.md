@@ -38,3 +38,8 @@ Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duc
 
 - Filament brand colors come from the [Open Filament Database](https://github.com/SimplyPrint/open-filament-database) by SimplyPrint ApS and contributors, MIT License (copyright and permission notice in `model-finder/data/OFD-LICENSE.txt`).
 - Model photos, names and links come from [Printables](https://www.printables.com) and [MakerWorld](https://makerworld.com) and belong to their creators. The app links to each model's own page.
+
+## Nugget Shooter page
+
+- [Anton](https://fonts.google.com/specimen/Anton) by Vernon Adams and [Barlow Condensed](https://fonts.google.com/specimen/Barlow+Condensed) by Jeremy Tribby, SIL Open Font License 1.1.
+- The pictures and the trailer are from the game itself. The game is not licensed for reuse.
