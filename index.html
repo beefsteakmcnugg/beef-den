@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Beef Den</title>
+<title>The Meat Locker</title>
 <meta name="claude:search" content="A 3D game launcher set in a teenage boy's bedroom from 2005 at dusk: a chunky CRT television on a wooden TV stand, a game console on a sticker-covered mini fridge, posters, a lamp, a bed and sunset light through the blinds. Pick a burned mini disc from the CD wallet, it flies into the console, the TV crackles on with static and shows the program's title screen. Press start to open it. Like a retro console menu or a nostalgic bedroom hub.">
 <meta name="theme-color" content="#0d0b12">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,7 +11,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Beef Den">
+<meta name="apple-mobile-web-app-title" content="Meat Locker">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -109,7 +109,7 @@ footer a{color:#b9b2a6}
  <canvas id="gl" aria-label="A dim teenage bedroom from 2005 in 3D: a CRT TV on a wooden TV stand, a game console on a mini fridge beside it, posters, a lamp, a bed and sunset light through the blinds"></canvas>
  <div id="grain"></div><div id="vig"></div>
  <header>
-  <h1>The Beef Den<small>Grab a disc from the wallet and put it in.</small></h1>
+  <h1>The Meat Locker<small>Grab a disc from the wallet and put it in.</small></h1>
   <div class="hb"><button id="reset" type="button">Reset view</button><button id="mute" type="button" aria-pressed="false">🔊 Sound on</button></div>
  </header>
  <div id="loading">Setting up the room&hellip;</div>
@@ -155,7 +155,7 @@ const DISCS=[
 // PDFs, pictures and text open in the drawer; anything else downloads
 const FILES=[
  {f:'Start here',c:'#ffd23f',items:[
-  {t:'Field guide to the Beef Den',n:'What every disc does and what you can click',type:'PDF',url:'./files/beef-den-field-guide.pdf'}]},
+  {t:'Field guide to the Meat Locker',n:'What every disc does and what you can click',type:'PDF',url:'./files/meat-locker-field-guide.pdf'}]},
  {f:'Tune Goblin',c:'#6fd23c',items:[
   {t:'Getting started with Tune Goblin',n:'Setup, recording and fixes',type:'PDF',url:'./files/tune-goblin-guide.pdf'},
   {t:'Tune Goblin source code',n:'Version 0.1.0, AGPLv3',type:'ZIP',url:'./tune-goblin/TuneGoblin-0.1.0-source.zip'}]},
@@ -315,7 +315,7 @@ prop('pillows',{pos:[2.05,.53,BZ+.37]});
  const sideSt=ctex(256,1024,(x,w,h)=>{x.fillStyle='#3b2e27';x.fillRect(0,0,w,h);x.globalAlpha=.08;for(let i=0;i<40;i++){x.fillStyle=i%2?'#000':'#fff';x.fillRect(0,Math.random()*h,w,1+Math.random()*2)}x.globalAlpha=1;
   const lab=(text,font,bg,fg,cx,cy,rot,round)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.font=font;fit(x,text,w*.78);const tw=x.measureText(text).width,th=parseInt(x.font)*1.1,pw=tw+22,ph=th+14;x.fillStyle='#fff';x.beginPath();x.roundRect(-pw/2-3,-ph/2-3,pw+6,ph+6,round?99:8);x.fill();x.fillStyle=bg;x.beginPath();x.roundRect(-pw/2,-ph/2,pw,ph,round?99:6);x.fill();x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,0,1);x.restore()};
   lab('GRIPTAPE GANG','20px Bungee','#14121a','#ffd23f',128,300,-.08);lab('THE LOUD NOTHINGS','15px Bungee','#d64545','#fff',120,380,.06);lab('NO SPOILERS','22px "Permanent Marker"','#2ee6ff','#14121a',140,470,-.12);
-  lab('BEEF DEN','24px Bungee','#ff3f8f','#fff',118,560,.1,true);lab('lvl 99','22px VT323','#5fae3a','#fff',170,640,-.2);lab('PIZZA = LIFE','18px Bungee','#ff7a2e','#fff',110,720,.04)});
+  lab('MEAT LOCKER','24px Bungee','#ff3f8f','#fff',118,560,.1,true);lab('lvl 99','22px VT323','#5fae3a','#fff',170,640,-.2);lab('PIZZA = LIFE','18px Bungee','#ff7a2e','#fff',110,720,.04)});
  const sideM=std({map:sideSt,roughness:.45});
  add(box(D,HT,T),[edge,edge,lam,lam,sideM,lam],[xc,HT/2,Z1-T/2]);add(box(D,HT,T),lam,[xc,HT/2,Z0+T/2]);
  add(box(D,T,W),[edge,edge,lam,lam,lam,lam],[xc,HT-T/2,zc]);add(box(.008,HT,W-2*T),lam,[X0+.004,HT/2,zc]);
@@ -616,7 +616,7 @@ let beanBag=null,starMat=null,cork=null,fridgeDoor=null,fridgeLight=null,fridgeO
   const label=(text,font,bg,fg,cx,cy,rot)=>{x.save();x.translate(cx,cy);x.rotate(rot);x.font=font;fit(x,text,w*.7);const tw=x.measureText(text).width,th=parseInt(x.font)*1.1,pw=tw+22,ph=th+14;
    x.fillStyle='#fff';x.beginPath();x.roundRect(-pw/2-3,-ph/2-3,pw+6,ph+6,9);x.fill();x.fillStyle=bg;x.beginPath();x.roundRect(-pw/2,-ph/2,pw,ph,7);x.fill();
    x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';x.fillText(text,0,1);x.restore()};
-  label('BEEF DEN','22px Bungee','#ff3f8f','#fff',96,42,-.1);
+  label('MEAT LOCKER','22px Bungee','#ff3f8f','#fff',96,42,-.1);
   {x.save();x.translate(196,124);x.rotate(.2);x.fillStyle='#fff';x.beginPath();x.arc(0,0,33,0,7);x.fill();x.fillStyle='#f2c21b';x.beginPath();x.arc(0,0,30,0,7);x.fill();x.fillStyle='#222';x.beginPath();x.arc(-10,-6,4,0,7);x.arc(10,-6,4,0,7);x.fill();x.lineWidth=4;x.strokeStyle='#222';x.beginPath();x.arc(0,4,15,.2,Math.PI-.2);x.stroke();x.restore()}
   label('NO SODA THIEVES','20px "Permanent Marker"','#1b1b1f','#2ee6ff',112,200,.06);
   label('4:20','18px Bungee','#6a3cff','#fff',58,262,-.25);
@@ -786,7 +786,7 @@ function outlet(x,y,z,ry){const g=new THREE.Group();g.position.set(x,y,z);g.rota
  const vent=ctex(128,64,(x,w,h)=>{x.fillStyle='#d9d4c8';x.fillRect(0,0,w,h);x.fillStyle='#4a4640';for(let i=8;i<w-8;i+=8)x.fillRect(i,8,4,h-16)});
  add(box(.32,.004,.14),std({map:vent,roughness:.6,metalness:.3}),[-.3,.002,2.25],[0,0,0],{cast:false});
 }
-// program posters on the front wall: every program in the den gets one, click to play it
+// program posters on the front wall: every program in the room gets one, click to play it
 const MOTIF={
  spillway:(x,w,h)=>{x.fillStyle='rgba(255,255,255,.14)';x.beginPath();x.moveTo(60,430);x.lineTo(330,200);x.lineTo(330,400);x.fill();x.fillStyle='#e9e4da';x.fillRect(40,420,46,30);x.fillStyle='#ffd23f';x.beginPath();x.arc(86,435,8,0,7);x.fill();['#ff3f8f','#2ee6ff','#ffd23f'].forEach((c,i)=>{x.fillStyle=c;x.fillRect(250+i*22,230+i*40,60,44)})},
  brinneoke:(x,w,h)=>{x.fillStyle='rgba(255,255,255,.85)';x.beginPath();x.roundRect(w/2-28,190,56,90,28);x.fill();x.fillRect(w/2-6,280,12,110);x.fillRect(w/2-40,390,80,10);x.font='20px Rubik';x.textAlign='center';x.fillStyle='rgba(255,255,255,.8)';x.fillText('♪ never gonna stop ♪',w/2,440)},
@@ -819,7 +819,7 @@ DISCS.filter(d=>d.id!=='floor-shift'&&d.id!=='model-finder'&&!d.arcade&&!d.code)
  new THREE.TextureLoader().load('./nugget-shooter/poster.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;add(new THREE.PlaneGeometry(.525,.756),std({map:t,roughness:.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.24}),[0,0,.0105],[0,0,0],{parent:p,cast:false})});
  const sp=new THREE.SpotLight(0xffe2bc,5,0,.42,.6,2);sp.position.set(-1.86,H-.1,FZ-1);sp.target.position.set(-1.86,1.5,FZ);scene.add(sp,sp.target);
  clickable(p,'Nugget Shooter — got the code?',()=>openNugget())}
-{const nt=ctex(512,96,(x,w,h)=>{x.textAlign='center';x.font='64px "Permanent Marker"';fit(x,'the den library',w-30);x.lineWidth=8;x.strokeStyle='rgba(255,63,143,.4)';x.strokeText('the den library',w/2,70);x.fillStyle='#ffd0e6';x.fillText('the den library',w/2,70)});
+{const nt=ctex(512,96,(x,w,h)=>{x.textAlign='center';x.font='64px "Permanent Marker"';fit(x,'the locker library',w-30);x.lineWidth=8;x.strokeStyle='rgba(255,63,143,.4)';x.strokeText('the locker library',w/2,70);x.fillStyle='#ffd0e6';x.fillText('the locker library',w/2,70)});
  add(new THREE.PlaneGeometry(1.1,.2),new THREE.MeshBasicMaterial({map:nt,transparent:true,toneMapped:false,color:0xffffff}),[.0,2.16,FZ-.02],[0,Math.PI,0],{cast:false,receive:false}).userData.noCollide=true;
  const pl=new THREE.PointLight(0xff3f8f,.6,1.6,2);pl.position.set(0,2.1,FZ-.25);scene.add(pl);
  // track lights washing the posters
@@ -875,7 +875,7 @@ const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
  const prof=[[-.35,0],[.32,0],[.32,.78],[.42,.84],[.40,.90],[.12,1.0],[.0,1.46],[.16,1.52],[.16,1.78],[-.35,1.78]];const sh=new THREE.Shape();prof.forEach(([u,v],k)=>k?sh.lineTo(u,v):sh.moveTo(u,v));
  const side=ctex(256,512,(x,w,h)=>{const gg=x.createLinearGradient(0,0,0,h);gg.addColorStop(0,'#1a0e2e');gg.addColorStop(1,'#3a0f3a');x.fillStyle=gg;x.fillRect(0,0,w,h);
   x.fillStyle='#ffb03a';x.beginPath();x.arc(w*.55,h*.42,70,Math.PI,0);x.fill();x.strokeStyle='#ff3f8f';x.lineWidth=3;for(let k=0;k<9;k++){x.beginPath();x.moveTo(0,h*.42+k*k*3+6);x.lineTo(w,h*.42+k*k*3+6);x.stroke()}
-  x.save();x.translate(w*.5,h*.22);x.rotate(-.12);x.font='54px "Permanent Marker"';x.textAlign='center';x.fillStyle='#2ee6ff';x.fillText('beef',0,0);x.fillStyle='#ffd23f';x.fillText('den',10,52);x.restore();grain(x,w,h,12)});
+  x.save();x.translate(w*.5,h*.22);x.rotate(-.12);x.font='54px "Permanent Marker"';x.textAlign='center';x.fillStyle='#2ee6ff';x.fillText('meat',-6,0);x.fillStyle='#ffd23f';x.fillText('locker',6,50);x.restore();grain(x,w,h,12)});
  side.repeat.set(1/.8,1/1.8);side.offset.set(.35/.8,0);side.wrapS=side.wrapT=THREE.ClampToEdgeWrapping;
  const sm=std({map:side,roughness:.5}),edge=mat('tmold',{color:0x0d0d10,roughness:.4});
  for(const s of [-1,1]){const eg=new THREE.ExtrudeGeometry(sh,{depth:.025,bevelEnabled:false});add(eg,[sm,edge],[s>0?.31+.025:-.31,0,0],[0,-Math.PI/2,0],{parent:g})}
@@ -894,7 +894,7 @@ const arcadeLight=new THREE.PointLight(0x2f7fd8,.9,1.6,2);
  add(box(.57,.24,.02),[body,body,body,body,new THREE.MeshBasicMaterial({map:mq,toneMapped:false}),body],[0,1.65,.16],[0,0,0],{parent:g});
  g.updateMatrixWorld(true);arcadeLight.position.copy(new THREE.Vector3(0,1.25,.5).applyMatrix4(g.matrixWorld));scene.add(arcadeLight);
  arcadeSpot={eye:new THREE.Vector3(0,1.5,1.52).applyMatrix4(g.matrixWorld),wide:new THREE.Vector3(0,1.48,1.6).applyMatrix4(g.matrixWorld),near:new THREE.Vector3(0,1.36,.56).applyMatrix4(g.matrixWorld),look:new THREE.Vector3(0,1.36,.12).applyMatrix4(g.matrixWorld),dead:new THREE.Vector3(0,1.235,.1).applyMatrix4(g.matrixWorld)};
- clickable(g,'Den Arcade: Molt',()=>nearArcade()?playArcade():goArcade());
+ clickable(g,'Locker Arcade: Molt',()=>nearArcade()?playArcade():goArcade());
  {const p=new THREE.Group();p.position.set(RW-.012,1.5,1.74);p.rotation.y=-Math.PI/2;scene.add(p);add(box(.56,.79,.02),mat('pframe',{color:0x111114,roughness:.4}),[0,0,0],[0,0,0],{parent:p});
   new THREE.TextureLoader().load('./arcade/molt-poster.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;add(new THREE.PlaneGeometry(.525,.756),std({map:t,roughness:.4,emissive:0xffffff,emissiveMap:t,emissiveIntensity:.22}),[0,0,.0105],[0,0,0],{parent:p,cast:false})});
   const sp=new THREE.SpotLight(0xffe2bc,5,0,.42,.6,2);sp.position.set(RW-1,H-.1,1.74);sp.target.position.set(RW,1.5,1.74);scene.add(sp,sp.target);
@@ -1083,9 +1083,9 @@ add(box(RW*2-.1,.015,.015),ledMat,[0,H-.06,FZ-.055],[0,0,0],{cast:false,receive:
 for(const [x,z] of [[-1.6,BZ+.3],[.2,BZ+.3],[-RW+.3,.6],[RW-.3,.4],[-1.5,FZ-.3],[1.5,FZ-.3]]){const l=new THREE.PointLight(0xff3fd0,1.1,3.2,2);l.position.set(x,H-.15,z);scene.add(l)}
 const bias=new THREE.PointLight(0x7a3cff,1.6,1.6,2);bias.position.set(TVC.x,TVC.y+.05,BZ+.06);scene.add(bias);
 add(box(.5,.012,.012),new THREE.MeshBasicMaterial({color:0x8a5cff}),[TVC.x,TVC.y+TVH*.35,BZ+.02],[0,0,0],{cast:false,receive:false});
-const neonTex=ctex(512,200,(x,w,h)=>{x.clearRect(0,0,w,h);x.textAlign='center';x.font='100px "Permanent Marker"';fit(x,'beef den',w-40);x.lineWidth=10;x.strokeStyle='rgba(0,234,255,.35)';x.strokeText('beef den',w/2,132);x.fillStyle='#bff9ff';x.fillText('beef den',w/2,132)});
+const neonTex=ctex(512,200,(x,w,h)=>{x.clearRect(0,0,w,h);x.textAlign='center';x.font='100px "Permanent Marker"';fit(x,'meat locker',w-40);x.lineWidth=10;x.strokeStyle='rgba(0,234,255,.35)';x.strokeText('meat locker',w/2,132);x.fillStyle='#bff9ff';x.fillText('meat locker',w/2,132)});
 // hand-painted keep-out plank above the neon sign
-{const kt=ctex(512,160,(x,w,h)=>{x.fillStyle='#7a5638';x.fillRect(0,0,w,h);grain(x,w,h,22);x.globalAlpha=.25;x.fillStyle='#3a2414';for(let i=0;i<9;i++)x.fillRect(0,14+i*17+Math.random()*4,w,2);x.globalAlpha=1;x.textAlign='center';x.fillStyle='#e8241e';x.font='64px "Permanent Marker"';fit(x,'KEEP OUT',w-60);x.fillText('KEEP OUT',w/2,82);x.fillStyle='#f4efe2';x.font='30px "Permanent Marker"';fit(x,'beef den · this means u',w-60);x.fillText('beef den · this means u',w/2,130)});
+{const kt=ctex(512,160,(x,w,h)=>{x.fillStyle='#7a5638';x.fillRect(0,0,w,h);grain(x,w,h,22);x.globalAlpha=.25;x.fillStyle='#3a2414';for(let i=0;i<9;i++)x.fillRect(0,14+i*17+Math.random()*4,w,2);x.globalAlpha=1;x.textAlign='center';x.fillStyle='#e8241e';x.font='64px "Permanent Marker"';fit(x,'KEEP OUT',w-60);x.fillText('KEEP OUT',w/2,82);x.fillStyle='#f4efe2';x.font='30px "Permanent Marker"';fit(x,'meat locker · this means u',w-60);x.fillText('meat locker · this means u',w/2,130)});
  add(box(.62,.19,.02),[std({color:0x5a3e28}),std({color:0x5a3e28}),std({color:0x5a3e28}),std({color:0x5a3e28}),std({map:kt,roughness:.85}),std({color:0x5a3e28})],[.84,1.93,BZ+.012],[0,0,.035]);
  for(const sx of[-.27,.27])add(new THREE.CylinderGeometry(.006,.006,.006,10),std({color:0x888888,metalness:1,roughness:.4}),[.84+sx,1.93+sx*.035,BZ+.024],[Math.PI/2,0,0],{cast:false})}
 add(box(.62,.26,.02),std({color:0x0a0a10,roughness:1}),[.82,1.55,BZ+.012],[0,0,0],{cast:false});

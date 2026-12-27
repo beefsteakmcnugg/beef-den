@@ -1,6 +1,6 @@
 {
-  "name": "The Beef Den",
-  "short_name": "Beef Den",
+  "name": "The Meat Locker",
+  "short_name": "Meat Locker",
   "description": "Beefsteak McNugg's 2005 bedroom launcher: put a disc in the console to start a program.",
   "start_url": "./",
   "scope": "./",

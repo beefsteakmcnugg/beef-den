@@ -1,6 +1,6 @@
 # Model Finder
 
-Finds 3D models you can print with the filament you own. Part of the Beef Den (`/model-finder/`).
+Finds 3D models you can print with the filament you own. Part of the Meat Locker (`/model-finder/`).
 
 ## Files
 - `index.html`, `app.js`: the app. Data is saved in the browser (localStorage).

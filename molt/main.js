@@ -111,7 +111,7 @@ function frame(now) {
   for (const f of fl) if (f.t > 0) { f.t -= dt; const q = 1 - f.t / f.m, [x, y] = view.screen(f.x, 1.2 + q * 1.5, f.z); f.b.style.transform = `translate(${x}px,${y}px) translate(-50%,-50%) scale(${f.k * (1 + .5 * Math.max(0, .15 - q) / .15)})`; f.b.style.opacity = f.t > 0 ? Math.min(1, (1 - q) * 2.4) : 0; }
 }
 try { await Promise.all([view.load(p => { $('load').querySelector('i').style.width = p * 100 + '%'; }), document.fonts.load('40px Eater'), document.fonts.load('700 20px Barlow'), document.fonts.load('500 20px Barlow')]); resize(); title(); requestAnimationFrame(frame); } catch (e) { console.error(e); $('load').insertAdjacentHTML('beforeend', '<p>The game couldn’t load. This browser may not support 3D graphics.</p>'); }
-// Inside the Beef Den's arcade cabinet the game runs in a frame. "Back to the den" hands control back.
+// Inside the Meat Locker's arcade cabinet the game runs in a frame. "Back to the locker" hands control back.
 const framed = parent !== self, hosted = /\/molt\//.test(location.pathname), leave = () => { if (framed) parent.postMessage('molt:exit', location.origin); else location.href = '../'; };
 if (framed || hosted) for (const b of document.querySelectorAll('.den')) { b.hidden = false; b.onclick = leave; }
 if (framed) parent.postMessage('molt:ready', location.origin);

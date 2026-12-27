@@ -1,4 +1,4 @@
-# The Beef Den
+# The Meat Locker
 
 A 2005 bedroom game launcher. Pick a disc from the wallet, it drops into the console, and the CRT boots into that program.
 

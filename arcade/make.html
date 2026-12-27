@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Den Arcade art</title>
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><title>Locker Arcade art</title>
 <!-- Draws the Molt wall poster and the cabinet's marquee. Open this page through a web server and save each picture as its title. -->
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Rubik:wght@600;800&display=swap" rel="stylesheet">
 <body style="background:#222;margin:0">
@@ -22,10 +22,10 @@ function poster(I){const w=900,h=1296,[c,x]=mk(w,h);let g=x.createRadialGradient
  x.save();x.shadowColor='#000';x.shadowBlur=16;[[118,1030,210,.3,1],[792,1010,230,-.2,-1],[92,770,130,1.2,1],[826,640,110,-1.3,-1]].forEach(([a,b,s,q,f])=>img(x,I.spider,a,b,s,q,f));x.restore();
  x.globalCompositeOperation='screen';for(let i=0;i<170;i++){x.fillStyle=['#ff7a2a','#ffd23f','#ff3a12'][i%3];x.globalAlpha=rr(.25,.9);x.beginPath();x.arc(rr(0,w),rr(120,1150),rr(1,4.5),0,TAU);x.fill()}x.globalAlpha=1;x.globalCompositeOperation='source-over';
  logo(x,'MOLT',w/2,262,250);x.textAlign='center';x.fillStyle='#ffe9c4';x.shadowColor='#000';x.shadowBlur=14;x.font='800 40px Rubik';x.fillText('EAT.  GROW.  SHED YOUR SKIN.',w/2,330);x.shadowBlur=0;
- x.fillStyle='#b6f05a';x.fillRect(0,h-88,w,88);x.fillStyle='#14210a';x.font='46px Bungee';x.fillText('PLAY IT IN THE DEN ARCADE',w/2,h-28,w-60);return c}
+ x.fillStyle='#b6f05a';x.fillRect(0,h-88,w,88);x.fillStyle='#14210a';x.font='46px Bungee';x.fillText('PLAY IT IN THE LOCKER ARCADE',w/2,h-28,w-60);return c}
 function marquee(I){const w=1024,h=432,[c,x]=mk(w,h);let g=x.createRadialGradient(w*.3,h*.55,20,w*.45,h/2,w*.62);[[0,'#ff7a2a'],[.35,'#a51c12'],[1,'#17060b']].forEach(s=>g.addColorStop(...s));x.fillStyle=g;x.fillRect(0,0,w,h);
  x.fillStyle='#12050a';for(let i=0;i<20;i++){const a=i/19*w;x.beginPath();x.moveTo(a-34,0);x.lineTo(a+34,0);x.lineTo(a+rr(-8,8),rr(30,84));x.fill();x.beginPath();x.moveTo(a-34,h);x.lineTo(a+34,h);x.lineTo(a+rr(-8,8),h-rr(20,60));x.fill()}
- x.save();x.shadowColor='#000';x.shadowBlur=40;img(x,I.side,214,232,560,.04);x.restore();logo(x,'MOLT',676,284,212);x.textAlign='center';x.font='38px Bungee';x.fillStyle='#ffd23f';x.fillText('DEN ARCADE',676,360);return c}
+ x.save();x.shadowColor='#000';x.shadowBlur=40;img(x,I.side,214,232,560,.04);x.restore();logo(x,'MOLT',676,284,212);x.textAlign='center';x.font='38px Bungee';x.fillStyle='#ffd23f';x.fillText('LOCKER ARCADE',676,360);return c}
 const ready=(async()=>{document.fonts.add(await new FontFace('Eater','url(../molt/assets/fonts/eater.woff2)').load());await Promise.all([document.fonts.load('46px Bungee'),document.fonts.load('800 40px Rubik')]);const I={};for(const[k,u]of Object.entries({roar:'molt-roar',side:'molt-side',egg:'egg',spider:'spider'}))I[k]=await pic(u+'.webp');
  const out={'molt-poster':poster(I),'molt-marquee':marquee(I)};for(const k in out){out[k].title=k;out[k].style.cssText='height:640px;margin:10px';document.body.append(out[k])}return out})();
 </script></body></html>
