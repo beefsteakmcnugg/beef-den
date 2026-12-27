@@ -9,9 +9,34 @@ These models are part of The Beef Den and are not licensed for reuse on their ow
 
 Nightstand, boombox, cassette player, throw pillows, alarm clock, ottoman, baseball bat, baseball, American football, office desk and laptop are from [Poly Haven](https://polyhaven.com), released as CC0 (public domain). They are packed into `props.glb`.
 
-Also from Poly Haven (CC0), packed into `props2.glb`: ceiling fan, desk lamp, desk chair, gamepad, dartboard, potted plant, milk crate, spray paint cans, binder, picture frame, camcorder, ukulele, stationery, wall clock and cardboard box. The books, records, skateboard, rug and string lights are built in code.
+Also from Poly Haven (CC0), packed into `props2.glb`: ceiling fan, desk lamp, desk chair, gamepad, dartboard, potted plant, milk crate, spray paint cans, binder, picture frame, camcorder, ukulele, stationery, wall clock and cardboard box. The books, records, rug and string lights are built in code.
 
-Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: gaming console (the one the discs go into), megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, clothes, backpack, blanket, wastebasket, mini fridge and stickers, cork board, bean bag, glow-in-the-dark ceiling stars, bookcase, arcade cabinet, door, dresser, program posters, DVD player, cables, power strip, outlets and wallpaper are built in code. Every game title, candy brand and logo in the room is made up.
+Also from Poly Haven (CC0), packed into `props3.glb`: vintage camera, rubber duck, wicker basket and digital wristwatch. Packed into `props4.glb`: gaming console (the one the discs go into), megaphone and binoculars. The cube shelf, floating shelves, game cases, vinyl figures, candy, gumball machine, VHS tapes, handheld, puzzle cube, pizza box, laundry, traffic cone, soda cans, chip bags, posters, magic answer ball, blanket, wastebasket, mini fridge and stickers, cork board, bean bag, glow-in-the-dark ceiling stars, bookcase, arcade cabinet, door, dresser, program posters, DVD player, cables, power strip, outlets and wallpaper are built in code. Every game title, candy brand and logo in the room is made up.
+
+Also from Poly Haven (CC0), packed into `props5.glb`: portable cassette player.
+
+## Poly Pizza (CC BY 3.0)
+
+Packed into `props5.glb` under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). All were changed for this room: resized, recolored, simplified, and some split into moving parts.
+
+- Skateboard by Thomas van iseghem, [Poly Pizza](https://poly.pizza/m/3C0mzQB3obs)
+- Singing trout by Poly by Google, [Poly Pizza](https://poly.pizza/m/2W2sKWYvk8k)
+- Trainers by jeremy, [Poly Pizza](https://poly.pizza/m/cs7k_ENAZjQ)
+- Virtual pet by Jose Rosero, [Poly Pizza](https://poly.pizza/m/60LQJVkcA5s)
+- TV remote by Alex Safayan, [Poly Pizza](https://poly.pizza/m/9veo7sZrcBZ)
+- Foam blaster by 福岡のDaichi, [Poly Pizza](https://poly.pizza/m/1W8CTzsXXRJ)
+- RC car by Nutpam, [Poly Pizza](https://poly.pizza/m/8H8agEfqjJu)
+- Guitar by Poly by Google, [Poly Pizza](https://poly.pizza/m/eoSib2-NN9Y)
+- Amp by Poly by Google, [Poly Pizza](https://poly.pizza/m/3FiWjHDj0Zf)
+- Cap by Poly by Google, [Poly Pizza](https://poly.pizza/m/aaC5GgcWEhM)
+- Flying saucer by Poly by Google, [Poly Pizza](https://poly.pizza/m/6hu2h8v78mO)
+- Floppy disks by Bruno Oliveira, [Poly Pizza](https://poly.pizza/m/8nMC2GZProF)
+- Wind-up robot by Tiff Eidmann, [Poly Pizza](https://poly.pizza/m/5tzTpu3fNHs)
+- Headphones by jeremy, [Poly Pizza](https://poly.pizza/m/frvTEfwm9Yg)
+- Backpack by J-Toastie, [Poly Pizza](https://poly.pizza/m/uRRsiIZKHG)
+- Traffic cone (in the file, not placed in the room) by Adam Marc Williams, [Poly Pizza](https://poly.pizza/m/eFQ60hneKwL)
+
+The gold trophy in `gold.glb` is our own model and is not licensed for reuse.
 
 ## Spillway (web version)
 

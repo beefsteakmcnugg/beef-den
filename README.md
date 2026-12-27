@@ -13,3 +13,5 @@ Nugget Shooter lives in `nugget-shooter/`. Its page asks for a code (from its po
 To add a file to the desk's file drawer, put it in `files/` and add a line to the `FILES` list in `index.html`. Everything in the drawer is public.
 
 The printed art on each disc is `discs/<id>.webp`. `discs/make.html` draws them all: open it in a browser, change a disc, and save its picture over the old one. The wallet and the 3D disc both use these files.
+
+The toys, the TV channels, the laptop, the virtual pet and the seven secrets are in `lib/` (`extras.js`, `channels.js`, `laptop.js`, `pet.js`, `prints.js`). Which secrets a visitor has found is kept in their own browser.
