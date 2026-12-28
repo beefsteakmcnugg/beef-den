@@ -4,18 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#101116">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob: https://beefsteak.studio https://api.open-meteo.com https://geocoding-api.open-meteo.com https://overpass-api.de; object-src 'none'; base-uri 'none'; form-action 'self'">
     <title>Spillway Projection Studio</title>
     <link rel="icon" type="image/png" href="../icon-192.png">
-    <link rel="stylesheet" href="studio.css">
-    <script type="module">
-      // Spillway's session server runs inside this page (web-server.js), so it works on any device with no install.
-      window.spillwayWeb = true;
-      try { await import('./web-server.js'); await import('./app.js'); }
-      catch (error) {
-        console.error(error);
-        document.querySelector('#app').innerHTML = '<p style="font:16px system-ui;color:#eee;background:#101116;max-width:34em;margin:20vh auto;padding:20px;border-radius:12px;line-height:1.5">Spillway couldn’t start in this browser. Try a current Chrome, Edge, Safari or Firefox. <a style="color:#7cc4ff" href="../">Back to the Meat Locker</a></p>';
-      }
-    </script>
+    <link rel="stylesheet" href="builds/0.2.0/studio.css">
+    <script type="module" src="./builds/0.2.0/start.js"></script>
   </head>
   <body>
     <div id="app"></div>

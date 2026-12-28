@@ -41,7 +41,7 @@ The gold trophy in `gold.glb` is our own model and is not licensed for reuse.
 ## Spillway (web version)
 
 - Spillway runs entirely in the browser; rooms are kept in the visitor's own browser storage, and nothing is uploaded.
-- Hand and object recognition uses Google's [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe), Apache License 2.0, loaded from jsDelivr. The DeepLab v3 and MagicTouch models are covered by `spillway/vision/NOTICE.md`.
+- Hand and object recognition uses Google's [MediaPipe Tasks Vision](https://github.com/google-ai-edge/mediapipe), Apache License 2.0. Spillway serves the recognition runtime locally. The DeepLab v3 and MagicTouch models are covered by `spillway/vision/NOTICE.md`.
 - Wall-marker detection uses [js-aruco2](https://github.com/damianofalcioni/js-aruco2), MIT License.
 
 ## Molt (arcade cabinet)
