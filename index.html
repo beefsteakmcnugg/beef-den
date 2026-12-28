@@ -64,7 +64,9 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd23f;outline-offset:3p
 .slot:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
 .slot span{display:block;margin-top:6px;font:400 15px/1.15 "Permanent Marker",cursive;color:#f3ece0}
 .slot small{display:block;font-size:13px;color:#a9a29a}
-footer{font-size:13px;color:#8d877e;padding:2px 18px 0}
+footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#8d877e;padding:0 18px}
+#about summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:#cfc6b6;font-weight:600;white-space:nowrap;border-radius:6px}#about summary::-webkit-details-marker{display:none}#about summary:after{content:"\25B4";font-size:11px;transition:transform .2s}#about[open] summary:after{transform:rotate(180deg)}#about summary:focus-visible{outline:3px solid #ffd23f}
+#about div{position:absolute;right:12px;bottom:calc(100% + 4px);z-index:6;width:min(520px,calc(100vw - 24px));max-height:50vh;overflow:auto;overscroll-behavior:contain;background:#1d1d24;border:1px solid #4a4656;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.7);padding:14px 16px;font-size:14px;line-height:1.5;color:#d9d1c2}#about p{margin:0 0 10px}#about p:last-child{margin:0;color:#a9a29a;font-size:13px}
 footer a{color:#b9b2a6}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #book{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,3,12,.6);backdrop-filter:blur(3px);padding:16px}
@@ -99,7 +101,9 @@ footer a{color:#b9b2a6}
 #files .vw iframe{width:100%;height:100%;border:0;background:#fff}#files .vw img{max-width:100%;max-height:100%;object-fit:contain}
 #files .vw p{margin:0;padding:20px;max-width:34ch}
 @media (max-width:760px){#files .in{grid-template-columns:1fr}#files .vw{display:none}#files .fw{height:min(560px,100%)}#filesBtn span{display:none}#files .tabs{margin-left:0}}
-@media (max-width:480px){#reset,#mute{font-size:13px;line-height:1.2;padding:0 10px}.hb{flex:none}#mute{white-space:nowrap}#reset{width:64px}}
+@media (max-width:480px){#reset,#mute{font-size:13px;line-height:1.2;padding:0 10px}.hb{flex:none}#mute{white-space:nowrap}#reset{width:64px}#bar{padding:0 14px;gap:6px}#bar b{font-size:15px;white-space:nowrap}#trailerBtn,#eject,#start,#filesBtn{font-size:13px;padding:0 10px;white-space:nowrap}#wallet{padding-top:6px;padding-bottom:max(4px,env(safe-area-inset-bottom))}#discs{gap:10px;padding:6px 14px 2px;scrollbar-width:none}#discs::-webkit-scrollbar{display:none}.slot{width:104px;scroll-margin-left:14px}.slot span{margin-top:4px;font-size:14px}.slot small{font-size:12px;line-height:1.25}footer{padding:0 14px;font-size:12px}footer .wd{display:none}}
+/* a phone on its side: the wallet stands next to the room instead of on top of it */
+@media (max-height:500px) and (orientation:landscape){body{flex-direction:row}#wallet{flex:none;width:236px;height:100%;display:flex;flex-direction:column;border-top:0;border-left:3px solid #0a0a0d;padding:12px max(4px,env(safe-area-inset-right)) 4px 0}#bar{flex-wrap:wrap;padding:0 14px;gap:6px}#bar b,footer>span,.slot small{display:none}#trailerBtn,#eject,#start,#filesBtn{font-size:13px;padding:0 10px;white-space:nowrap}#filesBtn span{display:none}#discs{flex:1;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:hidden auto;scroll-snap-type:none;padding:8px 14px;scrollbar-width:none}.slot{width:calc(50% - 4px)}.slot span{margin-top:3px;font-size:13px}footer{padding:0 14px;justify-content:flex-end}h1 small{display:none}.hb{flex:none}#reset,#mute{white-space:nowrap}#toast{bottom:24px}#about div{max-height:70vh}}
 </style>
 <link rel="stylesheet" href="lib/extras.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
@@ -117,7 +121,7 @@ footer a{color:#b9b2a6}
 <section id="wallet" aria-label="CD wallet">
  <div id="bar"><b>Disc wallet</b><button id="filesBtn" type="button" aria-label="Open the file drawer">&#128193; <span>File drawer</span></button><a id="start" target="_blank" rel="noopener" hidden>&#9654; Press start</a><button id="trailerBtn" type="button" hidden>&#9654; Trailer</button><button id="chan" type="button" aria-label="Next channel" hidden></button><button id="eject" type="button" disabled>Eject</button></div>
  <div id="discs"></div>
- <footer>Drag to look around, pinch or scroll to zoom. Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and nearly everything else is clickable. There are seven secrets; the cork board keeps count. TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0) and artists on Poly Pizza (CC BY 3.0, changed): <a href="https://github.com/beefsteakmcnugg/beef-den/blob/main/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">every name is here</a>. Molt’s worm: “Space Worm” by Benji Smith, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>, changed.</footer>
+ <footer><span>Drag to look<span class="wd"> around</span>, pinch<span class="wd"> or scroll</span> to zoom.</span><details id="about"><summary>Tips &amp; credits</summary><div><p>Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and nearly everything else is clickable. There are seven secrets; the cork board keeps count.</p><p>TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0) and artists on Poly Pizza (CC BY 3.0, changed): <a href="https://github.com/beefsteakmcnugg/beef-den/blob/main/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">every name is here</a>. Molt’s worm: “Space Worm” by Benji Smith, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>, changed.</p></div></details></footer>
 </section>
 
 <script type="module">
@@ -133,7 +137,7 @@ import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {extras as makeExtras} from './lib/extras.js';
-import {skipFarLights,makeSmooth} from './lib/smooth.js';
+import {skipFarLights,makeSmooth} from './lib/smooth.js?v=2';
 import * as PRINT from './lib/prints.js';
 
 const DISCS=[
@@ -1198,6 +1202,7 @@ function openAd(){trailBeat=!!beat;stopBeat();if(adV)adV.pause();openTrailer(AD.
 // printed art lives in discs/<id>.webp (drawn by discs/make.html); the wallet and the 3D disc share it
 {const w=$('#wallet'),row=$('#discs');let a=0,q=0;const set=v=>{a=v;if(!q)q=requestAnimationFrame(()=>{q=0;w.style.setProperty('--a',a.toFixed(1))})};
  if(!reduce){addEventListener('pointermove',e=>{if(e.pointerType==='mouse')set((e.clientX/innerWidth-.5)*110)},{passive:true});row.addEventListener('scroll',()=>set(row.scrollLeft*.22),{passive:true})}}
+let picsDone;const picsIn=new Promise(r=>picsDone=r);{const M=THREE.DefaultLoadingManager;M.onLoad=()=>picsDone()}
 const discTex={};{const tl=new THREE.TextureLoader();for(const d of DISCS)discTex[d.id]=tl.load('./discs/'+d.id+'.webp',t=>{t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8})}
 function makeDisc(d){
  const side=std({color:0xcfd3d8,metalness:1,roughness:.3});
@@ -1333,6 +1338,7 @@ function closeFiles(){filesEl.hidden=true;$('#files .vw').innerHTML='';slideDraw
 $('#files .tabs').innerHTML=FILES.map((F,i)=>`<button type="button" role="tab" data-i="${i}" style="--c:${esc(F.c)}">${esc(F.f)}</button>`).join('');
 $('#files .tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)showFolder(+b.dataset.i)});
 $('#files .ls').addEventListener('click',e=>{const a=e.target.closest('a');if(!a||e.ctrlKey||e.metaKey||e.shiftKey)return;const i=FILES[fAt].items[+a.dataset.n];if(canShow(i)){e.preventDefault();viewFile(i,a)}});
+{const A=$('#about');addEventListener('pointerdown',e=>{if(A.open&&!A.contains(e.target))A.open=false},true);document.addEventListener('keydown',e=>{if(e.key==='Escape'&&A.open){A.open=false;A.querySelector('summary').focus();e.stopImmediatePropagation()}},true)}
 $('#files .x').onclick=closeFiles;filesEl.addEventListener('click',e=>{if(e.target===filesEl)closeFiles()});$('#filesBtn').onclick=openFiles;
 document.addEventListener('keydown',e=>{if(filesEl.hidden)return;if(e.key==='Escape'){closeFiles();e.stopImmediatePropagation()}
  else if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.closest('#files .tabs')){showFolder((fAt+(e.key==='ArrowRight'?1:FILES.length-1))%FILES.length);$('#files .tabs button[aria-selected=true]').focus()}
@@ -1356,6 +1362,7 @@ const loop=now=>{
  smooth.before(now);composer.render();
  if(first){first=false;$('#loading').classList.add('done');arcadeArt('molt-attract');arcadeArt('molt-side');if(location.hash==='#molt')setTimeout(goArcade,600);if(location.hash==='#nugget'||location.hash==='#dipshot')setTimeout(openNugget,300);setTimeout(adOn,1200)}
 };
+await Promise.race([picsIn,new Promise(r=>setTimeout(r,2500))]);await smooth.ready(k=>{$('#loading').textContent='Setting up the room… '+Math.round(k*100)+' %'});
 renderer.setAnimationLoop(loop);
 </script>
 <div id="arcade" hidden role="dialog" aria-modal="true" aria-label="Molt, on the arcade cabinet"><button class="x" type="button">Leave the arcade</button></div>
