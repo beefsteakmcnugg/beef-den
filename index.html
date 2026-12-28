@@ -66,7 +66,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #ffd23f;outline-offset:3p
 .slot small{display:block;font-size:13px;color:#a9a29a}
 footer{position:relative;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:13px;color:#8d877e;padding:0 18px}
 #about summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;gap:6px;color:#cfc6b6;font-weight:600;white-space:nowrap;border-radius:6px}#about summary::-webkit-details-marker{display:none}#about summary:after{content:"\25B4";font-size:11px;transition:transform .2s}#about[open] summary:after{transform:rotate(180deg)}#about summary:focus-visible{outline:3px solid #ffd23f}
-#about div{position:absolute;right:12px;bottom:calc(100% + 4px);z-index:6;width:min(520px,calc(100vw - 24px));max-height:50vh;overflow:auto;overscroll-behavior:contain;background:#1d1d24;border:1px solid #4a4656;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.7);padding:14px 16px;font-size:14px;line-height:1.5;color:#d9d1c2}#about p{margin:0 0 10px}#about p:last-child{margin:0;color:#a9a29a;font-size:13px}
+#about div{position:absolute;right:12px;bottom:calc(100% + 4px);z-index:6;width:min(520px,calc(100vw - 24px));max-height:50vh;overflow:auto;overscroll-behavior:contain;background:#1d1d24;border:1px solid #4a4656;border-radius:10px;box-shadow:0 10px 34px rgba(0,0,0,.7);padding:14px 16px;font-size:14px;line-height:1.5;color:#d9d1c2}#about p{margin:0 0 10px}#wallBtn{min-height:44px;border:0;border-radius:8px;background:#ff6a5c;color:#2a0a10;font:600 15px Rubik,sans-serif;padding:0 16px;cursor:pointer}#about p:last-child{margin:0;color:#a9a29a;font-size:13px}
 footer a{color:#b9b2a6}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #book{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(5,3,12,.6);backdrop-filter:blur(3px);padding:16px}
@@ -105,7 +105,7 @@ footer a{color:#b9b2a6}
 /* a phone on its side: the wallet stands next to the room instead of on top of it */
 @media (max-height:500px) and (orientation:landscape){body{flex-direction:row}#wallet{flex:none;width:236px;height:100%;display:flex;flex-direction:column;border-top:0;border-left:3px solid #0a0a0d;padding:12px max(4px,env(safe-area-inset-right)) 4px 0}#bar{flex-wrap:wrap;padding:0 14px;gap:6px}#bar b,footer>span,.slot small{display:none}#trailerBtn,#eject,#start,#filesBtn{font-size:13px;padding:0 10px;white-space:nowrap}#filesBtn span{display:none}#discs{flex:1;flex-wrap:wrap;align-content:flex-start;gap:8px;overflow:hidden auto;scroll-snap-type:none;padding:8px 14px;scrollbar-width:none}.slot{width:calc(50% - 4px)}.slot span{margin-top:3px;font-size:13px}footer{padding:0 14px;justify-content:flex-end}h1 small{display:none}.hb{flex:none}#reset,#mute{white-space:nowrap}#toast{bottom:24px}#about div{max-height:70vh}}
 </style>
-<link rel="stylesheet" href="lib/extras.css">
+<link rel="stylesheet" href="lib/extras.css?v=2">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.165.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.165.0/examples/jsm/"}}</script>
 </head>
 <body>
@@ -121,7 +121,7 @@ footer a{color:#b9b2a6}
 <section id="wallet" aria-label="CD wallet">
  <div id="bar"><b>Disc wallet</b><button id="filesBtn" type="button" aria-label="Open the file drawer">&#128193; <span>File drawer</span></button><a id="start" target="_blank" rel="noopener" hidden>&#9654; Press start</a><button id="trailerBtn" type="button" hidden>&#9654; Trailer</button><button id="chan" type="button" aria-label="Next channel" hidden></button><button id="eject" type="button" disabled>Eject</button></div>
  <div id="discs"></div>
- <footer><span>Drag to look<span class="wd"> around</span>, pinch<span class="wd"> or scroll</span> to zoom.</span><details id="about"><summary>Tips &amp; credits</summary><div><p>Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and nearly everything else is clickable. There are seven secrets; the cork board keeps count.</p><p>TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0) and artists on Poly Pizza (CC BY 3.0, changed): <a href="https://github.com/beefsteakmcnugg/beef-den/blob/main/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">every name is here</a>. Molt’s worm: “Space Worm” by Benji Smith, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>, changed.</p></div></details></footer>
+ <footer><span>Drag to look<span class="wd"> around</span>, pinch<span class="wd"> or scroll</span> to zoom.</span><details id="about"><summary>Tips &amp; credits</summary><div><p>Spin all the way round: posters, the desk drawer, the arcade, the fridge, the boombox and nearly everything else is clickable. There are seven secrets; the cork board keeps count.</p><p id="wallTip" hidden><button id="wallBtn" type="button">Sign the guest wall</button></p><p>TV: Retro CRT Television by Mad Interactive Studio. TV stand: Vampiral3D (both via Fab). Furniture and props: Poly Haven (CC0) and artists on Poly Pizza (CC BY 3.0, changed): <a href="https://github.com/beefsteakmcnugg/beef-den/blob/main/CREDITS.md" target="_blank" rel="noopener" style="color:inherit">every name is here</a>. Molt’s worm: “Space Worm” by Benji Smith, <a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener" style="color:inherit">CC BY 3.0</a>, changed.</p></div></details></footer>
 </section>
 
 <script type="module">
@@ -139,6 +139,7 @@ import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 import {extras as makeExtras} from './lib/extras.js';
 import {skipFarLights,makeSmooth} from './lib/smooth.js?v=3';
 import * as PRINT from './lib/prints.js';
+import {guestbook} from './lib/guestbook.js';
 
 const DISCS=[
  {id:'spillway',t:'Spillway',tag:'Projection studio',c:'#2f7fd8',url:'./spillway/'},
@@ -1106,6 +1107,9 @@ extras=makeExtras({THREE,scene,camera,props5,gold:goldG,add,box,std,mat,ctex,fit
  tvFree:()=>!loaded&&!busy,tvBack(){setTV('off');tvLight.intensity=0;showStart();setTimeout(adOn,400)},tvChannel(C){adOff();tvLight.color.set(C.c);tvLight.intensity=1.8;setTV('chan');showStart()},
  goldNeon(){goldOn=true;neonMat.color.set(0xffcf4a);neonLight.color.set(0xffb02e)}});
 
+// sticky notes from visitors, on the wall between the desk lamp and the corner
+const guests=guestbook({THREE,add,std,ctex,fit,clickable,tone,toast,RW});if(guests)scene.add(guests.group);
+
 // contact shadows: photograph the room once from under the floor, blur it, and lay it on the carpet and the rug,
 // so everything standing on the floor is dark where it touches, whichever light is on
 {const L=FZ-BZ,W=1024,Hh=Math.round(W*L/(RW*2)),REACH=.2,crt2=new THREE.WebGLRenderTarget(W,Hh),cam=new THREE.OrthographicCamera(-RW,RW,L/2,-L/2,0,REACH);
@@ -1360,7 +1364,7 @@ const loop=now=>{
  extras?.tick(now);
  if(hovAt&&now-hovT>45){hovT=now;const e=hovAt;hovAt=null;hover(e)}
  smooth.before(now);composer.render();
- if(first){first=false;$('#loading').classList.add('done');arcadeArt('molt-attract');arcadeArt('molt-side');if(location.hash==='#molt')setTimeout(goArcade,600);if(location.hash==='#nugget'||location.hash==='#dipshot')setTimeout(openNugget,300);setTimeout(adOn,1200)}
+ if(first){first=false;$('#loading').classList.add('done');arcadeArt('molt-attract');arcadeArt('molt-side');if(location.hash==='#molt')setTimeout(goArcade,600);if(guests){setTimeout(guests.load,1500);if(location.hash==='#wall')setTimeout(guests.open,300);$('#wallBtn').onclick=()=>{$('#about').open=false;guests.open()};$('#wallTip').hidden=false}if(location.hash==='#nugget'||location.hash==='#dipshot')setTimeout(openNugget,300);setTimeout(adOn,1200)}
 };
 await Promise.race([picsIn,new Promise(r=>setTimeout(r,2500))]);await smooth.ready(k=>{$('#loading').textContent='Setting up the room… '+Math.round(k*100)+' %'});
 renderer.setAnimationLoop(loop);
