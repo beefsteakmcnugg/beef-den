@@ -15,3 +15,5 @@ To add a file to the desk's file drawer, put it in `files/` and add a line to th
 The printed art on each disc is `discs/<id>.webp`. `discs/make.html` draws them all: open it in a browser, change a disc, and save its picture over the old one. The wallet and the 3D disc both use these files.
 
 The toys, the TV channels, the laptop, the virtual pet and the seven secrets are in `lib/` (`extras.js`, `channels.js`, `laptop.js`, `pet.js`, `prints.js`). Which secrets a visitor has found is kept in their own browser.
+
+`lib/smooth.js` keeps the room quick: boxes and things that stand still are drawn in bunches, shadows are only redrawn when something moves, lamps that cannot reach a spot are skipped, and a slow phone or PC gets a slightly less sharp picture by itself. The TV plays `nugget-shooter/trailer-tv.mp4`, a small silent copy of the trailer (made with `Scripts/tv-clip.ps1` in the game project); replace both when there is a new trailer.
