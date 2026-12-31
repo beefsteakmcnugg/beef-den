@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#151e32">
+  <meta name="theme-color" content="#121212">
   <meta name="referrer" content="no-referrer">
   <title>Agent Kit</title>
   <link rel="icon" href="mark.png">
@@ -14,10 +14,13 @@
 </head>
 <body>
   <header><div class="wrap line">
-    <a class="brand line" href="./"><img src="mark.png" alt="" width="36" height="36">Agent Kit</a>
+    <a class="brand line" href="#home"><img src="mark.png" alt="" width="36" height="36">Agent Kit</a>
     <span id="status" class="line"></span>
+    <a id="saved" class="plain" href="#favorites" aria-label="Favorites"></a>
+    <button class="plain" id="theme" aria-label="Change theme"></button>
     <a class="locker line" href="../">Meat Locker</a>
   </div></header>
+  <nav aria-label="Main navigation"></nav>
   <main class="wrap"></main>
   <div id="toast" role="status"></div>
 </body>
