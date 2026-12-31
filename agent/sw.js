@@ -1,4 +1,4 @@
-const version = 'agent-kit-5'
+const version = 'agent-kit-6'
 const files = [
   './', './index.html', 'style.css', 'app.js', 'data.js', 'card.js', 'wifi.js',
   'guides.js', 'visit.js', 'remotes.js', 'codes.js', 'services.js',
