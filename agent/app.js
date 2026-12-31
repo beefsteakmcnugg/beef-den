@@ -1,5 +1,5 @@
 import {tools, entries} from './data.js'
-import {card} from './card.js'
+import {card, activateCard} from './card.js'
 import {wifi} from './wifi.js'
 import {remotes} from './remotes.js'
 import {guides, showGuide} from './guides.js'
@@ -80,17 +80,27 @@ function source(url, label='Manual') {
 function chip(value) {
   return `<button class="code" data-copy="${escape(value)}">${escape(value)} ${icon('copy')}</button>`
 }
+function relatedSku(entry) {
+  const other=entry.related
+  if (!other) return ''
+  const role=other.group==='Add-on' ? 'Add-on' : 'Parent'
+  return `<div class="line alternate">
+    <strong>${role}</strong><b class="price">${price(other.cents)}</b>${chip(other.id)}
+    <button class="plain" data-add="${other.id}" aria-label="Add ${role} to visit" aria-pressed="${visit.ids.has(other.id)}">${icon(visit.ids.has(other.id)?'check':'plus')}</button>
+  </div>`
+}
 function row(entry, compact=false) {
   const {id, name, group, values, type, source: url, note, cents} = entry
   const sku = type === 'sku'
   return `<article class="entry">
     <div class="line">
       ${star(id)}
-      <div class="info"><strong>${escape(name)}</strong><small>${group}${sku && sales[id] ? ' · Sold ' + sales[id] : ''}</small></div>
+      <div class="info"><strong>${escape(name)}</strong><small>${group==='In home' ? 'Parent · In home' : group}${sku && sales[id] ? ' · Sold ' + sales[id] : ''}</small></div>
       ${sku ? `<b class="price">${price(cents)}</b>` : ''}
       ${chip(values[0])}
     </div>
-    ${!compact && note ? `<p>${note} ${url ? source(url,'Source') : ''}</p>` : ''}
+    ${!compact && note ? `<p>${note} ${!sku && url ? source(url,'Source') : ''}</p>` : ''}
+    ${sku && !compact ? relatedSku(entry) : ''}
     ${sku && !compact ? `<div class="actions">
       <button data-sale="${id}">${icon('check')} Mark sold</button>
       <button data-add="${id}" aria-pressed="${visit.ids.has(id)}">${icon(visit.ids.has(id) ? 'check' : 'plus')} ${visit.ids.has(id) ? 'In visit' : 'Add to visit'}</button>
@@ -182,13 +192,13 @@ function browse(page, model) {
   const labels = {remote:'Search brand, provider, model or code',sku:'Search service or SKU',pc:'Search Windows commands',guides:'Search field guides'}
   const initialBrand = new URLSearchParams(route.split('?')[1]).get('brand') || ''
   const state = searchState[route] ||= {term:initialBrand,group:route === 'sku/frequent' ? 'Frequent' : 'All',limit:24}
-  const groups = model ? Object.keys(model.groups) : page === 'sku' ? ['Frequent','In home','In store','Remote','Add-on','Car installation','My SKUs'] :
+  const groups = model ? Object.keys(model.groups) : page === 'sku' ? ['Frequent','Parent','Add-on','In store','Remote','Car installation','My SKUs'] :
     page === 'guides' ? [...new Set(guides.map(g=>g.group))] : page === 'pc' ? [...new Set(entries.filter(e=>e.type==='pc').map(e=>e.group))] : []
   main.insertAdjacentHTML('beforeend',`<div class="search line">
     <label class="line">${icon('search')}<input type="search" placeholder="${model ? 'Search brand or code' : labels[page] || 'Search tools, SKUs and codes'}" aria-label="Search" value="${escape(state.term)}"></label>
     </div>
     ${groups.length ? `<div class="filters line">${['All',...groups].map(g=>`<button aria-pressed="${state.group===g}">${g}</button>`).join('')}</div>` : ''}
-    ${page==='sku' ? `<p class="meta">U.S. list prices · Dec 2026. Check the listing before quoting. Star a service to pin it or mark it sold to track frequency.</p>
+    ${page==='sku' ? `<p class="meta">Add-ons require a parent service on the same order. Check prices before quoting.</p>
     <details class="custom"><summary>Add a local SKU</summary>
       <form class="form" id="custom-service">
         <label>Service name<input name="service" required maxlength="80"></label>
@@ -222,8 +232,12 @@ function browse(page, model) {
     if (page==='sku' || page==='pc' || all) {
       const list=state.group==='Frequent' ? frequent() : entries
       refs=list.filter(e=>(all || e.type===page) && (page!=='favorites'||stars.has(e.id)) &&
-        (['All','Frequent'].includes(state.group)||e.group===state.group) &&
-        matches([e.name,e.group,tools[e.type][0],...e.values].join(' ').toLowerCase()))
+        (['All','Frequent'].includes(state.group)||e.group===state.group||state.group==='Parent'&&e.group==='In home') &&
+        matches([e.name,e.group,tools[e.type][0],e.group==='In home'?'parent':'',...e.values].join(' ').toLowerCase()))
+      if (state.group==='All' && page!=='favorites') {
+        const present=new Set(refs)
+        refs=refs.filter(e=>e.group!=='Add-on'||!present.has(e.related)||term.includes(e.id))
+      }
     }
     const tiles=isHome ? Object.keys(tools).filter(id=>matches(tools[id].join(' ').toLowerCase())).map(tile) : []
     if (tiles.length) content.push('<div class="grid">'+tiles.join('')+'</div>')
@@ -274,8 +288,10 @@ function browse(page, model) {
     }
     if (add) {
       toggleService(add)
-      button.setAttribute('aria-pressed',visit.ids.has(add))
-      button.innerHTML=visit.ids.has(add) ? icon('check')+' In visit' : icon('plus')+' Add to visit'
+      for (const b of results.querySelectorAll('[data-add="'+add+'"]')) {
+        b.setAttribute('aria-pressed',visit.ids.has(add))
+        b.innerHTML=icon(visit.ids.has(add)?'check':'plus')+(b.classList.contains('plain')?'':visit.ids.has(add)?' In visit':' Add to visit')
+      }
       notify(visit.ids.has(add) ? 'Added to visit' : 'Removed from visit')
     }
   },{signal:controller.signal})
@@ -285,6 +301,11 @@ function navigate() {
   controller?.abort()
   controller=new AbortController()
   route=location.hash.slice(1) || 'home'
+  if (route.startsWith('activate=')) {
+    activateCard(route.slice(9))
+    history.replaceState(null,'','#card')
+    route='card'
+  }
   const incoming=route.startsWith('contact=')
   const [key,sub]=route.split('?')[0].split('/')
   const page=incoming ? 'card' : Object.hasOwn(tools,key) || ['all','favorites'].includes(key) ? key : 'home'

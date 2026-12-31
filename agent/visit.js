@@ -2,7 +2,7 @@ import {icon, escape, notify, copy} from './app.js'
 import {services} from './services.js'
 import {savedCard} from './card.js'
 
-export const visit = {ids:new Set(), tests:[], customer:'', work:'', followup:'', message:''}
+export const visit = {ids:new Set(), tests:[], customer:'', work:'', followup:'', message:'', includeResults:false}
 export function price(cents) {
   return (cents / 100).toLocaleString('en-US',{style:'currency',currency:'USD'})
 }
@@ -20,15 +20,15 @@ function draft(profile, selected) {
   const work=visit.work.trim()
   const followup=visit.followup.trim()
   const greeting=name ? 'Hi '+name+',' : 'Hi there,'
-  const thanks=work ? 'Thanks for having me over today. I’m glad I could help with '+work.replace(/[.!?]+$/,'')+'.' :
-    'Thanks for having me over today. I enjoyed working with you and getting everything set up.'
-  const items=selected.map(e=>e.name+' · '+e.id)
-  const tests=visit.tests.map(t=>t.room+': '+t.down+' Mbps down, '+t.up+' Mbps up, '+t.latency+' ms response time')
+  const thanks='Thanks for choosing Geek Squad! I’m glad I could help'+(work ? ' with '+work.replace(/[.!?]+$/,'') : ' today')+'.'
+  const items=selected.map(e=>e.name)
+  const tests=visit.tests.map(t=>t.room+' — '+t.down+' Mbps down, '+t.up+' Mbps up')
   const signature=profile ? [profile.name,profile.title,profile.company,profile.phone,profile.email,profile.hours].filter(Boolean).join('\n') : 'Your Geek Squad Agent'
-  return [greeting, thanks, items.length && 'Services from today’s visit\n'+items.join('\n'),
-    tests.length && 'Wi-Fi results\n'+tests.join('\n'), followup && 'One thing to try next\n'+followup,
-    'Once you’ve had a chance to use everything, let me know how it’s going. If a question comes up or something feels off, I’d be happy to help.',
-    'Thanks again,\n'+signature].filter(Boolean).join('\n\n')
+  return [greeting,thanks,followup,
+    visit.includeResults && items.length && items.join('\n'),
+    visit.includeResults && tests.length && 'Wi-Fi results\n'+tests.join('\n'),
+    'If you need anything or have a question, just reach out. I’m happy to help!',
+    signature].filter(Boolean).join('\n\n')
 }
 
 export function summary(main) {
@@ -47,12 +47,15 @@ export function summary(main) {
     </section>
     <section class="panel form">
       <h2>Thank-you note</h2>
-      <p>These details stay in this tab until you refresh or end the visit.</p>
-      <label>Customer’s first name<input id="customer" maxlength="50" autocomplete="off" value="${escape(visit.customer)}"></label>
-      <label>What you helped with<input id="work" maxlength="200" placeholder="getting the new TV and soundbar working together" value="${escape(visit.work)}"></label>
+      <label>First name <input id="customer" maxlength="50" autocomplete="off" placeholder="Optional" value="${escape(visit.customer)}"></label>
+      <details><summary>Personalize</summary>
+      <label>What you helped with<input id="work" maxlength="200" placeholder="setting up your new TV" value="${escape(visit.work)}"></label>
       <label>Follow-up tip<textarea id="followup" maxlength="400" placeholder="Try the TV remote to adjust the soundbar volume.">${escape(visit.followup)}</textarea></label>
+      </details>
       ${profile ? '' : '<a class="source" href="#card">Add your contact details to the signature</a>'}
-      <label>Message<textarea id="message" rows="12"></textarea></label>
+      ${selected.length||visit.tests.length ? '<label class="option"><input type="checkbox" id="include" '+(visit.includeResults?'checked':'')+'>Include services and Wi-Fi results</label>' : ''}
+      <label>Message<textarea id="message" rows="10"></textarea></label>
+      ${profile?.cc ? '<label class="option"><input type="checkbox" id="cc">CC '+escape(profile.cc)+' on email</label>' : '<a class="source" href="#card">Set up a manager CC in your card</a>'}
       <div class="actions">
         <button id="copy-note" class="primary">${icon('copy')}Copy note</button>
         <button id="email-note">${icon('mail')}Email draft</button>
@@ -64,6 +67,11 @@ export function summary(main) {
   const message=field('message')
   message.value=visit.message || draft(profile,selected)
   message.oninput=()=>visit.message=message.value
+  if (field('include')) field('include').onchange=event=>{
+    visit.includeResults=event.target.checked
+    visit.message=''
+    message.value=draft(profile,selected)
+  }
   for (const key of ['customer','work','followup']) {
     field(key).oninput=event=>{
       visit[key]=event.target.value
@@ -74,7 +82,8 @@ export function summary(main) {
   field('copy-note').onclick=()=>copy(message.value)
   field('email-note').onclick=()=>{
     const body=encodeURIComponent(message.value.replace(/\r?\n/g,'\r\n'))
-    location.href='mailto:?subject=Thank%20you%20for%20today%E2%80%99s%20visit&body='+body
+    const cc=field('cc')?.checked ? '&cc='+encodeURIComponent(profile.cc) : ''
+    location.href='mailto:?subject=Thanks%20for%20choosing%20Geek%20Squad&body='+body+cc
   }
   if (field('share-note')) field('share-note').onclick=async()=>{
     try {await navigator.share({title:'Thank you for today’s visit',text:message.value})}
@@ -94,7 +103,7 @@ export function summary(main) {
     refresh()
   })
   field('clear-visit').onclick=()=>{
-    Object.assign(visit,{ids:new Set(),tests:[],customer:'',work:'',followup:'',message:''})
+    Object.assign(visit,{ids:new Set(),tests:[],customer:'',work:'',followup:'',message:'',includeResults:false})
     refresh()
     notify('Visit cleared')
   }

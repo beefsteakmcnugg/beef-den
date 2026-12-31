@@ -7,7 +7,8 @@ const fields = [
   ['company', 'Company', 'text', 60],
   ['phone', 'Work phone', 'tel', 32],
   ['email', 'Work email', 'email', 90],
-  ['hours', 'Work hours', 'text', 60]
+  ['hours', 'Work hours', 'text', 60],
+  ['cc', 'Manager email for drafts only', 'email', 90]
 ]
 const storageKey = 'agent-contact'
 
@@ -16,10 +17,12 @@ function decode(encoded) {
   try {
     const data = JSON.parse(decodeURIComponent(encoded))
     data.hours ??= ''
+    data.cc ??= ''
     for (const [key,,, max] of fields) {
       if (typeof data[key] !== 'string' || data[key].length > max || /[\x00-\x1f]/.test(data[key])) return null
     }
     if (!data.name.trim() || !(data.phone || data.email)) return null
+    if (data.cc && !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(data.cc)) return null
     if (data.phone && !/^[+\d(). -]*\d[+\d(). -]*$/.test(data.phone)) return null
     return data
   } catch {
@@ -43,6 +46,17 @@ function vcard(data) {
 
 export function savedCard() {
   return decode(localStorage.getItem(storageKey))
+}
+export function activateCard(encoded) {
+  const data=decode(encoded)
+  if (!data) {
+    notify('This setup link is incomplete.')
+    return
+  }
+  const saved=savedCard()
+  if (saved && saved.name!==data.name && !confirm('Replace the saved card with '+data.name+'?')) return
+  localStorage.setItem(storageKey,encoded)
+  notify('Your card is ready on this device.')
 }
 export function card(main, incoming) {
   const panel = document.createElement('section')
@@ -100,7 +114,8 @@ export function card(main, incoming) {
   function preview(data, received) {
     const file = new File([vcard(data)], 'contact.vcf', {type:'text/vcard'})
     const link = new URL('./', location.href)
-    link.hash = 'contact=' + encodeURIComponent(JSON.stringify(data))
+    const publicCard = Object.fromEntries(fields.filter(([key])=>key!=='cc').map(([key])=>[key,data[key]]))
+    link.hash = 'contact=' + encodeURIComponent(JSON.stringify(publicCard))
     panel.innerHTML = '<div class="profile"><img src="card.png" alt=""><h2>' + escape(data.name) + '</h2>' +
       [data.title, data.company, data.phone, data.email, data.hours].filter(Boolean).map(v => '<div>' + escape(v) + '</div>').join('') +
       '</div>' + (received ? '' : '<canvas aria-label="Contact QR code"></canvas><p>Scan with an iPhone or Android camera to save this contact.</p>') +

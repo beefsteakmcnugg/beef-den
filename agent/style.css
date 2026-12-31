@@ -133,6 +133,75 @@ small {display: block; color: var(--muted); font-size: 14px; margin-top: 2px}
 .entry .line {flex-wrap: wrap}
 .entry .info {flex: 1; min-width: 150px}
 .entry .info {overflow-wrap: anywhere}
+.entry .alternate {
+  margin: 10px 0 0 56px;
+  background: var(--bg);
+  border-radius: 10px;
+  padding: 6px 10px;
+  font-size: 14px;
+  gap: 10px;
+}
+.alternate strong {color: var(--muted); margin-right: auto}
+.alternate [aria-pressed=true] {color: var(--accent)}
+.form .option {display: flex; gap: 9px; align-items: center; font-size: 14px; margin: 14px 0; cursor: pointer}
+.form .option input {width: 20px; height: 20px; accent-color: var(--orange); margin: 0; flex: none}
+.form details {margin: 6px 0 14px; padding: 0; border: 0}
+.form details summary {padding: 8px 0; color: var(--accent)}
+.test-options {flex-wrap: wrap; gap: 8px; margin-bottom: 8px}
+.test-options button {font-size: 14px; padding: 10px 12px}
+.test-options button:disabled {display: none}
+.dance-stage {
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  gap: 18px;
+  min-height: 190px;
+  background: radial-gradient(ellipse at 28% 100%,#66321977,transparent 60%), #151517;
+  border-radius: 14px;
+  color: white;
+  padding: 18px;
+}
+.dance-stage strong {display: block; font-size: 23px; letter-spacing: -.8px; font-weight: 800}
+.signal-bars {display: flex; gap: 5px; align-items: end; height: 42px; margin-top: 8px}
+.signal-bars i {width: 11px; height: 20%; border-radius: 3px; background: #424246}
+.signal-bars i:nth-child(2) {height: 40%}
+.signal-bars i:nth-child(3) {height: 60%}
+.signal-bars i:nth-child(4) {height: 80%}
+.signal-bars i:nth-child(5) {height: 100%}
+.signal-bars i.lit {background: var(--orange)}
+.dancer {position: relative; width: 112px; height: 120px; flex: none; --beat: 1s}
+.dancer img {position: relative; width: 100%; display: block; filter: drop-shadow(0 3px 1px #14100c)}
+.dancer i {position: absolute; background: #e7a844; border: 3px solid #351d10; border-radius: 20px; width: 15px; height: 34px}
+.dancer .left {left: 18%; transform: rotate(35deg)}
+.dancer .right {right: 18%; transform: rotate(-35deg)}
+.dancer .arm {top: 45%; transform-origin: 50% 10%; width: 14px; height: 39px}
+.dancer .arm.left {left: 12%; transform: rotate(50deg)}
+.dancer .arm.right {right: 12%; transform: rotate(-50deg)}
+.dancer .arm:after,.dancer .foot:after {content: ''; display: block; position: absolute; bottom: -6px; left: -7px; width: 20px; height: 17px; background: #fff3d7; border: 3px solid #351d10; border-radius: 14px}
+.dancer .foot {top: 78%; transform-origin: top; height: 28px}
+.dancer .foot:after {width: 22px; height: 11px; background: #fb5325}
+.dancer.moving {animation: bounce var(--beat) infinite ease-in-out}
+.dancer.moving .arm {animation: wave var(--beat) infinite ease-in-out}
+.dancer.moving .arm.right {animation-name: wave-right}
+.dancer.moving .foot {animation: step var(--beat) infinite ease-in-out}
+.dancer.moving .right {animation-delay: calc(var(--beat) * -.5)}
+@keyframes bounce {
+  0%,100% {transform: translate(-6px,2px) rotate(-8deg)}
+  25%,75% {transform: translateY(-10px)}
+  50% {transform: translate(6px,2px) rotate(8deg)}
+}
+@keyframes wave {
+  0%,100% {transform: rotate(50deg)}
+  50% {transform: rotate(125deg)}
+}
+@keyframes wave-right {
+  0%,100% {transform: rotate(-50deg)}
+  50% {transform: rotate(-125deg)}
+}
+@keyframes step {
+  0%,100% {transform: rotate(14deg)}
+  50% {transform: rotate(-48deg)}
+}
 .entry strong {font-weight: 650}
 .price {font-variant-numeric: tabular-nums; color: var(--accent)}
 .entry p,.panel p,.empty,.meta {color: var(--muted); font-size: 15px; line-height: 1.55; margin: 12px 0}
@@ -238,6 +307,13 @@ figcaption {font-weight: 740; margin-bottom: 14px}
   .panel {padding: 20px}
 }
 @media (max-width: 590px) {
+  .entry .alternate {margin-left: 6px; gap: 5px; padding: 4px 6px}
+  .alternate .code {margin-left: 0 !important; padding: 7px}
+  .alternate .plain {min-width: 36px; border-radius: 8px}
+  .test-options button {padding: 10px 8px; font-size: 13px}
+  .dance-stage {padding: 12px; min-height: 162px; gap: 10px}
+  .dancer {width: 90px; height: 102px}
+  .dance-stage strong {font-size: 20px}
   #status,.locker svg {display: none}
   .locker {font-size: 12px; padding-left: 8px}
   .search {margin-bottom: 14px}
@@ -289,5 +365,5 @@ figcaption {font-weight: 740; margin-bottom: 14px}
   nav a {font-size: 10px}
 }
 @media (prefers-reduced-motion:reduce) {
-  * {transition: none !important}
+  * {transition: none !important; animation: none !important}
 }

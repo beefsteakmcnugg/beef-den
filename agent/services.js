@@ -54,6 +54,33 @@ export const services = [
   ["6629102","TV mounting & wire concealment, 55″ or smaller","Add-on",249,"add-on-tv-basic-mounting-wire-concealment-55-or-smaller/6629102?skuId=6629102"],
   ["3058034","TV uninstall, 56″ or larger","In home",149,"tv-mounting-56-larger-uninstall/3058034?skuId=3058034"],
   ["6621717","TV unboxing & assembly, 55″ or smaller","Add-on",99,"add-on-tv-basic-unboxing-assembly-55-or-smaller/6621717?skuId=6621717"],
+  ["6629039","TV basic mounting, 55″ or smaller","Add-on",159,"add-on-tv-basic-mounting-55-or-smaller/JCQ6HKTRQV/sku/6629039"],
+  ["6629040","TV basic mounting, 56″ to 90″","Add-on",159,"add-on-tv-basic-mounting-56-to-90/JCQ6HKTRH3"],
+  ["6629101","TV basic mounting, 91″ or larger","Add-on",309,"add-on-tv-basic-mounting-91-or-larger/JCQ6HKTQQ6"],
+  ["6629224","TV mounting & wire concealment, 56″ to 90″","Add-on",249,"add-on-tv-basic-mounting-wire-concealment-56-to-90/JCQ6HKTTRV"],
+  ["6646164","Video device configuration & demo","Add-on",90,"add-on-video-device-configuration-demo/JCQ6HZ26QZ"],
+  ["6621699","Basic wire concealment","Add-on",90,"add-on-basic-wire-concealment/JCQ6HK95XW"],
+  ["6621724","TV unboxing & assembly, 91″ or larger","Add-on",249,"add-on-tv-basic-unboxing-assembly-91-or-larger/JCQ6HK95RT"],
+  ["3391013","Networked audio setup","Add-on",49,"site/add-on-networked-audio-device-setup/3391013.p?skuId=3391013"],
+  ["6925114","Smart lock or deadbolt installation","Add-on",99,"site/add-on-connected-home-door-lock-retorfi/6925114.p?skuId=6925114"],
+  ["6253963","Smart home customization & account linking","Add-on",49,"add-on-smart-home-customization-and-account-linking/JCQ6HPC6P6"],
+  ["5947132","Home security devices & sensors","Add-on",69,"add-on-home-security-device-and-sensors-install/JCQ6HC8XCF"],
+  ["6474873","New computer or tablet setup without data transfer","Add-on",99,"add-on-new-computer-or-tablet-setup-without-data-transfer/JCQ6HQW5V8/sku/6474873"],
+  ["5803205","Voice assistant setup & customization","Add-on",69,"add-on-voice-assistant-setup-and-customization/JCQ6QFRJGJ"],
+  ["6517832","Printer troubleshooting","Add-on",59,"add-on-printer-troubleshooting/JCQ6HH4PG5"],
+  ["5577867","Smart plug setup","Add-on",49,"add-on-smart-plug-setup/JCQ6QTKZ5X"],
+  ["6474884","Data transfer or backup, up to 100 GB","In home",174,"in-home-data-transfer-or-backup-up-to-100gb/JCQ6HQWF25"],
+  ["6474886","Data transfer or backup, up to 200 GB","In home",229,"in-home-data-transfer-or-backup-up-to-200gb/JCQ6HQWFXS?cmp=RMX"],
+  ["6474891","Data transfer or backup, up to 300 GB","In home",289,"in-home-data-transfer-or-backup-up-to-300gb/JCQ6HQWF8Q"],
+  ["6474898","Data transfer or backup, up to 500 GB","In home",404,"in-home-data-transfer-or-backup-up-to-500gb/JCQ6HQWFYY/sku/6474898"],
+  ["6433400","A/V receiver, processor or amp setup","Add-on",69,"add-on-a-v-receiver-processor-setup/JCQ6HRTYPC"],
+  ["6923116","Smart thermostat setup","Add-on",69,"add-on-smart-thermostat-setup/JCQ6TC3K4P"],
+  ["6912699","Wi-Fi camera installation, one camera","Add-on",69,"add-on-wi-fi-camera-install-single-camera/JCQ6TJV2XT"],
+  ["6686360","Advanced soundbar installation","Add-on",99,"add-on-advanced-soundbar-installation/JCQ6H4X8KY"],
+  ["6462887","Specialized mounting surfaces","Add-on",99,"site/add-on-specialized-tv-mounting/6462887.p?skuId=6462887"],
+  ["6300279","Smart home surface mounting, up to 8 devices","Add-on",99,"add-on-smart-home-custom-surface-mounting-up-to-8-devices/JCQ6HSGXS5"],
+  ["9526108","Smart plug setup","In home",99,"smart-plug-setup/JCQ6KW4TW9"],
+  ["4611131","Home theater seating assembly & setup","In home",249,"home-theater-seating-assembly-and-setup/JCQ6RWJ2CT"],
   ["3628214","Standard speakers installation","Car installation",99,"standard-speaker-installation-hardware-not-included/JCQ66T5JPQ"],
   ["5716663","Component speakers installation","Car installation",149,"component-speaker-installation-hardware-not-included/JCQ6Q4LHQY"],
   ["3582102","In-dash stereo without touchscreen installation","Car installation",99,"in-dash-car-stereo-install-without-touchscreen-hardware-not-included/JCQ66HT6HX"],
@@ -66,9 +93,36 @@ export const services = [
   ["4265502","Dash camera without rear camera installation","Car installation",99,"dash-camera-install/JCQ6RYXF7Z"],
   ["5198012","Rear backup camera installation","Car installation",149,"rear-back-up-camera-installation-on-cars-trucks-or-suvs-hardware-not-included/JCQ6QLJWXZ"]
 ].map(([id, name, group, dollars, path]) => ({
-  id, name, group, type: 'sku', values: [id], cents: dollars * 100 + 99,
+  id, name, group, type: 'sku', values: [id], cents: dollars * 100 + (dollars===90 ? 0 : 99),
   source: 'https://www.bestbuy.com/' + (path.startsWith('site/') ? '' : 'product/') + path
 }))
+
+// Match like-for-like listings. These links do not determine order eligibility.
+const pairs = [
+  ['6629013','6629039'], ['6629018','6629040'], ['6629025','6629101'],
+  ['6621707','6629102'], ['6621708','6629224'],
+  ['6646159','6646164'],
+  ['6621710','6621717'], ['6621700','6621719'], ['6621723','6621724'],
+  ['5554100','8912061'], ['6433396','6433400'], ['4996085','3391013'],
+  ['6929147','6930018'], ['5732321','5732329'], ['5577861','6925114'],
+  ['5947128','5947132'], ['9525109','6923116'], ['9526108','5577867'],
+  ['6474846','6474873'], ['6040400','6517832'], ['6253932','6253963']
+]
+const byId = new Map(services.map(service=>[service.id,service]))
+for (const [parent, extra] of pairs) {
+  byId.get(parent).related = byId.get(extra)
+  byId.get(extra).related = byId.get(parent)
+}
+const notes = {
+  '6462887':'For brick, stone or other non-drywall surfaces.',
+  '6646159':'TV settings, Wi-Fi and a demo.',
+  '6686360':'For advanced soundbar installation. Check mounting needs.',
+  '6912699':'One extra Wi-Fi camera.',
+  '6474879':'Includes up to 100 GB of data transfer.',
+  '6517832':'Troubleshooting only.',
+  '6253963':'Includes account linking.'
+}
+for (const [id, note] of Object.entries(notes)) byId.get(id).note = note
 
 const customKey = 'agent-custom-services'
 const custom = JSON.parse(localStorage.getItem(customKey) || '[]')
@@ -76,7 +130,7 @@ const custom = JSON.parse(localStorage.getItem(customKey) || '[]')
 function personal({id, name, cents}) {
   return {id, name, cents, type:'sku', group:'My SKUs', values:[id]}
 }
-services.push(...custom.map(personal))
+services.push(...custom.filter(record=>!byId.has(record.id)).map(personal))
 
 export function addService(id, name, cents) {
   const record = {id, name, cents}
